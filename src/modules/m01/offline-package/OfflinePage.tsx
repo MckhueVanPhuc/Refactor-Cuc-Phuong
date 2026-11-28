@@ -7,6 +7,8 @@ import { MascotFigure, MascotSlot } from '../../../shared/mascot/index';
 import { MotionSwitch } from '../../../shared/motion/index';
 import { Dialog } from '../../../shared/ui/Dialog';
 import { TintIcon } from '../../../shared/ui/Icon';
+import { ForestCritters } from '../layout/ForestCritters';
+import { CornerScenery, ForestGround } from '../layout/ForestScenery';
 import { useM01Services } from '../api/services';
 import { catalogStoreFor } from '../catalog/catalogStore';
 import { formatCapturedAt } from '../format';
@@ -147,11 +149,16 @@ export function OfflinePage() {
   }, [wantsDownloads]);
 
   return (
-    <>
-      <h1 className={styles.title}>
-        <TintIcon name="leaf" className={styles.leaf} />
-        {messages.screenTitle.offline}
-      </h1>
+    <div className={styles.page}>
+      {/* Cảnh rừng như màn Danh mục tuyến, không có Mila (chủ dự án 2026-11-29; design-system §9.3d) */}
+      <ForestCritters />
+      <div className={styles.head}>
+        <h1 className={styles.title}>
+          <TintIcon name="leaf" className={styles.leaf} />
+          {messages.screenTitle.offline}
+        </h1>
+        <CornerScenery />
+      </div>
       {/* Công tắc chuyển động duy nhất của Mila (spec-Mascot v1.3 BR-MAS-21; design-system §9.5) */}
       <MotionSwitch language={language} />
       {/* Mục Tuyến đã tải về (2026-11-29): tiêu đề mục và câu giải thích trước danh sách gói */}
@@ -205,6 +212,8 @@ export function OfflinePage() {
           if (target) void run(target.routeId, () => ops.remove(target.routeId));
         }}
       />
-    </>
+      {/* Dải cây khép cuối trang, luôn sát thanh tab kể cả khi trang ngắn */}
+      <ForestGround className={styles.ground} />
+    </div>
   );
 }

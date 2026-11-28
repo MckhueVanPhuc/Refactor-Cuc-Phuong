@@ -5,6 +5,8 @@
 .hero {
   /* Cỡ Mila ở hero theo token, nhỏ hơn ở màn hẹp nhất (design-system §9.2) */
   --hero-mila: var(--mascot-size-dock-catalog);
+  /* Cảnh rừng dùng chung (ForestScenery) cao bằng Mila */
+  --scenery-size: var(--hero-mila);
 
   position: relative;
   display: grid;
@@ -28,106 +30,6 @@
   .hero {
     --hero-mila: var(--mascot-size-dock-catalog-narrow);
   }
-}
-
-/*
- * Nắng và lá trôi (T3, specs/006 R-13): nằm sau dải đồi trong ô của Mila, không nhận con trỏ, không chiếm chỗ. Chỉ hiện và
- * chạy khi có trang trí (`data-decor="on"`). v1.6 (CHG-MASCOT-2026-11-25-06 D4): lặp liên tục, mỗi vòng
- * --duration-ambient-drift; dừng bằng công tắc "Hiệu ứng chuyển động" (WCAG 2.2.2), giảm chuyển động, tiết kiệm dữ liệu;
- * tạm dừng khi lớp phủ giới thiệu đang mở.
- */
-.decor {
-  position: relative;
-  z-index: 1;
-  display: none;
-  grid-area: scene;
-  justify-self: end;
-  align-self: stretch;
-  width: calc(var(--hero-mila) + var(--space-8) * 2.5);
-  pointer-events: none;
-}
-
-:root[data-decor='on'] .decor {
-  display: block;
-}
-
-.drift {
-  --icon-size: var(--space-4);
-
-  position: absolute;
-  top: 0;
-  color: color-mix(in srgb, var(--color-m01-forest) 45%, transparent);
-  opacity: 0;
-  animation: leaf-drift var(--duration-ambient-drift) var(--ease-in-out) infinite both;
-}
-
-.driftA {
-  left: 10%;
-}
-
-.driftB {
-  left: 45%;
-  /* Lệch nửa vòng: luôn có một chiếc lá đang trôi */
-  animation-delay: calc(var(--duration-ambient-drift) * -0.5);
-}
-
-:root:has([data-mascot-mode='INTRO']) .decor > * {
-  animation-play-state: paused;
-}
-
-@keyframes leaf-drift {
-  0% {
-    opacity: 0;
-    transform: translate(0, 0) rotate(0deg);
-  }
-
-  15% {
-    opacity: 1;
-  }
-
-  80% {
-    opacity: 0.8;
-  }
-
-  100% {
-    opacity: 0;
-    transform: translate(calc(var(--space-8) * 1.5), calc(var(--hero-mila) * 0.8)) rotate(160deg);
-  }
-}
-
-/*
- * Cảnh nền tĩnh (bản thiết kế 2026-11-29): dải đồi chiếm ô của Mila (giữ chỗ cao bằng Mila) và tràn sang trái phía sau
- * nút kính mờ; dương xỉ và cành lá cùng đáy với đồi, cao vượt lên cạnh tiêu đề. Mila đứng trên đồi.
- */
-.scenery {
-  position: relative;
-  grid-area: scene;
-  justify-self: end;
-  width: calc(var(--hero-mila) + var(--space-8) * 2.5);
-  height: var(--hero-mila);
-  margin-right: calc(var(--space-2) * -1);
-  pointer-events: none;
-}
-
-.hero .hills,
-.hero .ferns {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  mask-position: right bottom;
-  mask-size: 100% auto;
-}
-
-.hero .hills {
-  height: 100%;
-  color: color-mix(in srgb, var(--color-m01-forest) 22%, transparent);
-}
-
-/* viewBox 120×80: cao hơn đồi một phần ba, phần trên nằm cạnh tiêu đề */
-.hero .ferns {
-  height: calc(var(--hero-mila) * 1.6);
-  color: color-mix(in srgb, var(--color-m01-forest) 16%, transparent);
 }
 
 /*
@@ -275,25 +177,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-/*
- * Dải rừng cuối danh sách (forest-band.svg lặp theo chiều ngang): bóng cây forest nhạt làm "mặt đất" để danh sách
- * khép lại thay vì để thẻ cuối lơ lửng trên thanh tab. Chỉ trang trí.
- */
-.ground {
-  /* Tràn hết bề ngang cột nội dung; hạ sát thanh tab nổi */
-  margin: var(--space-8) calc(var(--space-5) * -1) calc(var(--space-3) * -1);
-}
-
-.ground .forestBand {
-  display: block;
-  width: 100%;
-  height: calc(var(--space-8) * 2);
-  color: color-mix(in srgb, var(--color-m01-forest) 26%, transparent);
-  mask-size: auto 100%;
-  mask-repeat: repeat-x;
-  mask-position: center bottom;
 }
 
 .message {

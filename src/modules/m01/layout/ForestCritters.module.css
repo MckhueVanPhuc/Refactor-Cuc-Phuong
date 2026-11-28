@@ -1,5 +1,5 @@
 /*
- * Bướm, đom đóm, chim nhỏ ở phần giữa màn danh mục (CatalogCritters.tsx; design-system §9.3c). Dải cố định theo màn
+ * Bướm, đom đóm, chim nhỏ ở phần giữa màn Danh mục tuyến và Cài đặt (ForestCritters.tsx; design-system §9.3c). Dải cố định theo màn
  * hình, trên danh sách tuyến, dưới thanh app (z 5) và thanh tab. Vị trí tính theo đơn vị container (cqw/cqh) của dải.
  * Lề: `--lane-left` / `--lane-right` là chỗ con vật đậu men theo mép thẻ, nửa thân nằm trên lề trang.
  */
