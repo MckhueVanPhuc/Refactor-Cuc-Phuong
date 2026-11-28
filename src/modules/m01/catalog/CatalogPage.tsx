@@ -37,7 +37,8 @@ export function CatalogPage() {
   return (
     <>
       {/* Hero phương án C (design-system §9.3a, v1.6): tiêu đề một hàng; hàng dưới "Gợi ý tuyến" và Mila đứng trên đồi;
-          bong bóng của Mila mở ở hàng dưới cùng, Mila không đổi chỗ */}
+          bong bóng của Mila mở ở hàng dưới cùng, Mila không đổi chỗ. Bản thiết kế của chủ dự án 2026-11-29: nút viên thuốc
+          kính mờ, nền đồi có dương xỉ và cành lá, bỏ tia nắng, khoảng cách đều hơn */}
       <div className={styles.hero}>
         <h1 className={styles.title}>
           <TintIcon name="leaf" className={styles.leaf} />
@@ -48,13 +49,16 @@ export function CatalogPage() {
           {messages.nav.recommend}
           <TintIcon name="chevron-right" className={styles.chevron} />
         </Link>
-        {/* Nắng và lá trôi sau dải đồi (design-system §4.3.1 T3, §7; specs/006 US8): chỉ trang trí, lặp liên tục (v1.6), công tắc dừng */}
+        {/* Lá trôi sau dải đồi (design-system §4.3.1 T3, §7; specs/006 US8): chỉ trang trí, lặp liên tục (v1.6), công tắc dừng */}
         <span className={styles.decor} aria-hidden="true" data-hero-decor="">
-          <TintIcon name="sun-rays" className={styles.rays} />
           <TintIcon name="leaf" className={`${styles.drift} ${styles.driftA}`} />
           <TintIcon name="leaf" className={`${styles.drift} ${styles.driftB}`} />
         </span>
-        <TintIcon name="hills" className={styles.hills} />
+        {/* Cảnh nền tĩnh sau Mila: dải đồi, dương xỉ và cành lá (2026-11-29) */}
+        <span className={styles.scenery} aria-hidden="true">
+          <TintIcon name="hero-ferns" className={styles.ferns} />
+          <TintIcon name="hills" className={styles.hills} />
+        </span>
         {/* Mila: lớp phủ giới thiệu và đứng ở hero (spec-Mascot §5.1; specs/005 T035, R-29) */}
         <MascotSlot id="catalog-hero" modes={['INTRO', 'DOCK']} size="catalog" />
       </div>
