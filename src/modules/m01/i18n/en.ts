@@ -8,17 +8,21 @@ export const en: M01Messages = {
   nav: {
     catalog: 'Routes',
     recommend: 'Route suggestions',
-    offline: 'Offline downloads',
+    offline: 'Settings',
     tabBarLabel: 'Main navigation',
     tabRoutes: 'Routes',
     tabScan: 'Scan QR',
-    tabResources: 'Resources',
+    tabResources: 'Settings',
   },
   screenTitle: {
     catalog: 'Routes',
     recommend: 'Route suggestions',
     routeDetail: 'Route details & preparation',
-    offline: 'Offline downloads',
+    offline: 'Settings',
+  },
+  settings: {
+    downloadsTitle: 'Downloaded routes',
+    downloadsLead: 'Download routes to see their content without signal.',
   },
   language: {
     groupLabel: 'Language',

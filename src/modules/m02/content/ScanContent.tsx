@@ -4,7 +4,7 @@
 // hay media không gỡ lượt ghé đã ghi (SC-M02-004). Lượt ghé điểm cuối vừa ghi lần đầu → câu hỏi kết thúc chuyến một lần.
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { PATHS } from '../../../app/paths';
+import { OFFLINE_DOWNLOADS_ANCHOR, PATHS } from '../../../app/paths';
 import { emitMascotEvent, MascotFigure, MascotSlot, useMascotConfirms } from '../../../shared/mascot/index';
 import { TintIcon } from '../../../shared/ui/Icon';
 import { markFinalPrompt } from '../end/finalPromptSignal';
@@ -129,7 +129,7 @@ function newVisitRef(scan: ScanResult): string | null {
 
 /**
  * Không xem được nội dung (E-SCR-M02-002-10, -13; CHG-MASCOT-2026-11-27-09): một thẻ có tên điểm, câu cố định và việc
- * du khách làm được tiếp — điểm cần gói: mở Tài nguyên khi có mạng; điểm cần mạng: thử lại.
+ * du khách làm được tiếp — điểm cần gói: mở Cài đặt › Tuyến đã tải về khi có mạng; điểm cần mạng: thử lại.
  */
 function UnavailableCard({ view, onRetry }: { view: Extract<ContentView, { kind: 'NO_OFFLINE' }>; onRetry: (() => void) | undefined }) {
   const messages = useM02Messages();
@@ -144,7 +144,7 @@ function UnavailableCard({ view, onRetry }: { view: Extract<ContentView, { kind:
       {needsPackage ? (
         <>
           <p className={styles.noticeSecondary}>{messages.content.downloadHint}</p>
-          <Link className={styles.noticeAction} to={PATHS.offline}>
+          <Link className={styles.noticeAction} to={{ pathname: PATHS.offline, hash: OFFLINE_DOWNLOADS_ANCHOR }}>
             {messages.content.openResources}
           </Link>
         </>

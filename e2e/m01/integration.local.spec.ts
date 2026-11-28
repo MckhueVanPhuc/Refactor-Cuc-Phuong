@@ -88,7 +88,7 @@ test('V22 — Quản lý tạm đóng A: làm mới danh mục, A biến mất, 
 
   await closeRoute(ids.routeA);
   await page.goto('/offline');
-  await expect(page.getByRole('heading', { level: 1, name: 'Quản lý tài nguyên offline' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Cài đặt' })).toBeVisible();
   await page.getByRole('link', { name: 'Danh mục tuyến' }).first().click();
   await expect(page.getByRole('link', { name: new RegExp(NAMES.routeB) })).toBeVisible();
   await expect(page.getByRole('link', { name: new RegExp(NAMES.routeA) })).toHaveCount(0);

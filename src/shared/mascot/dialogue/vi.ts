@@ -85,7 +85,7 @@ export const vi = {
     /** Dòng tên trên bong bóng (design-system §9.3) */
     name: NAME,
     ask: `Hỏi ${NAME}`,
-    /** Công tắc "Hiệu ứng chuyển động" ở màn Tài nguyên (v1.3; nhãn v1.4, BR-MAS-21) */
+    /** Công tắc "Hiệu ứng chuyển động" ở màn Cài đặt (v1.3; nhãn v1.4, BR-MAS-21) */
     motion: 'Hiệu ứng chuyển động',
     motionHint: `Tắt để ${NAME} và hiệu ứng trang trí đứng yên.`,
     /** Dòng gợi ý dưới Mila trong lớp phủ giới thiệu (v1.3, US-MAS-01) */

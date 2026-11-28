@@ -150,7 +150,7 @@
   color: var(--color-ink-secondary);
 }
 
-/* Nút viền trong thẻ: "Mở Tài nguyên" (liên kết) hoặc "Thử lại" (nút) */
+/* Nút viền trong thẻ: "Mở Cài đặt" (liên kết) hoặc "Thử lại" (nút) */
 .noticeAction {
   display: inline-flex;
   align-items: center;

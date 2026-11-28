@@ -1,5 +1,5 @@
 // Công tắc "Hiệu ứng chuyển động" (v1.4; trước "Chuyển động của Mila") và cử chỉ tự động (specs/005 tasks T083, T104; spec-Mascot v1.3 BR-MAS-17, 21;
-// SC-MAS-011, 014; quickstart Q18–Q20, Q33). v1.3: công tắc duy nhất ở màn Tài nguyên, header không còn nút. Danh mục của du khách quay lại: câu chào 004 → đóng → Mila đứng chờ ở hero.
+// SC-MAS-011, 014; quickstart Q18–Q20, Q33). v1.3: công tắc duy nhất ở màn Cài đặt, header không còn nút. Danh mục của du khách quay lại: câu chào 004 → đóng → Mila đứng chờ ở hero.
 import { expect, test, type Page } from '@playwright/test';
 import { chooseLanguage, mockPublication } from './network';
 
@@ -20,9 +20,9 @@ async function returningVisitor(page: Page) {
 
 const motionSwitch = (page: Page) => page.getByRole('switch', { name: /Hiệu ứng chuyển động/ });
 
-/** Mở màn Tài nguyên bằng thanh tab (điều hướng trong app, không tải lại: công tắc chỉ sống trong lần tải trang). */
+/** Mở màn Cài đặt bằng thanh tab (điều hướng trong app, không tải lại: công tắc chỉ sống trong lần tải trang). */
 async function openResources(page: Page) {
-  await page.getByRole('link', { name: 'Tài nguyên' }).click();
+  await page.getByRole('link', { name: 'Cài đặt' }).click();
   await expect(page).toHaveURL(/\/offline$/);
 }
 
@@ -62,14 +62,14 @@ test('Q18 (v1.5) — Mila đứng chờ ở danh mục: có cử chỉ tự đ�
       .map((a) => ({ end: Number(a.effect!.getComputedTiming().endTime), name: (a as CSSAnimation).animationName ?? '' })),
   );
   // Cử chỉ và phản ứng có hạn: ≤ 3 s (BR-MAS-21 v1.5) trong giới hạn 5 s; chỉ thở nhẹ ở DOCK chạy liên tục, dừng được bằng
-  // công tắc ở Tài nguyên (Q19)
+  // công tắc ở Cài đặt (Q19)
   for (const { end, name } of endTimes) {
     if (Number.isFinite(end)) expect(end).toBeLessThanOrEqual(5_000);
     else expect(name).toContain('mascot-breathe');
   }
 });
 
-test('Q19, Q33 — tắt công tắc ở Tài nguyên: không animation nào của Mila chạy ở danh mục, Mila vẫn hiện; bật lại thì có lại (SC-MAS-011)', async ({ page }) => {
+test('Q19, Q33 — tắt công tắc ở Cài đặt: không animation nào của Mila chạy ở danh mục, Mila vẫn hiện; bật lại thì có lại (SC-MAS-011)', async ({ page }) => {
   await returningVisitor(page);
   await openResources(page);
   await expect(motionSwitch(page)).toHaveAttribute('aria-checked', 'true');
@@ -95,7 +95,7 @@ test('Q20 — thiết bị giảm chuyển động: công tắc khởi đầu �
   await expect(motionSwitch(page)).toHaveAttribute('aria-checked', 'false');
 });
 
-test('Q33 — header của màn M01 và M02 không còn nút chuyển động; chỉ màn Tài nguyên có công tắc', async ({ page }) => {
+test('Q33 — header của màn M01 và M02 không còn nút chuyển động; chỉ màn Cài đặt có công tắc', async ({ page }) => {
   await mockPublication(page);
   await page.goto('/');
   await chooseLanguage(page);

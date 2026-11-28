@@ -37,7 +37,7 @@ Chưa có mockup cho màn này. Không dùng ảnh mockup về sau để suy ng�
 | 7 | E-SCR-M02-002-07 | Media play control | Button | Phát/dừng từng tệp | Conditional | Chỉ phát khi người dùng bấm; chỉ online; đổi VI/EN dừng tệp không còn trong danh sách |
 | 8 | E-SCR-M02-002-08 | Visit time | Text | `checkedInAt` của lượt ghé (nếu mã thuộc phiên), hiển thị theo giờ của thiết bị, dạng hh:mm dd/mm/yyyy | Conditional | Diễn đạt là lượt quét, không phải bằng chứng hiện diện |
 | 9 | E-SCR-M02-002-09 | Loading state | Spinner | Đang tải nội dung | Conditional | Hiện khi đang tra cứu/đọc package |
-| 10 | E-SCR-M02-002-10 | No-offline-content message | Banner | VI: "Chưa có nội dung offline cho điểm này." Một thẻ có tên điểm làm tiêu đề, dòng "Khi có mạng, mở Tài nguyên để tải gói của tuyến này." và nút "Mở Tài nguyên" (SCR-M01-004) (2026-11-27, CHG-MASCOT-2026-11-27-09) | Conditional | Package `SAN_SANG` không có resource cho mã này và đang offline; không phải mã không hợp lệ (BR-M02-018) |
+| 10 | E-SCR-M02-002-10 | No-offline-content message | Banner | VI: "Chưa có nội dung offline cho điểm này." Một thẻ có tên điểm làm tiêu đề, dòng "Khi có mạng, vào Cài đặt › Tuyến đã tải về để tải gói của tuyến này." và nút "Mở Cài đặt" (SCR-M01-004, mở thẳng mục Tuyến đã tải về `/offline#downloads`) (2026-11-27, CHG-MASCOT-2026-11-27-09; đổi tên 2026-11-29) | Conditional | Package `SAN_SANG` không có resource cho mã này và đang offline; không phải mã không hợp lệ (BR-M02-018) |
 | 11 | E-SCR-M02-002-11 | Source-failure notice | Text | VI: "Chưa tải được nội dung mới. Đang dùng nội dung đã lưu nếu có." | Conditional | Chỉ khi đang hiển thị nội dung từ gói (2026-11-27, BUG-028: không hiện cùng thông báo không có nội dung offline);  Lookup lỗi với mã thuộc journey; khác `INVALID` |
 | 12 | E-SCR-M02-002-12 | Outdated-package warning | Text | Cảnh báo package cũ | Conditional | Hiện khi dùng nội dung từ package `SAN_SANG + OUTDATED` và biết trạng thái |
 | 13 | E-SCR-M02-002-13 | ONLINE_AVAILABLE unavailable message | Banner | Điểm dừng có mạng không có nội dung offline: một thẻ có tên điểm làm tiêu đề, câu "Điểm này cần có mạng để xem nội dung." và nút "Thử lại" (2026-11-27) | Conditional | Khi offline hoặc lỗi tra cứu với `ONLINE_AVAILABLE` (US-M02-03 mục 3) |
@@ -47,7 +47,7 @@ Chưa có mockup cho màn này. Không dùng ảnh mockup về sau để suy ng�
 | 16 | E-SCR-M02-002-16 | Free-visitor hint | Text | VI: "Bạn đang xem tự do, lượt quét này không được ghi vào chuyến đi. Muốn ghi lại hành trình, hãy chọn tuyến." Hiện bằng toast nổi ngay dưới thanh app, tự đóng sau 4 giây, không đẩy nội dung; nút "Chọn tuyến" (cùng Mila nếu bật) ở cuối bài, không lặp câu (2026-11-27, BUG-015, CHG-MASCOT-2026-11-27-08, chủ dự án chọn) | Conditional | Hiện cho mọi lượt xem khi không có phiên |
 | 17 | E-SCR-M02-002-17 | Action: Quay lại | Button | Về scanner/phiên | Conditional | Chỉ hiện khi đang có phiên chuyến đi; khách tự do chỉ có nút "Chọn tuyến" của E-SCR-M02-002-16 |
 | 18 | E-SCR-M02-002-18 | Mascot Mila | Ảnh + bong bóng trong slot (Spec Mascot §5.1) | Chỗ của toast lượt ghé (AVATAR); v1.2: bong bóng là xác nhận lượt ghé, thay toast (BR-MAS-24), toast là dự phòng. Không chen vào bài đọc, thư viện ảnh hay trình phát. Câu: bảng copy bên dưới | Conditional (Could, MVP-Scope §3.6) | Chỉ trong slot, không chiếm focus, ảnh `alt=""`; bong bóng ≤ 90 ký tự, có nút đóng; không có nút ẩn Mila; tôn trọng giảm chuyển động (BR-MAS-11, BR-MAS-17); v1.1: cỡ theo design-system §9.2, bong bóng kiểu "Giấy dã ngoại" §9.3, chạm theo ngữ cảnh và chạm nhiều lần (BR-MAS-12, 22), cử chỉ tự động ở màn Mila đứng chờ (BR-MAS-21), công tắc chuyển động ở SCR-M01-004 (v1.3) |
-| 19 | E-SCR-M02-002-19 | Công tắc "Chuyển động" của Mila | **Bỏ ở v1.3**: thanh đầu trang không còn nút chuyển động; công tắc duy nhất ở màn Tài nguyên SCR-M01-004 (Spec Mascot BR-MAS-21) | — | — | — |
+| 19 | E-SCR-M02-002-19 | Công tắc "Chuyển động" của Mila | **Bỏ ở v1.3**: thanh đầu trang không còn nút chuyển động; công tắc duy nhất ở màn Cài đặt SCR-M01-004 (Spec Mascot BR-MAS-21) | — | — | — |
 
 **Copy cố định (i18n vi/en).** Chuỗi hiển thị cho du khách là tài nguyên i18n đóng gói sẵn cùng ứng dụng (dùng được khi không có mạng), chọn theo `LanguagePreference`. Spec M01/M02 chỉ cố định một số câu; các câu còn lại dưới đây là chữ chốt ở mức screen spec, không thêm hành vi mới. Các câu đã cố định trong Spec M02 §5.1 được dùng nguyên văn như ghi ở bảng inventory.
 
@@ -59,8 +59,8 @@ Chưa có mockup cho màn này. Không dùng ảnh mockup về sau để suy ng�
 | Nút media | Phát · Dừng | Play · Pause |
 | Thời điểm ghé | Quét lúc {thời điểm} | Scanned at {time} |
 | Nút quay lại | Quay lại | Back |
-| Hướng dẫn tải gói (E-10, 2026-11-27) | Khi có mạng, mở Tài nguyên để tải gói của tuyến này. | When you're online, open Resources to download this route's pack. |
-| Nút mở Tài nguyên (E-10) | Mở Tài nguyên | Open Resources |
+| Hướng dẫn tải gói (E-10, 2026-11-27; đổi 2026-11-29) | Khi có mạng, vào Cài đặt › Tuyến đã tải về để tải gói của tuyến này. | When you're online, go to Settings › Downloaded routes to download this route's pack. |
+| Nút mở Cài đặt (E-10; đổi 2026-11-29) | Mở Cài đặt | Open Settings |
 | Nút thử lại (E-13, E-20) | Thử lại | Try again |
 | Tiêu đề chưa kiểm tra được mã (E-20) | Chưa kiểm tra được mã này | This code couldn't be checked |
 | Lượt quét chưa được tính (E-20, có phiên) | Lượt quét chưa được tính. | This scan wasn't counted. |

@@ -1,5 +1,5 @@
 // Layout chung của bốn màn M01 (tasks T033; design-system §5.1): thanh app có logo về danh mục và LanguageControl (US1),
-// vùng thông báo nguồn, và thanh tab dưới Tuyến · Quét QR · Tài nguyên (2026-11-21; /offline vào được cả khi không có
+// vùng thông báo nguồn, và thanh tab dưới Tuyến · Quét QR · Cài đặt (2026-11-21, đổi tên 2026-11-29; /offline vào được cả khi không có
 // nguồn, research R-13).
 import { createContext, useContext, useEffect, useState, ViewTransition, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';

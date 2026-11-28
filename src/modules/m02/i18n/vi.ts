@@ -89,8 +89,9 @@ export const vi = {
     outdatedPackage: 'Nội dung này lấy từ gói tải trước đã cũ, có thể chưa phải bản mới nhất.',
     needsNetwork: 'Điểm này cần có mạng để xem nội dung.',
     // Thẻ không có nội dung (E-SCR-M02-002-10, -13; CHG-MASCOT-2026-11-27-09)
-    downloadHint: 'Khi có mạng, mở Tài nguyên để tải gói của tuyến này.',
-    openResources: 'Mở Tài nguyên',
+    // Màn Tài nguyên đổi tên thành Cài đặt (2026-11-29); nút mở thẳng mục Tuyến đã tải về
+    downloadHint: 'Khi có mạng, vào Cài đặt › Tuyến đã tải về để tải gói của tuyến này.',
+    openResources: 'Mở Cài đặt',
     retry: 'Thử lại',
     mediaError: 'Không phát được tệp này.',
     play: 'Phát',

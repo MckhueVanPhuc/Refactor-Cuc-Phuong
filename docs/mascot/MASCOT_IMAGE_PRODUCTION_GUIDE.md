@@ -178,7 +178,7 @@ Cách làm như đợt 2 (§8.1): đính kèm sheet 1, `ma-01-wave.png`, `ma-08-
 | `ma-12-sorry.png` | Nửa thân | Xin lỗi nhẹ khi `CONFLICT` (thay `confused` đang tạm dùng) |
 | `ma-14-amazed.png` | Nửa thân | Lượt ghé được ghi, nội dung điểm mới hiện ra |
 | `ma-15-walk.png` | Toàn thân, nhìn ngang | Quay lại màn chuyến đi sau lượt ghé mới ("Bây giờ tham quan thôi!") |
-| `ma-16-peek.png` | Nửa thân, có lá | Trạng thái rỗng (danh mục, Tài nguyên) |
+| `ma-16-peek.png` | Nửa thân, có lá | Trạng thái rỗng (danh mục, Cài đặt) |
 | `ma-17-proud.png` | Toàn thân | Màn kết quả, đứng cạnh huy hiệu |
 
 `ma-12-sorry.png`

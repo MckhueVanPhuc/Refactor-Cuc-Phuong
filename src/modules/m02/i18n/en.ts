@@ -77,8 +77,8 @@ export const en: M02Messages = {
   content: {
     outdatedPackage: 'This content comes from an outdated download and may not be the latest.',
     needsNetwork: 'This point needs a network connection to show its content.',
-    downloadHint: "When you're online, open Resources to download this route's pack.",
-    openResources: 'Open Resources',
+    downloadHint: "When you're online, go to Settings › Downloaded routes to download this route's pack.",
+    openResources: 'Open Settings',
     retry: 'Try again',
     mediaError: 'This file cannot be played.',
     play: 'Play',
