@@ -11,6 +11,7 @@ import { useM01Messages } from '../i18n/useM01Messages';
 import { useDisplayLanguage } from '../language/useLanguagePreference';
 import { SourceNotice } from '../layout/VisitorLayout';
 import { useSignedUrls } from '../media/useSignedUrls';
+import { CatalogCritters } from './CatalogCritters';
 import styles from './CatalogPage.module.css';
 import { useCatalog } from './catalogStore';
 import { RouteCard } from './RouteCard';
@@ -83,6 +84,8 @@ export function CatalogPage() {
         </div>
       )}
 
+      {/* Bướm, đom đóm, chim nhỏ bay men theo lề ở phần giữa màn (design-system §9.3c; chủ dự án chọn 2026-11-29) */}
+      <CatalogCritters />
       <ul className={styles.list} data-testid="catalog-list" aria-busy={busy}>
         {catalog.status === 'loading' || catalog.status === 'idle'
           ? Array.from({ length: LOADING_PLACEHOLDERS }, (_, index) => (

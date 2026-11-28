@@ -133,6 +133,9 @@
   --duration-confetti: 2400ms;
   --duration-count-up: 800ms;
   --duration-ambient-drift: 6000ms;
+  /* Nhịp vỗ cánh của bướm và chim nhỏ ở màn danh mục (T3, design-system §9.3c; 2026-11-29) */
+  --duration-wing-flap: 260ms;
+  --duration-bird-flap: 380ms;
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --press-scale: 0.97;
