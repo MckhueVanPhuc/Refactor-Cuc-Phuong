@@ -21,7 +21,7 @@
   align-items: end;
   column-gap: var(--space-3);
   margin-bottom: var(--space-5);
-  padding-top: var(--space-1);
+  padding-top: var(--space-2);
 }
 
 @media (max-width: 22.4375em) {
@@ -38,6 +38,7 @@
  */
 .decor {
   position: relative;
+  z-index: 1;
   display: none;
   grid-area: scene;
   justify-self: end;
@@ -48,18 +49,6 @@
 
 :root[data-decor='on'] .decor {
   display: block;
-}
-
-.rays {
-  --icon-size: calc(var(--hero-mila) * 0.9);
-
-  position: absolute;
-  top: calc(var(--space-2) * -1);
-  left: 0;
-  color: color-mix(in srgb, var(--color-m01-amber) 55%, transparent);
-  opacity: 0.5;
-  transform-origin: top left;
-  animation: rays-glow calc(var(--duration-ambient-drift) * 0.5) var(--ease-in-out) infinite alternate both;
 }
 
 .drift {
@@ -86,18 +75,6 @@
   animation-play-state: paused;
 }
 
-@keyframes rays-glow {
-  0% {
-    opacity: 0.25;
-    transform: rotate(-4deg);
-  }
-
-  100% {
-    opacity: 0.6;
-    transform: rotate(2deg);
-  }
-}
-
 @keyframes leaf-drift {
   0% {
     opacity: 0;
@@ -118,18 +95,39 @@
   }
 }
 
-/* Dải đồi trang trí: chiếm ô của Mila (giữ chỗ cao bằng Mila), tràn sang trái phía sau nút; Mila đứng trên đồi */
-.hero .hills {
+/*
+ * Cảnh nền tĩnh (bản thiết kế 2026-11-29): dải đồi chiếm ô của Mila (giữ chỗ cao bằng Mila) và tràn sang trái phía sau
+ * nút kính mờ; dương xỉ và cành lá cùng đáy với đồi, cao vượt lên cạnh tiêu đề. Mila đứng trên đồi.
+ */
+.scenery {
+  position: relative;
   grid-area: scene;
   justify-self: end;
   width: calc(var(--hero-mila) + var(--space-8) * 2.5);
-  max-width: calc(100% + var(--space-8) * 2.5);
   height: var(--hero-mila);
   margin-right: calc(var(--space-2) * -1);
-  color: color-mix(in srgb, var(--color-m01-forest) 22%, transparent);
   pointer-events: none;
+}
+
+.hero .hills,
+.hero .ferns {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 100%;
   mask-position: right bottom;
   mask-size: 100% auto;
+}
+
+.hero .hills {
+  height: 100%;
+  color: color-mix(in srgb, var(--color-m01-forest) 22%, transparent);
+}
+
+/* viewBox 120×80: cao hơn đồi một phần ba, phần trên nằm cạnh tiêu đề */
+.hero .ferns {
+  height: calc(var(--hero-mila) * 1.6);
+  color: color-mix(in srgb, var(--color-m01-forest) 16%, transparent);
 }
 
 /*
@@ -162,7 +160,8 @@
   z-index: 1;
   display: flex;
   grid-area: title;
-  /* Hàng dưới cao bằng Mila: kéo lên một chút để nút không cách xa tiêu đề; Mila ở cột phải nên không đè chữ */
+  /* Hàng dưới cao bằng Mila: kéo lên một chút để khoảng tiêu đề → nút gần bằng chiều cao nút; Mila ở cột phải nên không
+     đè chữ */
   margin-bottom: calc(var(--space-2) * -1);
   white-space: nowrap;
   align-items: center;
@@ -200,6 +199,10 @@
   color: var(--color-m01-forest);
 }
 
+/*
+ * Viên thuốc kính mờ (bản thiết kế 2026-11-29): nền trắng trong, làm mờ đồi phía sau, viền trắng mảnh, bóng mềm; chữ
+ * thường màu rừng đậm. Bo bằng nửa chiều cao nên luôn tròn hai đầu.
+ */
 .recommendLink {
   --icon-size: var(--space-5);
 
@@ -211,28 +214,42 @@
   /* Nút cách đáy bằng bóng đổ của Mila trên đồi */
   margin-bottom: var(--space-1);
   align-items: center;
-  gap: var(--space-2);
-  min-height: var(--touch-target);
-  padding: 0 var(--space-4);
+  gap: var(--space-3);
+  min-height: calc(var(--touch-target) + var(--space-1));
+  padding: 0 var(--space-4) 0 var(--space-5);
   white-space: nowrap;
-  font-size: var(--font-size-meta);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-m01-ink);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-m01-deep);
   text-decoration: none;
-  background: var(--color-white);
-  border: var(--border-width-thin) solid var(--color-m01-ink);
-  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-white) 72%, transparent);
+  backdrop-filter: blur(var(--space-1));
+  border: var(--border-width-thin) solid var(--color-white);
+  border-radius: var(--touch-target);
   box-shadow: var(--shadow-card);
 }
 
 .recommendLink:hover {
-  background-image: linear-gradient(var(--overlay-surface-hover), var(--overlay-surface-hover));
+  background-color: var(--color-white);
+}
+
+.recommendLink:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-m01-forest);
+  outline-offset: var(--focus-ring-offset);
 }
 
 .chevron {
   --icon-size: var(--space-4);
 
   margin-left: auto;
+}
+
+/* Màn điện thoại hẹp (dưới 25em): bớt đệm trái và khoảng icon để "Route suggestions" không sát mũi tên */
+@media (max-width: 25em) {
+  .recommendLink {
+    gap: var(--space-2);
+    padding-left: var(--space-4);
+  }
 }
 
 /* Màn hẹp nhất: nút vẫn một dòng ở cả VI/EN ("Route suggestions") — bớt khoảng đệm và bỏ mũi tên trang trí */
@@ -242,6 +259,7 @@
   }
 
   .recommendLink {
+    gap: var(--space-2);
     padding: 0 var(--space-3);
   }
 

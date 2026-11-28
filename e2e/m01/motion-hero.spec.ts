@@ -1,4 +1,4 @@
-// Nắng và lá trôi ở đầu màn danh mục (specs/006 T051; quickstart M17; FR-MOT-012; CHG-MASCOT-2026-11-25-06 D4): lặp liên tục
+// Lá trôi ở đầu màn danh mục (tia nắng bỏ 2026-11-29; specs/006 T051; quickstart M17; FR-MOT-012; CHG-MASCOT-2026-11-25-06 D4): lặp liên tục
 // khi có trang trí, dừng bằng công tắc "Hiệu ứng chuyển động"; không có khi không có trang trí; không giao tiêu đề, nút
 // "Gợi ý tuyến" hay Mila.
 import { expect, test, type Page } from '@playwright/test';
@@ -19,7 +19,7 @@ const decorAnimations = (page: Page) =>
       .map((a) => ({ iterations: Number(a.effect!.getComputedTiming().iterations), state: a.playState })),
   );
 
-test('M17 (v1.6): nắng và lá lặp liên tục; không nhận con trỏ; ẩn với công nghệ hỗ trợ; tắt công tắc → dừng', async ({ page }) => {
+test('M17 (v1.6): lá trôi lặp liên tục; không nhận con trỏ; ẩn với công nghệ hỗ trợ; tắt công tắc → dừng', async ({ page }) => {
   await page.reload();
   await expect(page.locator('[data-hero-decor]')).toHaveAttribute('aria-hidden', 'true');
   const running = await decorAnimations(page);
@@ -43,5 +43,5 @@ test('M17: không có trang trí (tiết kiệm dữ liệu) → lớp nắng/l�
 });
 
 test.beforeEach(async ({ page }, info) => {
-  if (info.title.startsWith('M17 (v1.6): nắng')) await open(page);
+  if (info.title.startsWith('M17 (v1.6): lá trôi')) await open(page);
 });
