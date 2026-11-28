@@ -43,21 +43,21 @@ Chưa có mockup cho màn này. Không suy ngược business rule từ bất k�
 | 13 | E-SCR-M01-001-13 | Offline-needed mark | Badge | Hiện khi `hasOfflineRequiredCheckpoint` hoặc `hasOfflineRouteMap` là `true` | Conditional | Theo BR-M01-012; snapshot tải về mới là nguồn quyết định cuối cùng |
 | 14 | E-SCR-M01-001-14 | Action: Mở chi tiết tuyến | Tap card | Mở SCR-M01-003 với tuyến đã chọn | Yes | Chỉ với tuyến đang chọn được |
 | 15 | E-SCR-M01-001-15 | Action: Gợi ý tuyến | Button | Mở SCR-M01-002 | Yes | None |
-| 16 | E-SCR-M01-001-16 | Action: Tài nguyên offline | Tab trên thanh tab dưới (2026-11-21; trước là liên kết trên thanh app) | Mở SCR-M01-004 | Yes | None |
-| 20 | E-SCR-M01-001-20 | Tab bar | Thanh tab cố định ở đáy (design-system §5.2) | Ba mục: Tuyến (SCR-M01-001), Quét QR (SCR-M02-005), Tài nguyên (SCR-M01-004); có trên mọi màn M01 | Yes | Tab của màn đang mở được đánh dấu, không chỉ bằng màu |
+| 16 | E-SCR-M01-001-16 | Action: Cài đặt (trước là Tài nguyên offline, đổi tên 2026-11-29) | Tab trên thanh tab dưới, icon bánh răng (2026-11-21; trước là liên kết trên thanh app) | Mở SCR-M01-004 | Yes | None |
+| 20 | E-SCR-M01-001-20 | Tab bar | Thanh tab cố định ở đáy (design-system §5.2) | Ba mục: Tuyến (SCR-M01-001), Quét QR (SCR-M02-005), Cài đặt (SCR-M01-004; trước là Tài nguyên, đổi tên 2026-11-29); có trên mọi màn M01 | Yes | Tab của màn đang mở được đánh dấu, không chỉ bằng màu |
 | 17 | E-SCR-M01-001-17 | Loading state | Spinner | Đang đọc nguồn | Conditional | Hiện khi đang tải |
 | 18 | E-SCR-M01-001-18 | Empty state | Text | Không có tuyến nào chọn được | Conditional | Hiện khi nguồn trả về nhưng không có tuyến `HOAT_DONG` hợp lệ |
 | 19 | E-SCR-M01-001-19 | Source unavailable | Text | Không đọc được nguồn và không có local view | Conditional | Request lỗi dù trình duyệt báo online vẫn coi là nguồn không khả dụng |
 | 21 | E-SCR-M01-001-21 | Mascot Mila | Ảnh + bong bóng trong slot (Spec Mascot §5.1) | Hero phương án C (spec-Mascot v1.6, CHG-MASCOT-2026-11-25-06): tiêu đề một hàng riêng; hàng dưới nút "Gợi ý tuyến" bên trái, Mila DOCK đứng trên dải đồi trong cột bề rộng cố định bên phải (96px; 88px khi màn < 360px), đổi VI/EN chỉ đổi chữ, không phần tử nào dịch chuyển; nắng và lá trôi lặp liên tục khi trang trí bật; bong bóng mở dưới hero, đuôi chỉ lên Mila, Mila không đổi chỗ, danh sách trượt xuống (design-system §9.3a). Lớp phủ giới thiệu INTRO một lần sau lần chọn ngôn ngữ đầu tiên: phủ cả màn, Mila và một bong bóng ở giữa, "Chạm để bắt đầu", không nút "Bỏ qua" (§9.3b; Spec Mascot US-MAS-01). Trạng thái rỗng và lỗi nguồn (INLINE). Không có Mila trên bước chọn ngôn ngữ. Câu: bảng copy bên dưới | Conditional (Could, MVP-Scope §3.6) | Chỉ trong slot, không chiếm focus, ảnh `alt=""`; bong bóng ≤ 90 ký tự, có nút đóng (trừ bong bóng lớp phủ giới thiệu: một câu dài hơn, đóng bằng chạm, Back hoặc Esc; `role="dialog"`, focus vào lớp phủ rồi trả về tiêu đề); không có nút ẩn Mila; tôn trọng giảm chuyển động (BR-MAS-11, BR-MAS-17); v1.1: cỡ theo design-system §9.2, bong bóng kiểu "Giấy dã ngoại" §9.3, chạm theo ngữ cảnh và chạm nhiều lần (BR-MAS-12, 22), cử chỉ tự động ở màn Mila đứng chờ (BR-MAS-21), công tắc chuyển động ở SCR-M01-004 (v1.3) |
-| 22 | E-SCR-M01-001-22 | Công tắc "Chuyển động" của Mila | **Bỏ ở v1.3**: thanh đầu trang không còn nút chuyển động; công tắc duy nhất ở màn Tài nguyên SCR-M01-004 (Spec Mascot BR-MAS-21) | — | — | — |
+| 22 | E-SCR-M01-001-22 | Công tắc "Chuyển động" của Mila | **Bỏ ở v1.3**: thanh đầu trang không còn nút chuyển động; công tắc duy nhất ở màn Cài đặt SCR-M01-004 (Spec Mascot BR-MAS-21) | — | — | — |
 
 **Copy cố định (i18n vi/en).** Chuỗi hiển thị cho du khách là tài nguyên i18n đóng gói sẵn cùng ứng dụng (dùng được khi không có mạng), chọn theo `LanguagePreference`. Spec M01/M02 chỉ cố định một số câu; các câu còn lại dưới đây là chữ chốt ở mức screen spec, không thêm hành vi mới.
 
 | Tình huống | Tiếng Việt | English |
 |---|---|---|
 | Tiêu đề màn | Danh mục tuyến | Routes |
-| Nhãn điều hướng | Danh mục tuyến · Gợi ý tuyến · Tài nguyên offline | Routes · Route suggestions · Offline downloads |
-| Thanh tab — chú thích dưới icon (2026-11-21) | Tuyến · Quét QR · Tài nguyên | Routes · Scan QR · Resources |
+| Nhãn điều hướng | Danh mục tuyến · Gợi ý tuyến · Cài đặt | Routes · Route suggestions · Settings |
+| Thanh tab — chú thích dưới icon (2026-11-21; mục ba đổi 2026-11-29) | Tuyến · Quét QR · Cài đặt | Routes · Scan QR · Settings |
 | Thanh tab — tên vùng điều hướng (trình đọc màn hình) | Điều hướng chính | Main navigation |
 | Nhãn nhóm điều khiển ngôn ngữ | Ngôn ngữ | Language |
 | Bước chọn ngôn ngữ — tiêu đề (panel hiện cả hai dòng cùng lúc, tiếng Việt trước, vì chưa có ngôn ngữ đã chọn; quyết định người dùng 2026-11-08) | Chọn ngôn ngữ | Choose your language |
@@ -103,7 +103,7 @@ Chưa có mockup cho màn này. Không suy ngược business rule từ bất k�
 | 2 | Language control | Đổi VI/EN | Cập nhật `LanguagePreference` ngay; đổi UI và nội dung có sẵn | State update |
 | 3 | Route card | Tap | Mở chi tiết tuyến | `SCR-M01-003` |
 | 4 | Gợi ý tuyến | Tap | Mở màn gợi ý | `SCR-M01-002` |
-| 5 | Tài nguyên offline | Tap (tab Tài nguyên) | Mở quản lý package | `SCR-M01-004` |
+| 5 | Cài đặt | Tap (tab Cài đặt) | Mở quản lý package | `SCR-M01-004` |
 | 7 | Tab Quét QR | Tap | Mở màn Quét QR, camera bật ngay | `SCR-M02-005` |
 | 8 | Tab Tuyến | Tap | Về danh mục | `SCR-M01-001` |
 | 6 | Màn hình | Mở/làm mới | Đọc Published Route; thay local view khi thành công | Reload list |

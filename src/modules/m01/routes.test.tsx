@@ -21,7 +21,7 @@ describe('route M01', () => {
     [PATHS.catalog, 'Danh mục tuyến'],
     [PATHS.recommend, 'Gợi ý tuyến'],
     [PATHS.routeDetail('route a/1'), 'Chi tiết tuyến & Chuẩn bị'],
-    [PATHS.offline, 'Quản lý tài nguyên offline'],
+    [PATHS.offline, 'Cài đặt'],
   ])('%s → màn "%s" trong layout du khách', async (path, title) => {
     await renderAt(path);
     expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy();
@@ -29,14 +29,14 @@ describe('route M01', () => {
     expect(screen.getByRole('main')).toBeTruthy();
   });
 
-  it('thanh tab có Tuyến, Quét QR, Tài nguyên; logo trên thanh app về danh mục', async () => {
+  it('thanh tab có Tuyến, Quét QR, Cài đặt; logo trên thanh app về danh mục', async () => {
     await renderAt(PATHS.recommend);
     await screen.findByRole('heading', { level: 1 });
     const tabs = within(screen.getByRole('navigation', { name: 'Điều hướng chính' }));
     expect(tabs.getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
       ['Tuyến', '/'],
       ['Quét QR', '/scan'],
-      ['Tài nguyên', '/offline'],
+      ['Cài đặt', '/offline'],
     ]);
     // Gợi ý tuyến thuộc nhóm Tuyến
     expect(tabs.getByRole('link', { name: 'Tuyến' }).getAttribute('aria-current')).toBe('page');
@@ -48,15 +48,15 @@ describe('route M01', () => {
   it('tab của màn đang mở được đánh dấu aria-current', async () => {
     await renderAt(PATHS.offline);
     await screen.findByRole('heading', { level: 1 });
-    expect(screen.getByRole('link', { name: 'Tài nguyên' }).getAttribute('aria-current')).toBe('page');
+    expect(screen.getByRole('link', { name: 'Cài đặt' }).getAttribute('aria-current')).toBe('page');
     expect(screen.getByRole('link', { name: 'Tuyến' }).getAttribute('aria-current')).toBeNull();
   });
 
   it('thanh app có LanguageControl; bấm EN đổi ngay chữ của màn và lang của trang', async () => {
     await renderAt(PATHS.offline);
-    await screen.findByRole('heading', { level: 1, name: 'Quản lý tài nguyên offline' });
+    await screen.findByRole('heading', { level: 1, name: 'Cài đặt' });
     screen.getByRole('button', { name: 'EN' }).click();
-    expect(await screen.findByRole('heading', { level: 1, name: 'Offline downloads' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Settings' })).toBeTruthy();
     expect(document.documentElement.lang).toBe('en');
   });
 

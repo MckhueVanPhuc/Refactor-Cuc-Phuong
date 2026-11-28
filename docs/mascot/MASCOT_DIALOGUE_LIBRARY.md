@@ -46,7 +46,7 @@ Cột **P** là mức ưu tiên ([State Machine](MASCOT_STATE_MACHINE.md) §5): 
 | MAS-MSG-015 | Chạm mascot ở form Gợi ý tuyến (lần thứ hai) | Du khách hỏi (v1.6) | Chọn đủ ba mục rồi bấm Xem tuyến phù hợp nhé. | Pick all three, then tap Show matching routes. | Hữu ích | Tự ẩn | — | P3 | Có | 10 s |
 | MAS-MSG-016 | Chạm mascot ở trang kết quả gợi ý | Du khách hỏi (v1.6) | Chạm vào một tuyến để xem chi tiết, hoặc bấm Đổi tiêu chí. | Tap a route for details, or tap Change choices. | Hữu ích | Tự ẩn | — | P3 | Có | 10 s |
 | MAS-MSG-017 | Chạm mascot ở chi tiết tuyến có Cảnh báo an toàn | Du khách hỏi (v1.6); câu ở panel Bắt đầu | Đọc kỹ Cảnh báo an toàn, tải gói nếu cần, rồi bấm Bắt đầu nhé. | Read the Safety warning, download the pack if you need it, then tap Start. | Hữu ích | Tự ẩn | — | P3 | Có | 10 s |
-| MAS-MSG-018 | Chạm mascot ở Tài nguyên | Du khách hỏi (v1.6); câu ở ô gói | Tải gói trước khi vào rừng để xem tuyến khi mất sóng. | Download the pack before you go, so the route works without signal. | Hữu ích | Tự ẩn | — | P3 | Có | 10 s |
+| MAS-MSG-018 | Chạm mascot ở Cài đặt | Du khách hỏi (v1.6); câu ở ô gói | Tải gói trước khi vào rừng để xem tuyến khi mất sóng. | Download the pack before you go, so the route works without signal. | Hữu ích | Tự ẩn | — | P3 | Có | 10 s |
 | MAS-MSG-019 | Chạm mascot ở chi tiết tuyến không có Cảnh báo an toàn | Du khách hỏi (v1.6); câu ở panel Bắt đầu | Tải gói nếu cần, rồi bấm Bắt đầu nhé. | Download the pack if you need it, then tap Start. | Hữu ích | Tự ẩn | — | P3 | Có | 10 s |
 | MAS-MSG-020 | `m01.package.downloadStarted` | Bắt đầu tải hoặc cập nhật | Mình đang xếp nội dung vào ba lô. Giữ trang này mở nhé. | Packing your route into the backpack. Keep this page open. | Bận rộn, vui | Tới khi xong hoặc lỗi | — | P5 | Có | — |
 | MAS-MSG-021 | `m01.package.ready` | Gói `SAN_SANG` | Giờ các điểm này xem được cả khi mất sóng. | These stops now work without signal. | Tự hào | Tự ẩn | — | P4 | Có | — |
@@ -135,7 +135,7 @@ MAS-MSG-050, 051, 055, 058 là **xác nhận lượt ghé**: chữ nói rõ lư�
 | `mascot.dismiss` | Đóng lời nhắn | Dismiss message | Nút × trên bong bóng |
 | `mascot.notNow` | Chưa | Not now | CTA phụ của MAS-MSG-049 |
 | `mascot.help` | Hỏi {name} | Ask {name} | Tên truy cập khi chạm mascot để nhận gợi ý |
-| `mascot.motion` | Hiệu ứng chuyển động | Motion effects | Nhãn công tắc ở màn Tài nguyên (v1.3, BR-MAS-21; v1.4 đổi từ "Chuyển động của {name}"); trạng thái bằng `aria-checked`; hiện cả khi Mila tắt |
+| `mascot.motion` | Hiệu ứng chuyển động | Motion effects | Nhãn công tắc ở màn Cài đặt (v1.3, BR-MAS-21; v1.4 đổi từ "Chuyển động của {name}"); trạng thái bằng `aria-checked`; hiện cả khi Mila tắt |
 | `mascot.motionHint` | Tắt để {name} và hiệu ứng trang trí đứng yên. | Turn off to keep {name} and decorations still. | Câu phụ dưới nhãn công tắc (v1.3; v1.4) |
 | `mascot.introHint` | Chạm để bắt đầu | Tap to start | Dòng gợi ý dưới Mila trong lớp phủ giới thiệu (v1.3) |
 

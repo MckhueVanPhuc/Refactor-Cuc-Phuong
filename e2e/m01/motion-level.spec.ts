@@ -12,16 +12,16 @@ async function open(page: Page) {
   await chooseLanguage(page);
 }
 
-test('mặc định: full, trang trí bật; tắt công tắc ở Tài nguyên → reduced ở mọi màn; bật lại → full', async ({ page }) => {
+test('mặc định: full, trang trí bật; tắt công tắc ở Cài đặt → reduced ở mọi màn; bật lại → full', async ({ page }) => {
   await open(page);
   await expect.poll(() => attrs(page)).toEqual({ motion: 'full', decor: 'on' });
-  await page.getByRole('link', { name: 'Tài nguyên' }).click();
+  await page.getByRole('link', { name: 'Cài đặt' }).click();
   const control = page.getByRole('switch', { name: /Hiệu ứng chuyển động/ });
   await control.click();
   await expect(control).toHaveAttribute('aria-checked', 'false');
   await page.getByRole('link', { name: 'Tuyến', exact: true }).click();
   await expect.poll(() => attrs(page)).toEqual({ motion: 'reduced', decor: 'off' });
-  await page.getByRole('link', { name: 'Tài nguyên' }).click();
+  await page.getByRole('link', { name: 'Cài đặt' }).click();
   await control.click();
   await expect.poll(() => attrs(page)).toEqual({ motion: 'full', decor: 'on' });
 });
@@ -30,7 +30,7 @@ test('thiết bị giảm chuyển động → reduced; công tắc khởi đầ
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page);
   await expect.poll(() => attrs(page)).toEqual({ motion: 'reduced', decor: 'off' });
-  await page.getByRole('link', { name: 'Tài nguyên' }).click();
+  await page.getByRole('link', { name: 'Cài đặt' }).click();
   await expect(page.getByRole('switch', { name: /Hiệu ứng chuyển động/ })).toHaveAttribute('aria-checked', 'false');
 });
 

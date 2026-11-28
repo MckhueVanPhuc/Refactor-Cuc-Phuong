@@ -101,13 +101,13 @@ describe('ContentPage', () => {
     expect((await screen.findByRole('alert')).textContent).toContain(viMessages.notice.noOfflineResource);
   });
 
-  it('BUG-028: không có nội dung offline → một thẻ duy nhất (tên điểm, câu cố định, hướng dẫn, "Mở Tài nguyên"), không có câu "Đang dùng nội dung đã lưu"', async () => {
+  it('BUG-028: không có nội dung offline → một thẻ duy nhất (tên điểm, câu cố định, hướng dẫn, "Mở Cài đặt"), không có câu "Đang dùng nội dung đã lưu"', async () => {
     renderContent('Q1a', { scan: scanOf('Q1a', { kind: 'PACKAGE', checkpoint: c1 }) });
     const card = await screen.findByRole('alert');
     expect(card.textContent).toContain(c1.checkpointName.vi);
     expect(card.textContent).toContain(viMessages.notice.noOfflineResource);
     expect(card.textContent).toContain(viMessages.content.downloadHint);
-    expect(screen.getByRole('link', { name: viMessages.content.openResources }).getAttribute('href')).toBe('/offline');
+    expect(screen.getByRole('link', { name: viMessages.content.openResources }).getAttribute('href')).toBe('/offline#downloads');
     expect(screen.queryByText(viMessages.notice.sourceFailureInJourney)).toBeNull();
   });
 

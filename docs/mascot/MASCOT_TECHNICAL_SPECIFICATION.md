@@ -149,7 +149,7 @@ Mỗi điểm phát được thêm kèm một test: test hành vi cũ vẫn PASS
 - Không chiếm focus; nút × và CTA nằm trong thứ tự tab tự nhiên của slot.
 - Tương phản bong bóng (v1.1, kiểu "Giấy dã ngoại", design-system §9.3): nền `--mascot-bubble-surface` (#fffaf0), chữ `m01-ink` (14.52:1); trên scanner dùng `--color-m02-scanner-surface` + `--color-m02-scanner-text` (12.86:1) kèm viền `secondary` như quy tắc §5.3.
 - Giảm chuyển động theo MAS-FR-12.
-- Công tắc "Hiệu ứng chuyển động" (BR-MAS-21; nhãn v1.4) ở màn Tài nguyên SCR-M01-004 (v1.3; v1.1 đặt ở thanh đầu trang); v1.4 hiện cả khi cờ Mila tắt: `<button role="switch" aria-checked>`, vùng chạm 44 px; tắt thì engine ngừng lịch cử chỉ và component bỏ `data-mascot-animation`, chữ hiện ngay. Đây là cơ chế tạm dừng cho WCAG 2.2.2.
+- Công tắc "Hiệu ứng chuyển động" (BR-MAS-21; nhãn v1.4) ở màn Cài đặt SCR-M01-004 (v1.3; v1.1 đặt ở thanh đầu trang); v1.4 hiện cả khi cờ Mila tắt: `<button role="switch" aria-checked>`, vùng chạm 44 px; tắt thì engine ngừng lịch cử chỉ và component bỏ `data-mascot-animation`, chữ hiện ngay. Đây là cơ chế tạm dừng cho WCAG 2.2.2.
 - Chữ hiện dần: phần tử chữ hiển thị dần có `aria-hidden`, một bản đầy đủ cho trình đọc màn hình (ẩn thị giác) để câu được đọc một lần.
 - Thông báo tạm đóng: mascot rời DOM (không chỉ ẩn bằng CSS), để trình đọc màn hình chỉ đọc thông báo an toàn.
 

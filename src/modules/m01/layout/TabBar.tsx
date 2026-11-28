@@ -1,5 +1,5 @@
 // Thanh tab dưới của các màn M01 (design-system §5 "Tab bar"; screen list M01 §5; quyết định người dùng 2026-11-21):
-// Tuyến · Quét QR · Tài nguyên, chú thích ngắn dưới icon. Nút giữa mở màn Quét QR của M02 (SCR-M02-005) bằng đường dẫn,
+// Tuyến · Quét QR · Cài đặt (đổi tên từ Tài nguyên, icon bánh răng — 2026-11-29), chú thích ngắn dưới icon. Nút giữa mở màn Quét QR của M02 (SCR-M02-005) bằng đường dẫn,
 // không import gì của M02. Tab đang mở có `aria-current="page"`, vạch trên và chữ đậm, không chỉ đổi màu.
 import { Link, useLocation } from 'react-router';
 import { PATHS } from '../../../app/paths';
@@ -26,7 +26,7 @@ export function TabBar() {
         {messages.nav.tabScan}
       </Link>
       <Link className={styles.tab} to={PATHS.offline} aria-current={onResources ? 'page' : undefined}>
-        <TintIcon name="offline" className={styles.icon} />
+        <TintIcon name="settings" className={styles.icon} />
         {messages.nav.tabResources}
       </Link>
     </nav>

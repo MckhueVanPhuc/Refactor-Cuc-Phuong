@@ -53,10 +53,10 @@ Mockup HTML tĩnh: [mockup-SCR-M01-003.html](../../html/mockup-SCR-M01-003.html)
 | 23 | E-SCR-M01-003-23 | Action: Start | Button | Tạo `SelectedRouteContext v3` rồi mở M02; không nhận Start lặp khi một Start đang chạy (FR-M01-012) | Yes | Online: nguồn xác nhận route và snapshot hợp lệ; offline: cần package `SAN_SANG`, nếu không bị chặn (US-M01-04) |
 | 24 | E-SCR-M01-003-24 | Start blocked message | Text | Lý do Start bị chặn: không có nguồn lẫn package sẵn sàng, tuyến không khả dụng/revoked | Conditional | Không thay context cũ khi thất bại (FR-M01-012) |
 | 25 | E-SCR-M01-003-25 | Route unavailable state | Panel | Tuyến không còn `HOAT_DONG` sau làm mới nguồn | Conditional | Chặn Start mới; context hiện tại đánh dấu `REVOKED` (BR-M01-011) |
-| 26 | E-SCR-M01-003-26 | Action: Tài nguyên offline | Link | Mở SCR-M01-004 | Yes | None |
-| 27 | E-SCR-M01-003-27 | Tab bar | Thanh tab cố định ở đáy (design-system §5.2; 2026-11-21) | Như E-SCR-M01-001-20: Tuyến · Quét QR · Tài nguyên | Yes | Tab của màn đang mở được đánh dấu, không chỉ bằng màu |
+| 26 | E-SCR-M01-003-26 | Action: Cài đặt (tab, đổi tên 2026-11-29) | Link | Mở SCR-M01-004 | Yes | None |
+| 27 | E-SCR-M01-003-27 | Tab bar | Thanh tab cố định ở đáy (design-system §5.2; 2026-11-21) | Như E-SCR-M01-001-20: Tuyến · Quét QR · Cài đặt | Yes | Tab của màn đang mở được đánh dấu, không chỉ bằng màu |
 | 28 | E-SCR-M01-003-28 | Mascot Mila | Ảnh + bong bóng trong slot (Spec Mascot §5.1) | Panel Bắt đầu (AVATAR; không bao giờ trên khối Cảnh báo an toàn); panel gói tải trước (AVATAR, INLINE); đầu dialog quyết định offline và lỗi Start (INLINE). Câu: bảng copy bên dưới | Conditional (Could, MVP-Scope §3.6) | Chỉ trong slot, không chiếm focus, ảnh `alt=""`; bong bóng ≤ 90 ký tự, có nút đóng; không có nút ẩn Mila; tôn trọng giảm chuyển động (BR-MAS-11, BR-MAS-17); v1.1: cỡ theo design-system §9.2, bong bóng kiểu "Giấy dã ngoại" §9.3, chạm theo ngữ cảnh và chạm nhiều lần (BR-MAS-12, 22), cử chỉ tự động ở màn Mila đứng chờ (BR-MAS-21), công tắc chuyển động ở SCR-M01-004 (v1.3) |
-| 29 | E-SCR-M01-003-29 | Công tắc "Chuyển động" của Mila | **Bỏ ở v1.3**: thanh đầu trang không còn nút chuyển động; công tắc duy nhất ở màn Tài nguyên SCR-M01-004 (Spec Mascot BR-MAS-21) | — | — | — |
+| 29 | E-SCR-M01-003-29 | Công tắc "Chuyển động" của Mila | **Bỏ ở v1.3**: thanh đầu trang không còn nút chuyển động; công tắc duy nhất ở màn Cài đặt SCR-M01-004 (Spec Mascot BR-MAS-21) | — | — | — |
 
 **Copy cố định (i18n vi/en).** Chuỗi hiển thị cho du khách là tài nguyên i18n đóng gói sẵn cùng ứng dụng (dùng được khi không có mạng), chọn theo `LanguagePreference`. Spec M01/M02 chỉ cố định một số câu; các câu còn lại dưới đây là chữ chốt ở mức screen spec, không thêm hành vi mới. Nhãn độ khó, thời gian và tag dùng bảng nhãn i18n ở SCR-M01-002.
 
@@ -121,8 +121,8 @@ Mockup HTML tĩnh: [mockup-SCR-M01-003.html](../../html/mockup-SCR-M01-003.html)
 | 7 | Start | Tap, offline có package `SAN_SANG` | Ghi context v3 từ manifest của package | `SCR-M02-001` |
 | 8 | Start | Tap, offline không có package | Chặn Start, giải thích | Start blocked |
 | 9 | Quay lại | Tap | Thoát quyết định, về màn trước | Previous screen |
-| 10 | Tài nguyên offline | Tap | Mở quản lý package | `SCR-M01-004` |
-| 11 | Thanh tab | Tap Tuyến / Quét QR / Tài nguyên | Mở màn tương ứng; Quét QR bật camera ngay | `SCR-M01-001` / `SCR-M02-005` / `SCR-M01-004` |
+| 10 | Cài đặt | Tap | Mở quản lý package | `SCR-M01-004` |
+| 11 | Thanh tab | Tap Tuyến / Quét QR / Cài đặt | Mở màn tương ứng; Quét QR bật camera ngay | `SCR-M01-001` / `SCR-M02-005` / `SCR-M01-004` |
 
 ## 6. Screen-level rules
 
