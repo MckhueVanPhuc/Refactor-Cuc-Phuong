@@ -11,7 +11,8 @@ import { useM01Messages } from '../i18n/useM01Messages';
 import { useDisplayLanguage } from '../language/useLanguagePreference';
 import { SourceNotice } from '../layout/VisitorLayout';
 import { useSignedUrls } from '../media/useSignedUrls';
-import { CatalogCritters } from './CatalogCritters';
+import { CornerScenery, ForestGround } from '../layout/ForestScenery';
+import { ForestCritters } from '../layout/ForestCritters';
 import styles from './CatalogPage.module.css';
 import { useCatalog } from './catalogStore';
 import { RouteCard } from './RouteCard';
@@ -50,16 +51,8 @@ export function CatalogPage() {
           {messages.nav.recommend}
           <TintIcon name="chevron-right" className={styles.chevron} />
         </Link>
-        {/* Lá trôi sau dải đồi (design-system §4.3.1 T3, §7; specs/006 US8): chỉ trang trí, lặp liên tục (v1.6), công tắc dừng */}
-        <span className={styles.decor} aria-hidden="true" data-hero-decor="">
-          <TintIcon name="leaf" className={`${styles.drift} ${styles.driftA}`} />
-          <TintIcon name="leaf" className={`${styles.drift} ${styles.driftB}`} />
-        </span>
-        {/* Cảnh nền tĩnh sau Mila: dải đồi, dương xỉ và cành lá (2026-11-29) */}
-        <span className={styles.scenery} aria-hidden="true">
-          <TintIcon name="hero-ferns" className={styles.ferns} />
-          <TintIcon name="hills" className={styles.hills} />
-        </span>
+        {/* Lá trôi, dải đồi, dương xỉ và cành lá sau Mila (dùng chung với màn Cài đặt) */}
+        <CornerScenery />
         {/* Mila: lớp phủ giới thiệu và đứng ở hero (spec-Mascot §5.1; specs/005 T035, R-29) */}
         <MascotSlot id="catalog-hero" modes={['INTRO', 'DOCK']} size="catalog" />
       </div>
@@ -85,7 +78,7 @@ export function CatalogPage() {
       )}
 
       {/* Bướm, đom đóm, chim nhỏ bay men theo lề ở phần giữa màn (design-system §9.3c; chủ dự án chọn 2026-11-29) */}
-      <CatalogCritters />
+      <ForestCritters />
       <ul className={styles.list} data-testid="catalog-list" aria-busy={busy}>
         {catalog.status === 'loading' || catalog.status === 'idle'
           ? Array.from({ length: LOADING_PLACEHOLDERS }, (_, index) => (
@@ -99,11 +92,7 @@ export function CatalogPage() {
       </ul>
 
       {/* Dải rừng trang trí khép cuối danh sách, trên thanh tab nổi */}
-      {routes.length > 0 && (
-        <div className={styles.ground} aria-hidden="true">
-          <TintIcon name="forest-band" className={styles.forestBand} />
-        </div>
-      )}
+      {routes.length > 0 && <ForestGround />}
     </>
   );
 }
