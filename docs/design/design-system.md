@@ -153,7 +153,7 @@ Mọi chuyển động của màn du khách M01/M02 thuộc đúng một tầng.
 |---|---|---|---|
 | **T1 Phản hồi** | Kết quả trực tiếp của thao tác: nhấn nút/thẻ, lượt ghé được ghi (điểm nảy, đường mòn vẽ tới điểm kế, thanh tiến trình tăng), dấu ✓ khi gói sẵn sàng, lỗi | ≤ 300ms (đường mòn ≤ 600ms) | Vẫn có phản hồi nhưng chỉ đổi màu hoặc mờ dần ≤ 150ms, không dịch chuyển, không co giãn |
 | **T2 Chuyển cảnh** | Đổi màn (View Transitions), mở thẻ/accordion, dialog, thẻ hiện dần khi cuộn, skeleton, thanh "đang tải" | ≤ 300ms; skeleton và thanh "đang tải" lặp theo nhịp | Đổi tức thì; skeleton và thanh "đang tải" đứng yên (vẫn có chữ trạng thái) |
-| **T3 Trang trí** | Không mang thông tin: tia nắng, lá trôi, confetti lá, số đếm lên, dải "hoàn thành tuyến" | Mỗi lượt ≤ 2400ms; tia nắng và lá trôi ở hero danh mục lặp liên tục khi trang trí bật (v1.6, CHG-MASCOT-2026-11-25-06) — được phép vì công tắc "Hiệu ứng chuyển động" dừng được (WCAG 2.2.2) | Tắt hẳn; hiện ngay trạng thái cuối (số cuối, dải đã hiện) |
+| **T3 Trang trí** | Không mang thông tin: lá trôi, confetti lá, số đếm lên, dải "hoàn thành tuyến" (tia nắng ở hero bỏ 2026-11-29) | Mỗi lượt ≤ 2400ms; lá trôi ở hero danh mục lặp liên tục khi trang trí bật (v1.6, CHG-MASCOT-2026-11-25-06) — được phép vì công tắc "Hiệu ứng chuyển động" dừng được (WCAG 2.2.2) | Tắt hẳn; hiện ngay trạng thái cuối (số cuối, dải đã hiện) |
 
 Mila theo quy tắc riêng ở trên và §9; công tắc §9.5 dừng cả Mila lẫn T3.
 
@@ -169,7 +169,7 @@ Token mới (bổ sung vào bảng trên, đều về `0ms` khi `prefers-reduced
 | `--duration-shimmer` | 1600ms | T2 | Vệt sáng của skeleton, thanh "đang tải" (mỗi nhịp) |
 | `--duration-confetti` | 2400ms | T3 | Confetti lá màn kết thúc |
 | `--duration-count-up` | 800ms | T3 | Số liệu đếm lên |
-| `--duration-ambient-drift` | 6000ms | T3 | Lá trôi, tia nắng ở hero (mỗi vòng; lặp liên tục từ v1.6, hai lá lệch nhau nửa vòng; tia nắng sáng lên rồi dịu xuống mỗi nửa vòng) |
+| `--duration-ambient-drift` | 6000ms | T3 | Lá trôi ở hero (mỗi vòng; lặp liên tục từ v1.6, hai lá lệch nhau nửa vòng) |
 | `--ease-spring` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | T1 | Nảy nhẹ (vượt 1 lần) |
 | `--ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | T1–T3 | Mặc định cho vào/ra và chuyển cảnh |
 | `--press-scale` | 0.97 | T1 | Tỷ lệ khi nhấn (§5.4) |
@@ -391,10 +391,11 @@ Hệ quả cho thiết kế: các cặp trên 4.5:1 dùng được cho chữ th�
 - Ngoại lệ do người dùng duyệt 2026-11-11 cho màn kết quả chuyến SCR-M02-003 (theo ảnh mẫu người dùng cung cấp): agent vẽ `check.svg` (dấu tích của huy hiệu hoàn thành), `heart.svg` (thẻ hẹn gặp lại) và `home.svg` (nút "Về danh sách tuyến") trong assets/icons/. Chỉ dùng làm mask, màu lấy từ token; luôn đi kèm chữ, không thay chữ.
 - Ngoại lệ do người dùng duyệt 2026-11-25 cho trang trí danh mục tuyến SCR-M01-001: agent vẽ `forest-band.svg` (dải rừng lặp ngang cuối danh sách, lưới 240×56) trong assets/icons/. Hình khối đặc, chỉ dùng làm mask, màu lấy từ token; chỉ trang trí, ẩn với trình đọc màn hình.
 - Ảnh mascot Mila không phải icon: nằm trong `assets/mascot/`, bản gốc do người dùng cung cấp (§9). Hiệu ứng lá rơi của Mila dùng lại `leaf.svg` làm mask, màu từ token.
-- Motion v1.4 (CHG-MOTION-2026-11-24-01): agent vẽ `footprint.svg` (dấu chân ở đầu thanh tiến trình hành trình, §5.3) và `sun-rays.svg` (tia nắng trang trí ở hero SCR-M01-001, T3) trong assets/icons/. Chỉ dùng làm mask, màu lấy từ token; trang trí có `aria-hidden`. Confetti lá màn kết thúc dùng lại `leaf.svg`.
+- Motion v1.4 (CHG-MOTION-2026-11-24-01): agent vẽ `footprint.svg` (dấu chân ở đầu thanh tiến trình hành trình, §5.3) và `sun-rays.svg` (tia nắng trang trí ở hero SCR-M01-001, T3; bỏ cùng tia nắng 2026-11-29) trong assets/icons/. Chỉ dùng làm mask, màu lấy từ token; trang trí có `aria-hidden`. Confetti lá màn kết thúc dùng lại `leaf.svg`.
 - Ngoại lệ do người dùng duyệt 2026-11-21 cho toast dùng chung và thanh tab: agent vẽ `close.svg` (dấu ✕ của nút đóng toast) trong assets/icons/. Chỉ dùng làm mask, màu lấy từ token; nút có tên truy cập bằng chữ.
 - Ngoại lệ do người dùng duyệt 2026-11-27 cho màn lỗi camera của scanner (CHG-MASCOT-2026-11-27-08): agent vẽ `camera-off.svg` (máy ảnh có vạch chéo) trong assets/icons/. Chỉ dùng làm mask, màu từ token; trang trí đi kèm câu lỗi cố định, `aria-hidden`.
 - Chủ dự án duyệt 2026-11-29 (màn Chi tiết tuyến, phương án A1 + B1): agent vẽ `warning.svg` (tam giác cảnh báo, trước tiêu đề ô Cảnh báo an toàn) và `no-signal.svg` (vạch sóng bị gạch chéo, cạnh tên điểm không có sóng trong ô Gói tải trước) trong assets/icons/. Nét đơn lưới 24×24, chỉ dùng làm mask, màu lấy từ token; luôn đi kèm chữ, `aria-hidden`.
+- Bản thiết kế hero danh mục của chủ dự án 2026-11-29: agent vẽ `hero-ferns.svg` (hai lá dương xỉ và ba cành lá, viewBox 120×80, đáy trùng `hills.svg`) làm cảnh nền tĩnh sau Mila. Chỉ dùng làm mask, màu `m01-forest` 16%, `aria-hidden`.
 - Chủ dự án duyệt 2026-11-29 (đổi tên màn Tài nguyên thành Cài đặt): agent vẽ `settings.svg` (bánh răng tám răng, vòng tròn giữa) cho tab Cài đặt ở thanh tab dưới, thay `offline.svg` ở vị trí này. Nét đơn lưới 24×24, chỉ dùng làm mask, màu lấy từ token; luôn đi kèm chú thích chữ.
 - Logo dùng chung là `logo-emblem.png`, bản sạch của `icon.png` (nền trắng, bỏ vạch đen ở mép), dùng cho favicon, thanh app và panel chọn ngôn ngữ. Icon cài đặt `pwa-192.png`, `pwa-512.png`, `pwa-maskable-512.png` và `apple-touch-icon.png` là logo này đặt giữa nền trắng vuông; bản maskable giữ logo trong vòng tròn an toàn 80%. Tất cả do agent dựng theo yêu cầu người dùng 2026-11-08.
 
@@ -473,9 +474,11 @@ Kiểu **"Giấy dã ngoại"** (chọn 2026-11-22 từ mockup): bong bóng là 
 
 - Chủ dự án chọn phương án C ngày 2026-11-25 (CHG-MASCOT-2026-11-25-06) trong bốn phương án A–D, để đổi VI/EN chỉ đổi chữ, không dịch chuyển phần tử.
 - Hàng 1: tiêu đề "Danh mục tuyến" / "Routes" một dòng (có lá non), chiếm cả bề ngang.
-- Hàng 2: nút "Gợi ý tuyến" kéo hết phần bên trái (nhãn một dòng, mũi tên ở mép phải; màn < 360px bỏ mũi tên và bớt đệm); bên phải là cột **bề rộng cố định** bằng cỡ Mila, Mila DOCK đứng trên dải đồi trang trí (icon `hills`, `m01-forest` 22%) tràn sang trái phía sau nút. Cỡ Mila `--mascot-size-dock-catalog`, màn < 360px `--mascot-size-dock-catalog-narrow`. Hàng 2 được kéo lên `--space-2` vào phần đệm dòng của tiêu đề; Mila không đè chữ.
+- Hàng 2: nút "Gợi ý tuyến" kéo hết phần bên trái (nhãn một dòng, mũi tên ở mép phải; màn < 400px bớt đệm trái, màn < 360px bỏ mũi tên và bớt đệm); bên phải là cột **bề rộng cố định** bằng cỡ Mila, Mila DOCK đứng trên cảnh nền tĩnh: dải đồi (icon `hills`, `m01-forest` 22%) tràn sang trái phía sau nút, dương xỉ và cành lá (icon `hero-ferns`, `m01-forest` 16%) cùng đáy, cao vượt lên cạnh tiêu đề.
+- Nút "Gợi ý tuyến" (bản thiết kế của chủ dự án 2026-11-29): viên thuốc kính mờ — nền `white` 72% làm mờ phía sau `--space-1`, viền 1px `white`, bo bằng `--touch-target` (luôn tròn hai đầu), bóng `--shadow-card`; cao `--touch-target` + `--space-1`; chữ 16px thường màu `m01-deep`, icon la bàn và mũi tên cùng màu; hover nền `white` đặc; vòng focus `m01-forest`. Cỡ Mila `--mascot-size-dock-catalog`, màn < 360px `--mascot-size-dock-catalog-narrow`. Hàng 2 được kéo lên `--space-2` vào phần đệm dòng của tiêu đề; Mila không đè chữ.
 - Không ô nào co giãn theo độ dài chữ: ở cả VI và EN Mila cùng cỡ, nút và Mila cùng chỗ.
-- Tia nắng và hai chiếc lá trôi (T3) nằm sau dải đồi trong cột của Mila, lặp liên tục khi trang trí bật (§4.3.1).
+- Hai chiếc lá trôi (T3) nằm trước cảnh nền trong cột của Mila, lặp liên tục khi trang trí bật (§4.3.1). Tia nắng bỏ ngày 2026-11-29 theo bản thiết kế của chủ dự án.
+- Khoảng cách: đệm trên hero `--space-2`; hàng 2 kéo lên `--space-2` nên khoảng từ chân tiêu đề đến nút xấp xỉ chiều cao nút.
 - Bong bóng của danh mục mở **dưới** đầu màn, căn phải, rộng tối đa `--mascot-bubble-max-width` (màn hẹp: toàn chiều rộng), đuôi ở cạnh trên chỉ lên Mila. Mila không đổi chỗ; danh sách tuyến trượt xuống bằng chiều cao bong bóng (`--duration-mascot-pop`) và trượt về khi bong bóng đóng.
 
 ### 9.3b Lớp phủ giới thiệu (INTRO, v1.3)
