@@ -153,7 +153,7 @@ Mọi chuyển động của màn du khách M01/M02 thuộc đúng một tầng.
 |---|---|---|---|
 | **T1 Phản hồi** | Kết quả trực tiếp của thao tác: nhấn nút/thẻ, lượt ghé được ghi (điểm nảy, đường mòn vẽ tới điểm kế, thanh tiến trình tăng), dấu ✓ khi gói sẵn sàng, lỗi | ≤ 300ms (đường mòn ≤ 600ms) | Vẫn có phản hồi nhưng chỉ đổi màu hoặc mờ dần ≤ 150ms, không dịch chuyển, không co giãn |
 | **T2 Chuyển cảnh** | Đổi màn (View Transitions), mở thẻ/accordion, dialog, thẻ hiện dần khi cuộn, skeleton, thanh "đang tải" | ≤ 300ms; skeleton và thanh "đang tải" lặp theo nhịp | Đổi tức thì; skeleton và thanh "đang tải" đứng yên (vẫn có chữ trạng thái) |
-| **T3 Trang trí** | Không mang thông tin: lá trôi, confetti lá, số đếm lên, dải "hoàn thành tuyến" (tia nắng ở hero bỏ 2026-11-29) | Mỗi lượt ≤ 2400ms; lá trôi ở hero danh mục lặp liên tục khi trang trí bật (v1.6, CHG-MASCOT-2026-11-25-06) — được phép vì công tắc "Hiệu ứng chuyển động" dừng được (WCAG 2.2.2) | Tắt hẳn; hiện ngay trạng thái cuối (số cuối, dải đã hiện) |
+| **T3 Trang trí** | Không mang thông tin: lá trôi, bướm/chim nhỏ/đom đóm ở danh mục (§9.3c), confetti lá, số đếm lên, dải "hoàn thành tuyến" (tia nắng ở hero bỏ 2026-11-29) | Mỗi lượt ≤ 2400ms; lá trôi ở hero danh mục lặp liên tục khi trang trí bật (v1.6, CHG-MASCOT-2026-11-25-06) — được phép vì công tắc "Hiệu ứng chuyển động" dừng được (WCAG 2.2.2) | Tắt hẳn; hiện ngay trạng thái cuối (số cuối, dải đã hiện) |
 
 Mila theo quy tắc riêng ở trên và §9; công tắc §9.5 dừng cả Mila lẫn T3.
 
@@ -169,7 +169,9 @@ Token mới (bổ sung vào bảng trên, đều về `0ms` khi `prefers-reduced
 | `--duration-shimmer` | 1600ms | T2 | Vệt sáng của skeleton, thanh "đang tải" (mỗi nhịp) |
 | `--duration-confetti` | 2400ms | T3 | Confetti lá màn kết thúc |
 | `--duration-count-up` | 800ms | T3 | Số liệu đếm lên |
-| `--duration-ambient-drift` | 6000ms | T3 | Lá trôi ở hero (mỗi vòng; lặp liên tục từ v1.6, hai lá lệch nhau nửa vòng) |
+| `--duration-ambient-drift` | 6000ms | T3 | Lá trôi ở hero (mỗi vòng; lặp liên tục từ v1.6, hai lá lệch nhau nửa vòng); đơn vị nhịp bay của con vật ở danh mục (§9.3c: bướm 6–7 vòng, chim 6 vòng, đom đóm 2 vòng) |
+| `--duration-wing-flap` | 260ms | T3 | Một lần vỗ cánh của bướm ở danh mục (§9.3c; 2026-11-29) |
+| `--duration-bird-flap` | 380ms | T3 | Một lần vỗ cánh của chim nhỏ ở danh mục (§9.3c; 2026-11-29) |
 | `--ease-spring` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | T1 | Nảy nhẹ (vượt 1 lần) |
 | `--ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | T1–T3 | Mặc định cho vào/ra và chuyển cảnh |
 | `--press-scale` | 0.97 | T1 | Tỷ lệ khi nhấn (§5.4) |
@@ -396,6 +398,7 @@ Hệ quả cho thiết kế: các cặp trên 4.5:1 dùng được cho chữ th�
 - Ngoại lệ do người dùng duyệt 2026-11-27 cho màn lỗi camera của scanner (CHG-MASCOT-2026-11-27-08): agent vẽ `camera-off.svg` (máy ảnh có vạch chéo) trong assets/icons/. Chỉ dùng làm mask, màu từ token; trang trí đi kèm câu lỗi cố định, `aria-hidden`.
 - CHG-REC-2026-11-28-01 (duyệt 2026-11-28) cho nhóm "Hướng dẫn viên" của SCR-M01-002: agent vẽ `guide.svg` (người dẫn đoàn cầm cờ, nét đơn lưới 24×24) trong assets/icons/. Chỉ dùng làm mask, màu lấy từ token; đứng trước chữ tiêu đề nhóm, `aria-hidden`.
 - Chủ dự án duyệt 2026-11-29 (màn Chi tiết tuyến, phương án A1 + B1): agent vẽ `warning.svg` (tam giác cảnh báo, trước tiêu đề ô Cảnh báo an toàn) và `no-signal.svg` (vạch sóng bị gạch chéo, cạnh tên điểm không có sóng trong ô Gói tải trước) trong assets/icons/. Nét đơn lưới 24×24, chỉ dùng làm mask, màu lấy từ token; luôn đi kèm chữ, `aria-hidden`.
+- Chủ dự án chọn 2026-11-29 (con vật bay ở danh mục, §9.3c): agent vẽ `butterfly.svg` (bướm bốn cánh), `bird.svg` (chim nhỏ dang cánh) và `firefly.svg` (chấm sáng ba lớp quầng) trong assets/icons/. Chỉ dùng làm mask, màu lấy từ token; trang trí `aria-hidden`.
 - Bản thiết kế hero danh mục của chủ dự án 2026-11-29: agent vẽ `hero-ferns.svg` (hai lá dương xỉ và ba cành lá, viewBox 120×80, đáy trùng `hills.svg`) làm cảnh nền tĩnh sau Mila. Chỉ dùng làm mask, màu `m01-forest` 16%, `aria-hidden`.
 - Chủ dự án duyệt 2026-11-29 (đổi tên màn Tài nguyên thành Cài đặt): agent vẽ `settings.svg` (bánh răng tám răng, vòng tròn giữa) cho tab Cài đặt ở thanh tab dưới, thay `offline.svg` ở vị trí này. Nét đơn lưới 24×24, chỉ dùng làm mask, màu lấy từ token; luôn đi kèm chú thích chữ.
 - Logo dùng chung là `logo-emblem.png`, bản sạch của `icon.png` (nền trắng, bỏ vạch đen ở mép), dùng cho favicon, thanh app và panel chọn ngôn ngữ. Icon cài đặt `pwa-192.png`, `pwa-512.png`, `pwa-maskable-512.png` và `apple-touch-icon.png` là logo này đặt giữa nền trắng vuông; bản maskable giữ logo trong vòng tròn an toàn 80%. Tất cả do agent dựng theo yêu cầu người dùng 2026-11-08.
@@ -481,6 +484,15 @@ Kiểu **"Giấy dã ngoại"** (chọn 2026-11-22 từ mockup): bong bóng là 
 - Hai chiếc lá trôi (T3) nằm trước cảnh nền trong cột của Mila, lặp liên tục khi trang trí bật (§4.3.1). Tia nắng bỏ ngày 2026-11-29 theo bản thiết kế của chủ dự án.
 - Khoảng cách: đệm trên hero `--space-2`; hàng 2 kéo lên `--space-2` nên khoảng từ chân tiêu đề đến nút xấp xỉ chiều cao nút.
 - Bong bóng của danh mục mở **dưới** đầu màn, căn phải, rộng tối đa `--mascot-bubble-max-width` (màn hẹp: toàn chiều rộng), đuôi ở cạnh trên chỉ lên Mila. Mila không đổi chỗ; danh sách tuyến trượt xuống bằng chiều cao bong bóng (`--duration-mascot-pop`) và trượt về khi bong bóng đóng.
+
+### 9.3c Con vật bay ở danh mục (SCR-M01-001, 2026-11-29)
+
+- Chủ dự án chọn phương án B có chỉnh (2026-11-29) sau khi xem video hai phương án: bay **trên** thẻ (bay sau thẻ thì gần như không thấy vì thẻ chiếm gần hết bề ngang).
+- Hai con bướm (`amber`; nhỏ hơn: `m01-forest` 70% pha `paper`), một chim nhỏ (`m01-deep` 70%), bốn đom đóm (lõi `amber` pha `m01-deep`, quầng `amber`). Trang trí T3: không mang thông tin, `aria-hidden`, không nhận con trỏ (bấm thẻ bên dưới vẫn được).
+- Dải bay cố định theo màn hình: từ 36% chiều cao màn (dưới ô "Gợi ý tuyến" và Mila ở lần mở đầu) tới trên thanh tab; trên danh sách tuyến, dưới thanh app và thanh tab.
+- Đường bay: con vật **chủ yếu men theo lề hai bên**, nửa thân trên lề trang; bướm chỉ băng ngang qua thẻ khoảng 2–3 giây mỗi vòng, chim bay ngang một lượt khoảng 6 giây mỗi 36 giây rồi nghỉ ngoài màn, đom đóm chỉ lơ lửng trong lề. Không con nào dừng trên thẻ.
+- Vỗ cánh: bướm co giãn ngang (`--duration-wing-flap`), chim co giãn dọc (`--duration-bird-flap`); đom đóm nhấp nháy theo `--duration-pulse`.
+- Chỉ chạy khi trang trí bật (§4.3.1): công tắc "Hiệu ứng chuyển động" tắt, giảm chuyển động, tiết kiệm dữ liệu hoặc máy yếu thì không có con vật nào; tạm dừng khi lớp phủ giới thiệu đang mở.
 
 ### 9.3b Lớp phủ giới thiệu (INTRO, v1.3)
 
