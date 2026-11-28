@@ -1,0 +1,285 @@
+/*
+ * Bướm, đom đóm, chim nhỏ ở phần giữa màn danh mục (CatalogCritters.tsx; design-system §9.3c). Dải cố định theo màn
+ * hình, trên danh sách tuyến, dưới thanh app (z 5) và thanh tab. Vị trí tính theo đơn vị container (cqw/cqh) của dải.
+ * Lề: `--lane-left` / `--lane-right` là chỗ con vật đậu men theo mép thẻ, nửa thân nằm trên lề trang.
+ */
+.band {
+  --lane-left: calc(var(--space-2) * -1);
+  --lane-right: calc(100cqw - var(--space-6) + var(--space-2));
+
+  position: fixed;
+  /* Dưới hero (ô Gợi ý tuyến và Mila) ở lần mở đầu; trên thanh tab nổi */
+  top: 36vh;
+  right: 0;
+  bottom: calc(var(--tab-bar-height) + var(--space-5));
+  left: 0;
+  z-index: 2;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+}
+
+:root[data-decor='on'] .band {
+  display: block;
+}
+
+/* Lớp phủ giới thiệu đang mở: tạm dừng như lá trôi ở hero */
+:root:has([data-mascot-mode='INTRO']) .band * {
+  animation-play-state: paused;
+}
+
+.path {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  will-change: transform;
+  animation-timing-function: var(--ease-in-out);
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+}
+
+/* ——— Bướm: vỗ cánh bằng co giãn ngang; lượn men theo một bên lề, băng nhanh sang bên kia rồi lượn tiếp ——— */
+.butterfly {
+  --icon-size: calc(var(--space-6) + var(--space-1));
+
+  display: block;
+  color: var(--color-m01-amber);
+  filter: drop-shadow(0 0 var(--border-width-thin) color-mix(in srgb, var(--color-m01-deep) 45%, transparent));
+  animation: wing-flap var(--duration-wing-flap) var(--ease-in-out) infinite alternate;
+}
+
+.butterflySmall {
+  --icon-size: var(--space-5);
+
+  color: color-mix(in srgb, var(--color-m01-forest) 70%, var(--color-paper));
+  animation-duration: calc(var(--duration-wing-flap) * 0.8);
+}
+
+.butterflyA {
+  animation-name: butterfly-a;
+  animation-duration: calc(var(--duration-ambient-drift) * 6);
+}
+
+.butterflyB {
+  animation-name: butterfly-b;
+  animation-duration: calc(var(--duration-ambient-drift) * 7);
+  animation-delay: calc(var(--duration-ambient-drift) * -3);
+}
+
+@keyframes wing-flap {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0.3);
+  }
+}
+
+/* Lề trái lên dần (≈ 16 s) → băng sang phải (≈ 2,5 s) → lề phải xuống (≈ 14 s) → băng về trái (≈ 2,5 s) */
+@keyframes butterfly-a {
+  0% {
+    transform: translate(var(--lane-left), 92cqh) rotate(-8deg);
+  }
+
+  14% {
+    transform: translate(calc(var(--lane-left) + var(--space-2)), 70cqh) rotate(10deg);
+  }
+
+  28% {
+    transform: translate(var(--lane-left), 48cqh) rotate(-6deg);
+  }
+
+  44% {
+    transform: translate(calc(var(--lane-left) + var(--space-2)), 24cqh) rotate(12deg);
+  }
+
+  51% {
+    transform: translate(var(--lane-right), 16cqh) rotate(18deg);
+  }
+
+  64% {
+    transform: translate(calc(var(--lane-right) - var(--space-2)), 38cqh) rotate(-6deg);
+  }
+
+  78% {
+    transform: translate(var(--lane-right), 62cqh) rotate(8deg);
+  }
+
+  92% {
+    transform: translate(calc(var(--lane-right) - var(--space-2)), 84cqh) rotate(-4deg);
+  }
+
+  98% {
+    transform: translate(var(--lane-left), 94cqh) rotate(-16deg);
+  }
+
+  100% {
+    transform: translate(var(--lane-left), 92cqh) rotate(-8deg);
+  }
+}
+
+/* Đi ngược bướm A: lề phải xuống trước, băng sang trái, lề trái lên, băng về */
+@keyframes butterfly-b {
+  0% {
+    transform: translate(var(--lane-right), 12cqh) rotate(10deg);
+  }
+
+  16% {
+    transform: translate(calc(var(--lane-right) - var(--space-2)), 34cqh) rotate(-8deg);
+  }
+
+  32% {
+    transform: translate(var(--lane-right), 58cqh) rotate(6deg);
+  }
+
+  44% {
+    transform: translate(calc(var(--lane-right) - var(--space-2)), 72cqh) rotate(-10deg);
+  }
+
+  50% {
+    transform: translate(var(--lane-left), 80cqh) rotate(-18deg);
+  }
+
+  66% {
+    transform: translate(calc(var(--lane-left) + var(--space-2)), 58cqh) rotate(8deg);
+  }
+
+  82% {
+    transform: translate(var(--lane-left), 32cqh) rotate(-6deg);
+  }
+
+  94% {
+    transform: translate(calc(var(--lane-left) + var(--space-2)), 16cqh) rotate(6deg);
+  }
+
+  100% {
+    transform: translate(var(--lane-right), 12cqh) rotate(10deg);
+  }
+}
+
+/* ——— Chim nhỏ: thỉnh thoảng bay ngang một lượt (≈ 6 s) rồi nghỉ ngoài màn; vỗ cánh bằng co giãn dọc ——— */
+.bird {
+  --icon-size: calc(var(--space-6) + var(--space-1));
+
+  display: block;
+  color: color-mix(in srgb, var(--color-m01-deep) 70%, transparent);
+  filter: drop-shadow(0 0 var(--border-width-thin) color-mix(in srgb, var(--color-paper) 80%, transparent));
+  animation: bird-flap var(--duration-bird-flap) var(--ease-in-out) infinite alternate;
+}
+
+.birdPath {
+  animation-name: bird-cross;
+  animation-duration: calc(var(--duration-ambient-drift) * 6);
+  animation-delay: calc(var(--duration-ambient-drift) * -5);
+  animation-timing-function: linear;
+}
+
+@keyframes bird-flap {
+  from {
+    transform: scaleY(1);
+  }
+
+  to {
+    transform: scaleY(0.4);
+  }
+}
+
+@keyframes bird-cross {
+  0% {
+    transform: translate(-12cqw, 40cqh);
+  }
+
+  8% {
+    transform: translate(44cqw, 30cqh);
+  }
+
+  16%,
+  100% {
+    transform: translate(112cqw, 22cqh);
+  }
+}
+
+/* ——— Đom đóm: chấm vàng có quầng sáng, lơ lửng trong lề và nhấp nháy ——— */
+.firefly {
+  --icon-size: var(--space-5);
+
+  display: block;
+  color: color-mix(in srgb, var(--color-m01-amber) 70%, var(--color-m01-deep));
+  filter: drop-shadow(0 0 var(--space-1) var(--color-m01-amber));
+  animation: firefly-blink var(--duration-pulse) var(--ease-in-out) infinite alternate;
+}
+
+.fireflyA,
+.fireflyB,
+.fireflyC,
+.fireflyD {
+  animation-name: firefly-wander;
+  animation-duration: calc(var(--duration-ambient-drift) * 2);
+}
+
+.fireflyA {
+  --x: var(--lane-left);
+  --y: 30cqh;
+}
+
+.fireflyB {
+  --x: var(--lane-right);
+  --y: 52cqh;
+
+  animation-delay: calc(var(--duration-ambient-drift) * -0.7);
+}
+
+.fireflyC {
+  --x: var(--lane-left);
+  --y: 78cqh;
+
+  animation-delay: calc(var(--duration-ambient-drift) * -1.3);
+}
+
+.fireflyD {
+  --x: var(--lane-right);
+  --y: 14cqh;
+
+  animation-delay: calc(var(--duration-ambient-drift) * -0.4);
+}
+
+.fireflyB .firefly,
+.fireflyD .firefly {
+  animation-delay: calc(var(--duration-pulse) * -0.5);
+}
+
+/* Biên độ nhỏ (≤ --space-2 ngang) để đom đóm ở trong lề */
+@keyframes firefly-wander {
+  0% {
+    transform: translate(var(--x), var(--y));
+  }
+
+  25% {
+    transform: translate(calc(var(--x) + var(--space-2)), calc(var(--y) - 6cqh));
+  }
+
+  50% {
+    transform: translate(calc(var(--x) - var(--space-1)), calc(var(--y) - 10cqh));
+  }
+
+  75% {
+    transform: translate(calc(var(--x) + var(--space-1)), calc(var(--y) - 3cqh));
+  }
+
+  100% {
+    transform: translate(var(--x), var(--y));
+  }
+}
+
+@keyframes firefly-blink {
+  from {
+    opacity: 0.3;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
