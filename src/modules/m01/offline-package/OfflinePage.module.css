@@ -1,10 +1,53 @@
 /* SCR-M01-004 Cài đặt — danh sách gói dạng thẻ (design-system §5.2 "Package panel"); không hero lớn (§5.1) */
+/*
+ * Cột trang cao ít nhất bằng vùng nội dung giữa thanh app và thanh tab (thanh app: vùng chạm + đệm hai đầu; .main: đệm
+ * trên --space-6, đệm dưới chừa thanh tab) để dải cây cuối trang luôn sát thanh tab (2026-11-29).
+ */
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(
+    100dvh - var(--touch-target) - var(--space-2) * 2 - var(--space-6) - var(--tab-bar-height) - var(--space-8) -
+      env(safe-area-inset-bottom, 0px)
+  );
+}
+
+.page > .ground {
+  margin-top: auto;
+  padding-top: var(--space-8);
+}
+
+/*
+ * Đầu màn: tiêu đề bên trái, cảnh rừng góc phải như Danh mục tuyến nhưng không có Mila (design-system §9.3d). Cột
+ * cảnh hẹp bằng --scenery-size, dải đồi tràn sang trái phía sau tiêu đề; tiêu đề nằm trên.
+ */
+.head {
+  /* Thấp hơn hero danh mục (không có Mila đứng trên đồi) để tiêu đề không bị đẩy xuống */
+  --scenery-size: calc(var(--space-8) * 2.25);
+
+  display: grid;
+  grid-template-areas: 'title scene';
+  grid-template-columns: minmax(0, 1fr) var(--scenery-size);
+  align-items: end;
+  column-gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+@media (max-width: 22.4375em) {
+  .head {
+    --scenery-size: calc(var(--space-8) * 2);
+  }
+}
+
 /* Tiêu đề có lá như Danh mục tuyến (2026-11-29) */
 .title {
+  position: relative;
+  z-index: 1;
   display: flex;
+  grid-area: title;
   align-items: center;
   gap: var(--space-2);
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-2);
   font-family: var(--font-serif);
   font-size: var(--font-size-page-heading);
   font-weight: var(--font-weight-semibold);

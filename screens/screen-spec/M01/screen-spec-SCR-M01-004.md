@@ -32,6 +32,7 @@ Chưa có mockup cho màn này. Không suy ngược business rule từ bất k�
 |---|---|---|---|---|---|---|
 | 1 | E-SCR-M01-004-01 | Language control VI/EN | Toggle (control dùng chung) | `LanguagePreference` | Yes | Đổi không đổi trạng thái package |
 | 2 | E-SCR-M01-004-02 | Screen title | Header text | "Cài đặt" kèm icon lá (trang trí, `aria-hidden`), chữ serif đậm như tiêu đề Danh mục tuyến (2026-11-29) | Yes | Non-empty |
+| 23 | E-SCR-M01-004-23 | Cảnh rừng trang trí (2026-11-29) | Trang trí T3 (design-system §9.3d, §9.3c) | Góc phải đầu màn: lá trôi, dải đồi, dương xỉ và cành lá (không Mila); dải cây cuối trang sát thanh tab; bướm, chim nhỏ, đom đóm bay men theo lề | Conditional | Chỉ trang trí, `aria-hidden`, không nhận con trỏ; phần động chỉ chạy khi trang trí bật, công tắc Hiệu ứng chuyển động dừng được |
 | 22 | E-SCR-M01-004-22 | Mục "Tuyến đã tải về" (2026-11-29) | Section có tiêu đề cấp 2 và câu giải thích | Chứa E-17, E-18, E-03; nằm dưới công tắc E-21; id `downloads` để M02 cuộn tới | Yes | Mở bằng `#downloads` thì cuộn tới đầu mục |
 | 3 | E-SCR-M01-004-03 | Package list | List | Package local theo tuyến: `routeId`, `contentVersion`, `status`, `versionStatus` | Yes | Mỗi tuyến tối đa một package `SAN_SANG` đang hoạt động; candidate/staging không hiện như package hoạt động |
 | 4 | E-SCR-M01-004-04 | Package row: route name | Text | Tên tuyến theo ngôn ngữ (từ chữ cốt lõi đã lưu hoặc nguồn) | Yes | Không khẳng định là mới nhất khi lấy từ bản lưu |

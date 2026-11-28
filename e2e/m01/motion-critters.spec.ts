@@ -4,7 +4,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { chooseLanguage, mockPublication } from './network';
 
-const BAND = '[data-catalog-critters]';
+const BAND = '[data-forest-critters]';
 
 async function open(page: Page) {
   await mockPublication(page);
@@ -63,4 +63,22 @@ test('tiết kiệm dữ liệu → không có con vật, không animation', asy
   await open(page);
   await expect(page.locator(BAND)).toBeHidden();
   expect(await critterAnimations(page)).toEqual([]);
+});
+
+test('Cài đặt (2026-11-29): có cảnh rừng góc phải (không Mila), dải cây cuối trang sát thanh tab và con vật bay', async ({ page }) => {
+  await open(page);
+  await page.getByRole('link', { name: 'Cài đặt' }).click();
+  const title = page.getByRole('heading', { level: 1, name: 'Cài đặt' });
+  await expect(title).toBeVisible();
+  const head = title.locator('xpath=..');
+  await expect(head.locator(':scope > [data-hero-decor]')).toHaveAttribute('aria-hidden', 'true');
+  await expect(head.locator(':scope > span[aria-hidden="true"]:not([data-hero-decor])')).toBeVisible();
+  await expect(head.locator('[data-mascot-slot]')).toHaveCount(0);
+  await expect(page.locator(BAND)).toBeVisible();
+  expect((await critterAnimations(page)).length).toBe(14);
+  // Trang ngắn (chưa tải tuyến nào): dải cây vẫn nằm sát trên thanh tab, không cuộn ngang
+  const ground = (await page.locator('[data-forest-ground]').boundingBox())!;
+  const tabBar = (await page.getByRole('navigation', { name: 'Điều hướng chính' }).boundingBox())!;
+  expect(tabBar.y - (ground.y + ground.height)).toBeLessThan(48);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
