@@ -41,9 +41,9 @@ Chưa có mockup cho màn này. Không suy ngược business rule từ bất k�
 | 11 | E-SCR-M01-002-11 | Action: Đổi tiêu chí | Button | Quay lại form ba selector, giữ lựa chọn hiện tại | Conditional | None |
 | 12 | E-SCR-M01-002-12 | Action: Về danh mục | Button | Mở SCR-M01-001 | Yes | None |
 | 13 | E-SCR-M01-002-13 | Loading / source unavailable | Panel | Đang đọc nguồn, hoặc không đọc được nguồn | Conditional | Không báo "không có tuyến" khi thực chất nguồn không đọc được |
-| 14 | E-SCR-M01-002-14 | Tab bar | Thanh tab cố định ở đáy (design-system §5.2; 2026-11-21) | Như E-SCR-M01-001-20: Tuyến · Quét QR · Tài nguyên | Yes | Tab của màn đang mở được đánh dấu, không chỉ bằng màu |
+| 14 | E-SCR-M01-002-14 | Tab bar | Thanh tab cố định ở đáy (design-system §5.2; 2026-11-21) | Như E-SCR-M01-001-20: Tuyến · Quét QR · Cài đặt | Yes | Tab của màn đang mở được đánh dấu, không chỉ bằng màu |
 | 15 | E-SCR-M01-002-15 | Mascot Mila | Ảnh + bong bóng trong slot (Spec Mascot §5.1) | Đầu màn (DOCK cạnh tiêu đề, v1.5: luôn có ở form, ở kết quả khi có tuyến phù hợp; slot trống không chiếm chỗ); kết quả rỗng (INLINE). Câu: bảng copy bên dưới | Conditional (Could, MVP-Scope §3.6) | Chỉ trong slot, không chiếm focus, ảnh `alt=""`; bong bóng ≤ 90 ký tự, có nút đóng; không có nút ẩn Mila; tôn trọng giảm chuyển động (BR-MAS-11, BR-MAS-17); v1.1: cỡ theo design-system §9.2, bong bóng kiểu "Giấy dã ngoại" §9.3, chạm theo ngữ cảnh và chạm nhiều lần (BR-MAS-12, 22), cử chỉ tự động ở màn Mila đứng chờ (BR-MAS-21), công tắc chuyển động ở SCR-M01-004 (v1.3) |
-| 16 | E-SCR-M01-002-16 | Công tắc "Chuyển động" của Mila | **Bỏ ở v1.3**: thanh đầu trang không còn nút chuyển động; công tắc duy nhất ở màn Tài nguyên SCR-M01-004 (Spec Mascot BR-MAS-21) | — | — | — |
+| 16 | E-SCR-M01-002-16 | Công tắc "Chuyển động" của Mila | **Bỏ ở v1.3**: thanh đầu trang không còn nút chuyển động; công tắc duy nhất ở màn Cài đặt SCR-M01-004 (Spec Mascot BR-MAS-21) | — | — | — |
 
 **Copy cố định (i18n vi/en).** Chuỗi hiển thị cho du khách là tài nguyên i18n đóng gói sẵn cùng ứng dụng (dùng được khi không có mạng), chọn theo `LanguagePreference`. Spec M01/M02 chỉ cố định một số câu; các câu còn lại dưới đây là chữ chốt ở mức screen spec, không thêm hành vi mới. Bảng nhãn dưới đây áp dụng cho mọi màn du khách của M01 (thẻ tuyến, chi tiết, gợi ý): nhãn tiếng Việt lấy theo tên hiển thị của Spec M03 §5.1/§5.4, nhãn tiếng Anh là bản dịch chốt tại đây; mã enum không bao giờ hiện cho du khách.
 
@@ -103,7 +103,7 @@ Chữ cố định khác của màn này:
 | 3 | Result route card | Tap | Mở chi tiết tuyến | `SCR-M01-003` |
 | 4 | Đổi tiêu chí | Tap | Quay về form, giữ lựa chọn hiện tại | Form của màn này |
 | 5 | Về danh mục | Tap | Quay về danh mục | `SCR-M01-001` |
-| 6 | Thanh tab | Tap Tuyến / Quét QR / Tài nguyên | Mở màn tương ứng; Quét QR bật camera ngay | `SCR-M01-001` / `SCR-M02-005` / `SCR-M01-004` |
+| 6 | Thanh tab | Tap Tuyến / Quét QR / Cài đặt | Mở màn tương ứng; Quét QR bật camera ngay | `SCR-M01-001` / `SCR-M02-005` / `SCR-M01-004` |
 
 ## 6. Screen-level rules
 

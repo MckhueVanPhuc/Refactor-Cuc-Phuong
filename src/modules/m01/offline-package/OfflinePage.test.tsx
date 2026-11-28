@@ -1,4 +1,4 @@
-// SCR-M01-004 Quản lý tài nguyên offline (tasks T078; FR-M01-009; OQ-SCR-M01-004-002, 003).
+// SCR-M01-004 Cài đặt, trước là Quản lý tài nguyên offline (tasks T078; FR-M01-009; OQ-SCR-M01-004-002, 003).
 import { Blob as NodeBlob } from 'node:buffer';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -23,6 +23,30 @@ async function seedA(versionStatus: 'CURRENT' | 'OUTDATED' = 'CURRENT') {
 }
 
 describe('OfflinePage', () => {
+  it('Cài đặt (2026-11-29): tiêu đề, công tắc chuyển động trước mục Tuyến đã tải về và câu giải thích', async () => {
+    await renderM01('/offline');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Cài đặt' })).toBeTruthy();
+    const section = screen.getByRole('region', { name: 'Tuyến đã tải về' });
+    expect(within(section).getByText('Tải tuyến về máy để xem nội dung khi mất sóng.')).toBeTruthy();
+    expect(await within(section).findByText('Bạn chưa tải tuyến nào.')).toBeTruthy();
+    const motion = screen.getByRole('switch');
+    expect(motion.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('mở bằng #downloads (từ M02 "Mở Cài đặt") → cuộn tới mục Tuyến đã tải về', async () => {
+    const original = Element.prototype.scrollIntoView;
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    try {
+      await renderM01('/offline#downloads');
+      await screen.findByRole('region', { name: 'Tuyến đã tải về' });
+      expect(scroll).toHaveBeenCalledWith({ block: 'start' });
+      expect(scroll.mock.contexts[0]).toBe(document.getElementById('downloads'));
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+
   it('Empty: chưa có gói', async () => {
     await renderM01('/offline');
     expect(await screen.findByText('Bạn chưa tải tuyến nào.')).toBeTruthy();

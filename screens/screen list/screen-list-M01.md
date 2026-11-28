@@ -15,7 +15,7 @@
 | SCR-M01-001 | Danh mục tuyến | Visitor | FN-M01-001, FN-M01-002 | Must |
 | SCR-M01-002 | Gợi ý tuyến | Visitor | FN-M01-001, FN-M01-003 | Should |
 | SCR-M01-003 | Chi tiết tuyến & Chuẩn bị | Visitor | FN-M01-001, FN-M01-002, FN-M01-004, FN-M01-005, FN-M01-006, FN-M01-007 | Must; chuẩn bị offline Should* |
-| SCR-M01-004 | Quản lý tài nguyên offline | Visitor | FN-M01-001, FN-M01-005, FN-M01-007 | Should* |
+| SCR-M01-004 | Cài đặt (trước là Quản lý tài nguyên offline) | Visitor | FN-M01-001, FN-M01-005, FN-M01-007 | Should* |
 
 **Mascot Mila** (FN-MAS-001…005, priority Could): xuất hiện trên SCR-M01-001…004 theo slot của Spec Mascot §5.1; v1.1 thêm công tắc "Chuyển động" ở thanh đầu trang của mọi màn có slot (BR-MAS-21). Không thêm màn mới và không đổi function hay priority của các màn trên.
 
@@ -50,7 +50,7 @@
 | Actions / exit | Xem thông tin; khi cần gói (có điểm dừng cần tải trước hoặc sơ đồ offline): Tải / Tiếp tục không tải / Quay lại, kèm tên các điểm dừng bị ảnh hưởng và dung lượng ước tính (hoặc "chưa có thông tin dung lượng"); Start hợp lệ ghi context v3 (hạn 24 giờ) atomic rồi mở SCR-M02-001. |
 | States / guards | Route unavailable/revoked, nguồn lỗi, thiếu package, đang tải, ready/outdated, incomplete; một dòng hướng dẫn "không có mạng thì quét bằng nút Quét trong ứng dụng"; trường tùy chọn vắng thì ẩn; thất bại không thay context cũ. |
 
-### SCR-M01-004 — Quản lý tài nguyên offline
+### SCR-M01-004 — Cài đặt
 
 | Nội dung | Mô tả |
 |---|---|
@@ -61,7 +61,7 @@
 
 ## 4. Embedded và background behavior
 
-Nút đổi ngôn ngữ VI/EN là control dùng chung có mặt trên mọi màn du khách (kể cả trang mở từ mã QR của M02); M01 là nơi duy nhất ghi `LanguagePreference`. Thanh tab cố định ở đáy mọi màn M01 (2026-11-21) có ba mục Tuyến (001), Quét QR (SCR-M02-005) và Tài nguyên (004); đây là đường giữa 001/002/003 và 004, thay liên kết "Tài nguyên offline" trên thanh app. Download progress, cảnh báo tiếp tục không tải và xác nhận xóa là panel/dialog trên 003/004. Handoff, kiểm tra package và làm mới chữ cốt lõi là background, không tạo màn hình thành công riêng.
+Nút đổi ngôn ngữ VI/EN là control dùng chung có mặt trên mọi màn du khách (kể cả trang mở từ mã QR của M02); M01 là nơi duy nhất ghi `LanguagePreference`. Thanh tab cố định ở đáy mọi màn M01 (2026-11-21) có ba mục Tuyến (001), Quét QR (SCR-M02-005) và Cài đặt (004; trước là Tài nguyên, đổi tên 2026-11-29: công tắc Hiệu ứng chuyển động rồi mục Tuyến đã tải về); đây là đường giữa 001/002/003 và 004, thay liên kết "Tài nguyên offline" trên thanh app. Download progress, cảnh báo tiếp tục không tải và xác nhận xóa là panel/dialog trên 003/004. Handoff, kiểm tra package và làm mới chữ cốt lõi là background, không tạo màn hình thành công riêng.
 
 ## 5. Navigation
 
@@ -70,7 +70,7 @@ flowchart LR
     A["001 Danh mục"] --> B["002 Gợi ý"]
     A --> C["003 Chi tiết và Chuẩn bị"]
     B --> C
-    A --> D["004 Tài nguyên offline"]
+    A --> D["004 Cài đặt"]
     C <--> D
     D --> C
     C -->|"Start hợp lệ"| E["SCR-M02-001"]

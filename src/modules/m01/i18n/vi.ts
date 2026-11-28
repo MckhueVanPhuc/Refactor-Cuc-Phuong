@@ -9,18 +9,24 @@ export const vi = {
   nav: {
     catalog: 'Danh mục tuyến',
     recommend: 'Gợi ý tuyến',
-    offline: 'Tài nguyên offline',
+    // Màn Cài đặt (chủ dự án 2026-11-29, trước là "Tài nguyên"/"Quản lý tài nguyên offline")
+    offline: 'Cài đặt',
     // Thanh tab dưới (bảng copy SCR-M01-001, 2026-11-21): chú thích ngắn dưới icon
     tabBarLabel: 'Điều hướng chính',
     tabRoutes: 'Tuyến',
     tabScan: 'Quét QR',
-    tabResources: 'Tài nguyên',
+    tabResources: 'Cài đặt',
   },
   screenTitle: {
     catalog: 'Danh mục tuyến',
     recommend: 'Gợi ý tuyến',
     routeDetail: 'Chi tiết tuyến & Chuẩn bị',
-    offline: 'Quản lý tài nguyên offline',
+    offline: 'Cài đặt',
+  },
+  // Màn Cài đặt: mục tải tuyến nằm dưới công tắc Hiệu ứng chuyển động (2026-11-29)
+  settings: {
+    downloadsTitle: 'Tuyến đã tải về',
+    downloadsLead: 'Tải tuyến về máy để xem nội dung khi mất sóng.',
   },
   language: {
     groupLabel: 'Ngôn ngữ',

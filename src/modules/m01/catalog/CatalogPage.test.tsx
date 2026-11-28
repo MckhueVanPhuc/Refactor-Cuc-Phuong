@@ -80,7 +80,7 @@ describe('CatalogPage', () => {
     expect(
       await screen.findByText('Chưa tải được danh sách tuyến. Hãy kiểm tra kết nối và thử lại.'),
     ).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Tài nguyên' }).getAttribute('href')).toBe('/offline');
+    expect(screen.getByRole('link', { name: 'Cài đặt' }).getAttribute('href')).toBe('/offline');
   });
 
   it('Stale/offline: đã có local view, làm mới lỗi → giữ danh sách kèm nhãn dữ liệu cũ', async () => {
@@ -89,7 +89,7 @@ describe('CatalogPage', () => {
     await screen.findByRole('link', { name: /Tuyến thử Ao Hồ/ });
     fake.controls.setUnavailable(true);
     await router.navigate('/offline');
-    await screen.findByRole('heading', { level: 1, name: 'Quản lý tài nguyên offline' });
+    await screen.findByRole('heading', { level: 1, name: 'Cài đặt' });
     await router.navigate('/');
     expect(await screen.findByText('Dữ liệu đã lưu, có thể chưa phải bản mới nhất.')).toBeTruthy();
     expect(screen.getByRole('link', { name: /Tuyến thử Ao Hồ/ })).toBeTruthy();
@@ -101,7 +101,7 @@ describe('CatalogPage', () => {
     await screen.findByRole('link', { name: /Tuyến thử Bách Thảo/ });
     fake.controls.setRouteStatus('route-a', 'TAM_DONG');
     await router.navigate('/offline');
-    await screen.findByRole('heading', { level: 1, name: 'Quản lý tài nguyên offline' });
+    await screen.findByRole('heading', { level: 1, name: 'Cài đặt' });
     await router.navigate('/');
     await screen.findByRole('link', { name: /Tuyến thử Ao Hồ/ });
     await vi.waitFor(() => expect(screen.queryByRole('link', { name: /Tuyến thử Bách Thảo/ })).toBeNull());

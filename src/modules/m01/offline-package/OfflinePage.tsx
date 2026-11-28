@@ -1,11 +1,12 @@
-// SCR-M01-004 Quản lý tài nguyên offline (FR-M01-009; screen spec §3–§5; OQ-SCR-M01-004-002, 003). Liệt kê gói và
+// SCR-M01-004 Cài đặt (trước là "Quản lý tài nguyên offline", đổi tên 2026-11-29; FR-M01-009; screen spec §3–§5; OQ-SCR-M01-004-002, 003). Liệt kê gói và
 // thao tác gói đã có bản ghi; tải lần đầu nằm ở SCR-M01-003. Không có Cancel khi đang tải (spec-M01 §4.4).
-import { useState } from 'react';
-import { Link } from 'react-router';
-import { PATHS } from '../../../app/paths';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router';
+import { OFFLINE_DOWNLOADS_ANCHOR, PATHS } from '../../../app/paths';
 import { MascotFigure, MascotSlot } from '../../../shared/mascot/index';
 import { MotionSwitch } from '../../../shared/motion/index';
 import { Dialog } from '../../../shared/ui/Dialog';
+import { TintIcon } from '../../../shared/ui/Icon';
 import { useM01Services } from '../api/services';
 import { catalogStoreFor } from '../catalog/catalogStore';
 import { formatCapturedAt } from '../format';
@@ -137,38 +138,61 @@ export function OfflinePage() {
 
   const anyReady = entries?.some((entry) => entry.active?.pkg) ?? false;
 
+  // M02 mở `/offline#downloads` (thông báo "Mở Cài đặt"): cuộn tới mục Tuyến đã tải về, một lần mỗi lần mở
+  const { hash } = useLocation();
+  const downloadsRef = useRef<HTMLElement>(null);
+  const wantsDownloads = hash === `#${OFFLINE_DOWNLOADS_ANCHOR}`;
+  useEffect(() => {
+    if (wantsDownloads) downloadsRef.current?.scrollIntoView?.({ block: 'start' });
+  }, [wantsDownloads]);
+
   return (
     <>
-      <h1 className={styles.title}>{messages.screenTitle.offline}</h1>
+      <h1 className={styles.title}>
+        <TintIcon name="leaf" className={styles.leaf} />
+        {messages.screenTitle.offline}
+      </h1>
       {/* Công tắc chuyển động duy nhất của Mila (spec-Mascot v1.3 BR-MAS-21; design-system §9.5) */}
       <MotionSwitch language={language} />
-      {anyReady && <p className={styles.hint}>{messages.routeDetail.scanHint}</p>}
-      {entries?.length === 0 && (
-        <div className={styles.withMila}>
-          {/* MAS-B-023: Mila nấp sau lá cạnh câu rỗng (v1.4, Behavior Matrix §3b) */}
-          <MascotFigure pose="peek" />
-          <p className={styles.empty}>{messages.offline.empty}</p>
-        </div>
-      )}
-      {entries && entries.length > 0 && (
-        <ul className={styles.list}>
-          {entries.map((entry) => (
-            <PackageRow
-              key={entry.routeId}
-              entry={entry}
-              lastResult={results[entry.routeId]}
-              withMila={milaRow === entry.routeId}
-              onDownload={() => {
-                const active = activeStatusOf(entry);
-                const update = active === 'readyCurrent' || active === 'readyOutdated';
-                setMilaRow(entry.routeId);
-                void run(entry.routeId, () => downloadWithMascot(entry.routeId, update, () => ops.download(entry.routeId)));
-              }}
-              onDelete={(name) => setPendingDelete({ routeId: entry.routeId, name })}
-            />
-          ))}
-        </ul>
-      )}
+      {/* Mục Tuyến đã tải về (2026-11-29): tiêu đề mục và câu giải thích trước danh sách gói */}
+      <section
+        className={styles.downloads}
+        id={OFFLINE_DOWNLOADS_ANCHOR}
+        ref={downloadsRef}
+        aria-labelledby={`${OFFLINE_DOWNLOADS_ANCHOR}-title`}
+      >
+        <h2 className={styles.sectionTitle} id={`${OFFLINE_DOWNLOADS_ANCHOR}-title`}>
+          {messages.settings.downloadsTitle}
+        </h2>
+        <p className={styles.lead}>{messages.settings.downloadsLead}</p>
+        {anyReady && <p className={styles.hint}>{messages.routeDetail.scanHint}</p>}
+        {entries?.length === 0 && (
+          <div className={styles.withMila}>
+            {/* MAS-B-023: Mila nấp sau lá cạnh câu rỗng (v1.4, Behavior Matrix §3b) */}
+            <MascotFigure pose="peek" />
+            <p className={styles.empty}>{messages.offline.empty}</p>
+          </div>
+        )}
+        {entries && entries.length > 0 && (
+          <ul className={styles.list}>
+            {entries.map((entry) => (
+              <PackageRow
+                key={entry.routeId}
+                entry={entry}
+                lastResult={results[entry.routeId]}
+                withMila={milaRow === entry.routeId}
+                onDownload={() => {
+                  const active = activeStatusOf(entry);
+                  const update = active === 'readyCurrent' || active === 'readyOutdated';
+                  setMilaRow(entry.routeId);
+                  void run(entry.routeId, () => downloadWithMascot(entry.routeId, update, () => ops.download(entry.routeId)));
+                }}
+                onDelete={(name) => setPendingDelete({ routeId: entry.routeId, name })}
+              />
+            ))}
+          </ul>
+        )}
+      </section>
       <Dialog
         open={pendingDelete !== null}
         title={pendingDelete ? messages.offline.deleteConfirm({ name: pendingDelete.name }) : ''}

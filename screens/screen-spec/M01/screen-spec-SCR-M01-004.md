@@ -1,9 +1,9 @@
-# Screen Spec: Quản lý tài nguyên offline
+# Screen Spec: Cài đặt
 
 | Field | Value |
 |---|---|
 | Screen ID | `SCR-M01-004` |
-| Screen name | Quản lý tài nguyên offline |
+| Screen name | Cài đặt (đổi tên 2026-11-29; trước là "Quản lý tài nguyên offline", tab "Tài nguyên") |
 | Module | `M01` |
 | Actor | Visitor |
 | Priority | Should* |
@@ -16,7 +16,9 @@ Các Type/pattern trong inventory và §8 là đề xuất trình bày; control 
 
 ## 1. Purpose
 
-**Shown when:** Visitor mở "Tài nguyên offline" từ SCR-M01-001 hoặc SCR-M01-003.
+**Shown when:** Visitor bấm tab "Cài đặt" ở thanh tab dưới (SCR-M01-001…004), hoặc nút "Mở Cài đặt" ở thẻ không có nội dung offline của SCR-M02-002 (mở thẳng mục Tuyến đã tải về, `/offline#downloads`). Path `/offline` giữ nguyên.
+
+**Bố cục (chủ dự án 2026-11-29):** tiêu đề "Cài đặt" có icon lá như Danh mục tuyến → công tắc "Hiệu ứng chuyển động" → mục "Tuyến đã tải về" (tiêu đề mục, câu giải thích, dòng hướng dẫn quét, danh sách gói hoặc trạng thái rỗng). Nút VI/EN vẫn ở thanh app.
 
 **The user leaves when:** Mở chi tiết tuyến để Start (SCR-M01-003) hoặc quay về danh mục (SCR-M01-001).
 
@@ -29,7 +31,8 @@ Chưa có mockup cho màn này. Không suy ngược business rule từ bất k�
 | # | Element ID | Element | Type | Content / data source | Required | Validation |
 |---|---|---|---|---|---|---|
 | 1 | E-SCR-M01-004-01 | Language control VI/EN | Toggle (control dùng chung) | `LanguagePreference` | Yes | Đổi không đổi trạng thái package |
-| 2 | E-SCR-M01-004-02 | Screen title | Header text | Tên màn hình theo ngôn ngữ đã chọn | Yes | Non-empty |
+| 2 | E-SCR-M01-004-02 | Screen title | Header text | "Cài đặt" kèm icon lá (trang trí, `aria-hidden`), chữ serif đậm như tiêu đề Danh mục tuyến (2026-11-29) | Yes | Non-empty |
+| 22 | E-SCR-M01-004-22 | Mục "Tuyến đã tải về" (2026-11-29) | Section có tiêu đề cấp 2 và câu giải thích | Chứa E-17, E-18, E-03; nằm dưới công tắc E-21; id `downloads` để M02 cuộn tới | Yes | Mở bằng `#downloads` thì cuộn tới đầu mục |
 | 3 | E-SCR-M01-004-03 | Package list | List | Package local theo tuyến: `routeId`, `contentVersion`, `status`, `versionStatus` | Yes | Mỗi tuyến tối đa một package `SAN_SANG` đang hoạt động; candidate/staging không hiện như package hoạt động |
 | 4 | E-SCR-M01-004-04 | Package row: route name | Text | Tên tuyến theo ngôn ngữ (từ chữ cốt lõi đã lưu hoặc nguồn) | Yes | Không khẳng định là mới nhất khi lấy từ bản lưu |
 | 5 | E-SCR-M01-004-05 | Package row: version | Text | `contentVersion` của package | Yes | Một package = một tuyến + một phiên bản |
@@ -46,15 +49,17 @@ Chưa có mockup cho màn này. Không suy ngược business rule từ bất k�
 | 16 | E-SCR-M01-004-16 | Storage failure note | Text | Lỗi lưu trữ cục bộ | Conditional | Bỏ candidate, giữ package sẵn sàng hiện có; báo tải chưa hoàn tất và cho thử lại (spec-M01 §5.4) |
 | 17 | E-SCR-M01-004-17 | Scan hint line | Text | Một dòng: không có mạng thì check-in bằng nút Quét trong ứng dụng | Conditional | Hiện khi có package sẵn sàng (US-M01-03 mục 5) |
 | 18 | E-SCR-M01-004-18 | Empty state | Text | Chưa có package nào | Conditional | Hiện khi không có package local |
-| 19 | E-SCR-M01-004-19 | Tab bar | Thanh tab cố định ở đáy (design-system §5.2; 2026-11-21) | Như E-SCR-M01-001-20: Tuyến · Quét QR · Tài nguyên | Yes | Tab của màn đang mở được đánh dấu, không chỉ bằng màu |
+| 19 | E-SCR-M01-004-19 | Tab bar | Thanh tab cố định ở đáy (design-system §5.2; 2026-11-21) | Như E-SCR-M01-001-20: Tuyến · Quét QR · Cài đặt | Yes | Tab của màn đang mở được đánh dấu, không chỉ bằng màu |
 | 20 | E-SCR-M01-004-20 | Mascot Mila | Ảnh + bong bóng trong slot (Spec Mascot §5.1) | Panel gói (AVATAR, INLINE); trạng thái rỗng (INLINE). Câu: bảng copy bên dưới | Conditional (Could, MVP-Scope §3.6) | Chỉ trong slot, không chiếm focus, ảnh `alt=""`; bong bóng ≤ 90 ký tự, có nút đóng; không có nút ẩn Mila; tôn trọng giảm chuyển động (BR-MAS-11, BR-MAS-17); v1.1: cỡ theo design-system §9.2, bong bóng kiểu "Giấy dã ngoại" §9.3, chạm theo ngữ cảnh và chạm nhiều lần (BR-MAS-12, 22), cử chỉ tự động ở màn Mila đứng chờ (BR-MAS-21), công tắc chuyển động ở SCR-M01-004 (v1.3) |
-| 21 | E-SCR-M01-004-21 | Công tắc "Hiệu ứng chuyển động" (v1.4; trước là "Chuyển động của Mila") | Một hàng dưới tiêu đề màn, trên danh sách gói: nhãn, câu phụ "Tắt để Mila và hiệu ứng trang trí đứng yên.", công tắc trượt (design-system §9.5) | Luôn có, kể cả khi Mila tắt (v1.4); **công tắc duy nhất của app** (v1.3) | Conditional (Could, MVP-Scope §3.6) | `role="switch"`, `aria-checked`, tên "Hiệu ứng chuyển động", vùng chạm cả hàng ≥ 44px; tắt: Mila và hiệu ứng trang trí (design-system §4.3 T3) đứng yên trên mọi màn, chữ hiện ngay, không rung, Mila vẫn hiện; khởi đầu tắt khi giảm chuyển động; không lưu qua lần mở app (Spec Mascot BR-MAS-21). Không phải nút ẩn Mila |
+| 21 | E-SCR-M01-004-21 | Công tắc "Hiệu ứng chuyển động" (v1.4; trước là "Chuyển động của Mila") | Một hàng dưới tiêu đề màn, trên mục Tuyến đã tải về: nhãn, câu phụ "Tắt để Mila và hiệu ứng trang trí đứng yên.", công tắc trượt (design-system §9.5) | Luôn có, kể cả khi Mila tắt (v1.4); **công tắc duy nhất của app** (v1.3) | Conditional (Could, MVP-Scope §3.6) | `role="switch"`, `aria-checked`, tên "Hiệu ứng chuyển động", vùng chạm cả hàng ≥ 44px; tắt: Mila và hiệu ứng trang trí (design-system §4.3 T3) đứng yên trên mọi màn, chữ hiện ngay, không rung, Mila vẫn hiện; khởi đầu tắt khi giảm chuyển động; không lưu qua lần mở app (Spec Mascot BR-MAS-21). Không phải nút ẩn Mila |
 
 **Copy cố định (i18n vi/en).** Chuỗi hiển thị cho du khách là tài nguyên i18n đóng gói sẵn cùng ứng dụng (dùng được khi không có mạng), chọn theo `LanguagePreference`. Spec M01/M02 chỉ cố định một số câu; các câu còn lại dưới đây là chữ chốt ở mức screen spec, không thêm hành vi mới.
 
 | Tình huống | Tiếng Việt | English |
 |---|---|---|
-| Tiêu đề màn | Quản lý tài nguyên offline | Offline downloads |
+| Tiêu đề màn (2026-11-29) | Cài đặt | Settings |
+| Tiêu đề mục E-22 | Tuyến đã tải về | Downloaded routes |
+| Câu giải thích E-22 | Tải tuyến về máy để xem nội dung khi mất sóng. | Download routes to see their content without signal. |
 | Phiên bản gói (E-SCR-M01-004-05) | Phiên bản {n} | Version {n} |
 | Nút xem (E-SCR-M01-004-10) | Xem | View |
 | Nút cập nhật | Cập nhật | Update |
@@ -108,7 +113,7 @@ Chưa có mockup cho màn này. Không suy ngược business rule từ bất k�
 | 4 | Xác nhận xóa | Tap | Xóa package và dữ liệu cục bộ đi kèm; trạng thái về chưa tải | State: `CHUA_TAI` |
 | 5 | Hủy xác nhận | Tap | Đóng dialog, không đổi gì | Previous state |
 | 6 | Language control | Đổi VI/EN | Cập nhật preference | State update |
-| 7 | Thanh tab | Tap Tuyến / Quét QR / Tài nguyên | Mở màn tương ứng; Quét QR bật camera ngay | `SCR-M01-001` / `SCR-M02-005` / `SCR-M01-004` |
+| 7 | Thanh tab | Tap Tuyến / Quét QR / Cài đặt | Mở màn tương ứng; Quét QR bật camera ngay | `SCR-M01-001` / `SCR-M02-005` / `SCR-M01-004` |
 
 ## 6. Screen-level rules
 

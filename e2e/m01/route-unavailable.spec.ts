@@ -24,9 +24,9 @@ test('V22 — context A AUTHORIZED; A chuyển TAM_DONG; làm mới danh mục: 
 
   // M03 tạm đóng tuyến A; du khách làm mới danh mục
   mock.routes = mock.routes.map((route) => (route.routeId === 'route-a' ? { ...route, status: 'TAM_DONG' } : route));
-  await page.getByRole('link', { name: 'Tài nguyên' }).click();
+  await page.getByRole('link', { name: 'Cài đặt' }).click();
   // Chờ màn /offline hiện (chunk lazy) để màn danh mục thật sự mount lại và làm mới nguồn
-  await expect(page.getByRole('heading', { level: 1, name: 'Quản lý tài nguyên offline' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Cài đặt' })).toBeVisible();
   await page.getByRole('link', { name: 'Danh mục tuyến' }).click();
   await expect(page.getByRole('link', { name: /Tuyến thử Ao Hồ/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /Tuyến thử Bách Thảo/ })).toHaveCount(0);
