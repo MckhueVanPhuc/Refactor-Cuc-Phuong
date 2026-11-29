@@ -32,8 +32,8 @@ Chưa có mockup cho màn này. Không suy ngược business rule từ bất k�
 |---|---|---|---|---|---|---|
 | 1 | E-SCR-M01-004-01 | Language control VI/EN | Toggle (control dùng chung) | `LanguagePreference` | Yes | Đổi không đổi trạng thái package |
 | 2 | E-SCR-M01-004-02 | Screen title | Header text | "Cài đặt" kèm icon lá (trang trí, `aria-hidden`), chữ serif đậm như tiêu đề Danh mục tuyến (2026-11-29) | Yes | Non-empty |
-| 23 | E-SCR-M01-004-23 | Cảnh rừng trang trí (2026-11-29) | Trang trí T3 (design-system §9.3d, §9.3c) | Góc phải đầu màn: lá trôi, dải đồi, dương xỉ và cành lá (không Mila); dải cây cuối trang sát thanh tab; bướm, chim nhỏ, đom đóm bay men theo lề | Conditional | Chỉ trang trí, `aria-hidden`, không nhận con trỏ; phần động chỉ chạy khi trang trí bật, công tắc Hiệu ứng chuyển động dừng được |
-| 22 | E-SCR-M01-004-22 | Mục "Tuyến đã tải về" (2026-11-29) | Section có tiêu đề cấp 2 và câu giải thích | Chứa E-17, E-18, E-03; nằm dưới công tắc E-21; id `downloads` để M02 cuộn tới | Yes | Mở bằng `#downloads` thì cuộn tới đầu mục |
+| 23 | E-SCR-M01-004-23 | Cảnh rừng trang trí (2026-11-29) | Trang trí T3 (design-system §9.3d, §9.3c) | Góc phải đầu màn: lá trôi, dải đồi, dương xỉ và cành lá (không Mila); dải cây cuối trang sát thanh tab; bướm, chim nhỏ, đom đóm bay sau nội dung (2026-11-30) | Conditional | Chỉ trang trí, `aria-hidden`, không nhận con trỏ; phần động chỉ chạy khi trang trí bật, công tắc Hiệu ứng chuyển động dừng được |
+| 22 | E-SCR-M01-004-22 | Mục "Tuyến đã tải về" (2026-11-29) | Section có tiêu đề cấp 2 (bỏ câu giải thích 2026-11-30) | Chứa E-18, E-03; nằm dưới công tắc E-21; id `downloads` để M02 cuộn tới | Yes | Mở bằng `#downloads` thì cuộn tới đầu mục |
 | 3 | E-SCR-M01-004-03 | Package list | List | Package local theo tuyến: `routeId`, `contentVersion`, `status`, `versionStatus` | Yes | Mỗi tuyến tối đa một package `SAN_SANG` đang hoạt động; candidate/staging không hiện như package hoạt động |
 | 4 | E-SCR-M01-004-04 | Package row: route name | Text | Tên tuyến theo ngôn ngữ (từ chữ cốt lõi đã lưu hoặc nguồn) | Yes | Không khẳng định là mới nhất khi lấy từ bản lưu |
 | 5 | E-SCR-M01-004-05 | Package row: version | Text | `contentVersion` của package | Yes | Một package = một tuyến + một phiên bản |
@@ -48,7 +48,7 @@ Chưa có mockup cho màn này. Không suy ngược business rule từ bất k�
 | 14 | E-SCR-M01-004-14 | Download progress | Panel | Tiến độ tải/cập nhật | Conditional | Không có nút hủy |
 | 15 | E-SCR-M01-004-15 | Update failure note | Text | Cập nhật lỗi, package cũ được giữ | Conditional | Giữ `SAN_SANG + OUTDATED`; candidate bị bỏ |
 | 16 | E-SCR-M01-004-16 | Storage failure note | Text | Lỗi lưu trữ cục bộ | Conditional | Bỏ candidate, giữ package sẵn sàng hiện có; báo tải chưa hoàn tất và cho thử lại (spec-M01 §5.4) |
-| 17 | E-SCR-M01-004-17 | Scan hint line | Text | Một dòng: không có mạng thì check-in bằng nút Quét trong ứng dụng | Conditional | Hiện khi có package sẵn sàng (US-M01-03 mục 5) |
+| 17 | E-SCR-M01-004-17 | Scan hint line | — | **Bỏ khỏi màn này 2026-11-30** (chủ dự án, cho đỡ rối); dòng hướng dẫn quét vẫn có ở ô gói của SCR-M01-003 khi gói sẵn sàng (US-M01-03 mục 5) | — | — |
 | 18 | E-SCR-M01-004-18 | Empty state | Text | Chưa có package nào | Conditional | Hiện khi không có package local |
 | 19 | E-SCR-M01-004-19 | Tab bar | Thanh tab cố định ở đáy (design-system §5.2; 2026-11-21) | Như E-SCR-M01-001-20: Tuyến · Quét QR · Cài đặt | Yes | Tab của màn đang mở được đánh dấu, không chỉ bằng màu |
 | 20 | E-SCR-M01-004-20 | Mascot Mila | Ảnh + bong bóng trong slot (Spec Mascot §5.1) | Panel gói (AVATAR, INLINE); trạng thái rỗng (INLINE). Câu: bảng copy bên dưới | Conditional (Could, MVP-Scope §3.6) | Chỉ trong slot, không chiếm focus, ảnh `alt=""`; bong bóng ≤ 90 ký tự, có nút đóng; không có nút ẩn Mila; tôn trọng giảm chuyển động (BR-MAS-11, BR-MAS-17); v1.1: cỡ theo design-system §9.2, bong bóng kiểu "Giấy dã ngoại" §9.3, chạm theo ngữ cảnh và chạm nhiều lần (BR-MAS-12, 22), cử chỉ tự động ở màn Mila đứng chờ (BR-MAS-21), công tắc chuyển động ở SCR-M01-004 (v1.3) |
@@ -60,7 +60,6 @@ Chưa có mockup cho màn này. Không suy ngược business rule từ bất k�
 |---|---|---|
 | Tiêu đề màn (2026-11-29) | Cài đặt | Settings |
 | Tiêu đề mục E-22 | Tuyến đã tải về | Downloaded routes |
-| Câu giải thích E-22 | Tải tuyến về máy để xem nội dung khi mất sóng. | Download routes to see their content without signal. |
 | Phiên bản gói (E-SCR-M01-004-05) | Phiên bản {n} | Version {n} |
 | Nút xem (E-SCR-M01-004-10) | Xem | View |
 | Nút cập nhật | Cập nhật | Update |

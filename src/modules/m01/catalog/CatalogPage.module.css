@@ -170,7 +170,9 @@
   }
 }
 
+/* Con vật bay sau thẻ (2026-11-30): danh sách vẽ đè lên dải bay cố định */
 .list {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
   gap: var(--space-5);

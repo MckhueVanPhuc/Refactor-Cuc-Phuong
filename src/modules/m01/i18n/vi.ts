@@ -26,7 +26,6 @@ export const vi = {
   // Màn Cài đặt: mục tải tuyến nằm dưới công tắc Hiệu ứng chuyển động (2026-11-29)
   settings: {
     downloadsTitle: 'Tuyến đã tải về',
-    downloadsLead: 'Tải tuyến về máy để xem nội dung khi mất sóng.',
   },
   language: {
     groupLabel: 'Ngôn ngữ',

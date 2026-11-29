@@ -12,6 +12,11 @@
   );
 }
 
+/* Con vật bay sau nội dung (2026-11-30): mọi khối của trang vẽ đè lên dải bay cố định */
+.page > :not([data-forest-critters]) {
+  position: relative;
+}
+
 .page > .ground {
   margin-top: auto;
   padding-top: var(--space-8);
@@ -74,15 +79,10 @@
 }
 
 .sectionTitle {
+  margin-bottom: var(--space-4);
   font-size: var(--font-size-section-title);
   font-weight: var(--font-weight-semibold);
   color: var(--color-m01-deep);
-}
-
-.lead {
-  margin-top: var(--space-1);
-  margin-bottom: var(--space-4);
-  color: var(--color-m01-secondary);
 }
 
 .hint {
