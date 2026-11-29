@@ -36,6 +36,14 @@ export const en: M01Messages = {
     stale: 'Saved data, which may not be the latest.',
     sourceUnavailable: 'Could not load the routes. Check your connection and try again.',
   },
+  search: {
+    label: 'Search routes by route or stop name',
+    placeholder: 'Search routes or stops',
+    clear: 'Clear search',
+    matchedStops: ({ names }) => `Includes stop: ${names}`,
+    noResult: ({ query }) => `No route or stop matches "${query}".`,
+    count: ({ n }) => (n === 1 ? '1 route found' : `${n} routes found`),
+  },
   update: {
     available: 'A new version of the app is available.',
     apply: 'Update',

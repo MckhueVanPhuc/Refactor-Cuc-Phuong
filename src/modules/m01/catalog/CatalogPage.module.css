@@ -185,6 +185,32 @@
   color: var(--color-m01-secondary);
 }
 
+/* Tìm không có kết quả (E-SCR-M01-001-26): câu có từ khóa và nút viền "Xóa tìm kiếm" */
+.noResult {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.clearSearch {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-4);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-m01-forest);
+  background: var(--color-white);
+  border: var(--border-width-thin) solid var(--color-m01-forest);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.clearSearch:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-m01-forest);
+  outline-offset: var(--focus-ring-offset);
+}
+
 /* Câu cố định có Mila minh họa bên trái (design-system §9.2 INLINE); cờ tắt thì chỉ còn câu */
 .withMila {
   display: flex;
