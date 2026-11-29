@@ -103,7 +103,7 @@ Screen suffix trong bảng mang prefix `SCR-M01-`; background coverage được 
 
 | Screen ID | File | Trạng thái |
 |---|---|---|
-| SCR-M01-001 | [screen-spec-SCR-M01-001.md](../screen-spec/M01/screen-spec-SCR-M01-001.md) | Draft — đồng bộ Spec M01 v3.2 |
+| SCR-M01-001 | [screen-spec-SCR-M01-001.md](../screen-spec/M01/screen-spec-SCR-M01-001.md) | Draft — đồng bộ Spec M01 v3.4 (tìm tuyến, 2026-11-30) |
 | SCR-M01-002 | [screen-spec-SCR-M01-002.md](../screen-spec/M01/screen-spec-SCR-M01-002.md) | Draft — đồng bộ Spec M01 v3.2 |
 | SCR-M01-003 | [screen-spec-SCR-M01-003.md](../screen-spec/M01/screen-spec-SCR-M01-003.md) | Draft — đồng bộ Spec M01 v3.2 |
 | SCR-M01-004 | [screen-spec-SCR-M01-004.md](../screen-spec/M01/screen-spec-SCR-M01-004.md) | Draft — đồng bộ Spec M01 v3.2 |

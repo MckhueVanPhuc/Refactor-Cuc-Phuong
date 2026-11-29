@@ -5,10 +5,10 @@
 | Field | Value |
 |---|---|
 | Module | M01 — Route Planning & Preparation |
-| Version | 3.2 |
+| Version | 3.4 |
 | Status | MVP implementation baseline — aligned to M03 v3.7 and M02 v3.3 |
-| Supersedes | 3.1 (previous repository baseline: 2.0) |
-| Last updated | 2026-10-29 |
+| Supersedes | 3.2 (3.3 is reserved for CHG-REC-2026-11-28-01, pending in the database batch; previous repository baseline: 2.0) |
+| Last updated | 2026-11-30 |
 | Primary consumers | Visitor web app, M02 |
 | Upstream system | M03 |
 
@@ -80,6 +80,8 @@ M01 never writes M03-owned data. M02 never writes M01-owned data.
 2. Given one valid value from each recommendation group, when recommendation runs, then every returned route contains all three selected tags.
 3. Given no route matches, then an empty result is shown without weakening the criteria.
 4. Given a card image cannot be loaded, then a neutral placeholder is shown and the card stays usable.
+5. Given the catalog shows at least one route, when the visitor types a query in the catalog search, then only routes for which every word of the query appears in the route name or in one of its checkpoint names (ignoring case and Vietnamese diacritics, in either `vi` or `en`) remain, in catalog order; a route found through a checkpoint shows which checkpoints matched.
+6. Given no route matches the query, then the catalog says so, repeats the query and offers to clear it; clearing shows every route again.
 
 ### US-M01-03 — Prepare offline content
 
@@ -141,6 +143,7 @@ flowchart TD
 - Matching is set containment across all three groups. A route's `timeTags` always holds exactly one value, derived by M03 from the route's expected duration; M01 matches it as given and never recomputes it.
 - Results are not scored, sorted by relevance or capped by business rules.
 - A zero-result outcome offers criterion changes or catalog return.
+- Catalog search (FR-M01-015) narrows the catalog by route name or checkpoint name for visitors who already know where they want to go. It runs on the device over the routes already shown, so it also works on the saved catalog without network. It is independent of recommendation.
 
 ### 4.3 Offline Preparation
 
@@ -230,6 +233,7 @@ stateDiagram-v2
 | FR-M01-012 | Create `SelectedRouteContext v3`. | Required |
 | FR-M01-013 | Publish shared data for M02. | Required |
 | FR-M01-014 | Keep essential route texts for offline viewing. | Required |
+| FR-M01-015 | Search the catalog by route name or checkpoint name. | Required |
 
 ### 5.2 Detailed Functional Requirements
 
@@ -249,6 +253,7 @@ stateDiagram-v2
 | FR-M01-012 | Start validation succeeds | Generate new UUID handoff, set `expiresAt` to `authorizedAt` plus 24 hours and atomically write complete v3 context. | Keep previous context unchanged on failure. A repeated Start while one is in progress creates no second context. |
 | FR-M01-013 | Shared value changes | Publish language independently; expose only ready active package; expose complete context only. | Never expose staging/partial values. |
 | FR-M01-014 | Package becomes ready, or a source read succeeds | Keep the essential route texts (name, starting point, participation requirements, safety warning) with the time they were saved; when shown from the saved copy, state when they were saved and that they may not be the latest. | If the saved texts are missing, open the route with the information available and make no claim that it is current. |
+| FR-M01-015 | Visitor types a query in the catalog (shown when the catalog has at least one route) | Keep, in catalog order, the routes for which every word of the query appears in the route name or in at least one of its checkpoint names, the words possibly in different names (BR-M01-017); for each kept route, name the checkpoints whose name contains every word of the query or, when none does, those containing at least one word. Clearing the query shows every route. The query stays while the visitor opens a route and returns, and is lost on reload. | A query matching nothing shows an empty result that repeats the query and offers to clear it. The query is never sent to the source or stored. |
 
 ### 5.3 Input / Output Contracts
 
@@ -470,6 +475,7 @@ The handoff contains journey metadata only. Offline text/images remain in `Offli
 | BR-M01-014 | Essential route texts have no version number. M01 shows when they were saved, refreshes them after a successful source read, and never claims they are current when shown from the saved copy. |
 | BR-M01-015 | The handoff `expiresAt` is exactly 24 hours after `authorizedAt`. M01 never extends it and does not change `authorizationStatus` when time passes; expiry is enforced by M02. |
 | BR-M01-016 | The estimated package size is optional information. Its absence or inaccuracy never blocks or changes Download. |
+| BR-M01-017 | Catalog search matches parts of words, ignores case and Vietnamese diacritics (`đ` matches `d`) and extra spaces, and looks at the `vi` and `en` names of the route and of its checkpoints whatever the selected language. It never scores or reorders routes. |
 
 ## 6. Key Entities
 
@@ -528,7 +534,7 @@ These constraints are required regardless of the physical browser/database desig
 |---|---|
 | Language selection | Select `vi/en`. |
 | Language control | VI/EN switch shown on every visitor screen, including the M02 QR link page. |
-| Route catalog | Browse active routes as cards (thumbnail, name, short description, distance, duration, difficulty, checkpoint count, offline-needed mark) and open recommendation. |
+| Route catalog | Browse active routes as cards (thumbnail, name, short description, distance, duration, difficulty, checkpoint count, offline-needed mark), search them by route or checkpoint name, and open recommendation. |
 | Route details | Show gallery, full description, starting point, participation requirements, preparation, best time, highlights, route map, prominent safety warning and the checkpoint names in order; show offline need/package state and Start. Offline: show the saved essential texts with their saved time. |
 | Recommendation | Capture three criteria and display 0..N results. |
 | Offline decision | Name the checkpoints whose content may be unavailable, show the estimated size (labelled as an estimate) or that it is not available, say that without network check-in works with the Scan button in the app, and offer Download, continue without download or return. |
@@ -550,6 +556,7 @@ Exact layout, component design and navigation polish are separate UI design conc
 | SC-M01-008 | Offline, the route details show the saved essential texts with the time they were saved and never claim they are current. |
 | SC-M01-009 | Download is never blocked by a missing size estimate. |
 | SC-M01-010 | A route that needs no package (no offline-required checkpoint and no offline route map) can start online without any package. |
+| SC-M01-011 | Every route kept by a catalog search has every word of the query in its name or in its checkpoint names, and no matching route is left out. |
 
 ## 9. Assumptions & Constraints
 
@@ -650,7 +657,7 @@ M03 v3.5, v3.6 and v3.7 change no contract consumed by M01. M03 v3.6 prints QR c
 | User story | FR | BR | SC |
 |---|---|---|---|
 | US-M01-01 Choose language | FR-M01-001 | BR-M01-001 | — |
-| US-M01-02 Browse and recommend routes | FR-M01-002, 003, 004 | BR-M01-002, 003 | SC-M01-001, 002 |
+| US-M01-02 Browse and recommend routes | FR-M01-002, 003, 004, 015 | BR-M01-002, 003, 017 | SC-M01-001, 002, 011 |
 | US-M01-03 Prepare offline content | FR-M01-005 to 010 | BR-M01-004 to 007, 012, 013, 016 | SC-M01-003, 004, 007, 009, 010 |
 | US-M01-04 Start a route | FR-M01-011, 012, 013 | BR-M01-008, 009, 010, 015 | SC-M01-005, 006 |
 | US-M01-05 Route becomes unavailable | FR-M01-002, 011, 012 | BR-M01-011 | — |
@@ -660,6 +667,7 @@ M03 v3.5, v3.6 and v3.7 change no contract consumed by M01. M03 v3.6 prints QR c
 
 | Version | Date | Changes |
 |---|---|---|
+| 3.4 | 2026-11-30 | CHG-SEARCH-2026-11-30-01: catalog search by route name or checkpoint name (US-M01-02 items 5–6, §4.2, FR-M01-015, BR-M01-017, §7, SC-M01-011). Uses the existing `checkpointSummaries`; no contract or data change. Version 3.3 is reserved for CHG-REC-2026-11-28-01 (database batch, not yet merged). |
 | 3.2 (clarification 3) | 2026-10-29 | Review-checklist decisions: new provisional `SOURCE_REQUEST_TIMEOUT_SECONDS` = 8 for source requests (§5.4, §9.3); a repeated Start creates no second context (FR-M01-012); a storage failure tells the visitor the download did not complete (§5.4); progress detail, size display format, notice wording and performance targets are deferred design work (§10.2). No contract change. |
 | 3.2 (clarification 2) | 2026-10-28 | §5.3 Published Route input: the range of `distanceKm` (at most 100, one decimal place) and `durationMin` (at most 1440) and distinct tag values mirror M03 v3.7 (clarification 3). The M01 consumer behavior and the contract shape are unchanged. |
 | 3.2 (clarification) | 2026-10-28 | §6.1, §6.2, §11.1: OfflineRouteMap and RouteEssentials are stated as values embedded in `OfflinePackage`, not entities; the ER no longer draws them (matches §6.4; Entity Dictionary HC-005). Clarification only; no behavior or contract change. |

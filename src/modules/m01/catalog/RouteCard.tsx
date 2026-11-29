@@ -19,10 +19,13 @@ export function RouteCard({
   route,
   language,
   thumbnailUrl,
+  matchedStops = [],
 }: {
   route: PublishedRoute;
   language: LanguageCode;
   thumbnailUrl: string | undefined;
+  /** Điểm dừng khớp từ khóa tìm kiếm (E-SCR-M01-001-25; FR-M01-015) */
+  matchedStops?: readonly string[];
 }) {
   const messages = messagesFor(language);
   const [imageFailed, setImageFailed] = useState(false);
@@ -53,6 +56,12 @@ export function RouteCard({
       </div>
       <div className={styles.body}>
         <p className={styles.description}>{route.shortDescription[language]}</p>
+        {matchedStops.length > 0 && (
+          <p className={styles.matched}>
+            <TintIcon name="map-pin" className={styles.matchedIcon} />
+            {messages.search.matchedStops({ names: matchedStops.join(', ') })}
+          </p>
+        )}
         <p className={styles.stats}>
           {/* Chữ đầy đủ theo bảng copy cho trình đọc màn hình; ba mục có icon chỉ để nhìn */}
           <span className="visually-hidden">{stats}</span>

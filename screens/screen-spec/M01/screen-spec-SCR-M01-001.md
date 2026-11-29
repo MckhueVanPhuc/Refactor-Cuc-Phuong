@@ -8,7 +8,7 @@
 | Actor | Visitor |
 | Priority | Must |
 | Mockup | Chưa có |
-| Status | Draft — đồng bộ [Spec M01 v3.2](../../../docs/spec/spec-M01.md) và [Spec Mascot v1.3](../../../docs/spec/spec-Mascot.md) cho Mila |
+| Status | Draft — đồng bộ [Spec M01 v3.4](../../../docs/spec/spec-M01.md) và [Spec Mascot v1.3](../../../docs/spec/spec-Mascot.md) cho Mila |
 
 Nguồn hành vi/contract: [Spec M01](../../../docs/spec/spec-M01.md) (Published Route input theo [Spec M03 v3.7](../../../docs/spec/spec-M03.md) §5.1). Priority do [MVP Scope](../../../MVP-Scope.md) sở hữu. Screen là tài liệu dẫn xuất, không thêm field, permission hoặc transition vào baseline. Mascot Mila theo [Spec Mascot](../../../docs/spec/spec-Mascot.md) v1.0 (slot §5.1, BR-MAS-01 đến BR-MAS-19, câu §5.6); Mila không thay, không che câu nào của màn này.
 
@@ -50,6 +50,9 @@ Chưa có mockup cho màn này. Không suy ngược business rule từ bất k�
 | 19 | E-SCR-M01-001-19 | Source unavailable | Text | Không đọc được nguồn và không có local view | Conditional | Request lỗi dù trình duyệt báo online vẫn coi là nguồn không khả dụng |
 | 21 | E-SCR-M01-001-21 | Mascot Mila | Ảnh + bong bóng trong slot (Spec Mascot §5.1) | Hero phương án C (spec-Mascot v1.6, CHG-MASCOT-2026-11-25-06): tiêu đề một hàng riêng; hàng dưới nút "Gợi ý tuyến" bên trái, Mila DOCK đứng trên dải đồi có dương xỉ và cành lá trong cột bề rộng cố định bên phải (96px; 88px khi màn < 360px), đổi VI/EN chỉ đổi chữ, không phần tử nào dịch chuyển; nút "Gợi ý tuyến" là viên thuốc kính mờ (bản thiết kế của chủ dự án 2026-11-29); lá trôi lặp liên tục khi trang trí bật (tia nắng bỏ 2026-11-29); bong bóng mở dưới hero, đuôi chỉ lên Mila, Mila không đổi chỗ, danh sách trượt xuống (design-system §9.3a). Lớp phủ giới thiệu INTRO một lần sau lần chọn ngôn ngữ đầu tiên: phủ cả màn, Mila và một bong bóng ở giữa, "Chạm để bắt đầu", không nút "Bỏ qua" (§9.3b; Spec Mascot US-MAS-01). Trạng thái rỗng và lỗi nguồn (INLINE). Không có Mila trên bước chọn ngôn ngữ. Câu: bảng copy bên dưới | Conditional (Could, MVP-Scope §3.6) | Chỉ trong slot, không chiếm focus, ảnh `alt=""`; bong bóng ≤ 90 ký tự, có nút đóng (trừ bong bóng lớp phủ giới thiệu: một câu dài hơn, đóng bằng chạm, Back hoặc Esc; `role="dialog"`, focus vào lớp phủ rồi trả về tiêu đề); không có nút ẩn Mila; tôn trọng giảm chuyển động (BR-MAS-11, BR-MAS-17); v1.1: cỡ theo design-system §9.2, bong bóng kiểu "Giấy dã ngoại" §9.3, chạm theo ngữ cảnh và chạm nhiều lần (BR-MAS-12, 22), cử chỉ tự động ở màn Mila đứng chờ (BR-MAS-21), công tắc chuyển động ở SCR-M01-004 (v1.3) |
 | 23 | E-SCR-M01-001-23 | Con vật bay (2026-11-29) | Trang trí T3 (design-system §9.3c) | Hai bướm, một chim nhỏ, bốn đom đóm bay chầm chậm ở phần giữa màn, **sau** thẻ tuyến (2026-11-30); bướm và chim bay xuyên ngang màn, đom đóm trong lề | Conditional | Chỉ khi trang trí bật; `aria-hidden`, không nhận con trỏ, không nằm trên ô Gợi ý tuyến và Mila ở lần mở đầu; công tắc Hiệu ứng chuyển động dừng được |
+| 24 | E-SCR-M01-001-24 | Ô tìm kiếm (v3.4, CHG-SEARCH-2026-11-30-01) | Search input có icon kính lúp và nút xóa (design-system §5.2 "Ô tìm kiếm") | Từ khóa tạm trong bộ nhớ; lọc danh sách khi gõ (FR-M01-015) | Conditional | Chỉ hiện khi danh mục có ít nhất một tuyến (kể cả local view); khớp một phần, không phân biệt hoa thường và dấu, tên tuyến và tên điểm dừng cả `vi`/`en`, mọi từ phải có (BR-M01-017); không gửi đi, không lưu |
+| 25 | E-SCR-M01-001-25 | Card matched checkpoints | Text | Tên các điểm dừng (`checkpointSummaries[].checkpointName`, ngôn ngữ đang chọn, theo thứ tự) chứa mọi từ của từ khóa; không điểm nào chứa đủ thì các điểm chứa ít nhất một từ | Conditional | Chỉ khi đang tìm và có điểm dừng khớp |
+| 26 | E-SCR-M01-001-26 | Search no-result | Text + action | Câu kết quả rỗng có từ khóa, nút "Xóa tìm kiếm" | Conditional | Không nới lỏng từ khóa; bấm nút thì hiện lại mọi tuyến |
 | 22 | E-SCR-M01-001-22 | Công tắc "Chuyển động" của Mila | **Bỏ ở v1.3**: thanh đầu trang không còn nút chuyển động; công tắc duy nhất ở màn Cài đặt SCR-M01-004 (Spec Mascot BR-MAS-21) | — | — | — |
 
 **Copy cố định (i18n vi/en).** Chuỗi hiển thị cho du khách là tài nguyên i18n đóng gói sẵn cùng ứng dụng (dùng được khi không có mạng), chọn theo `LanguagePreference`. Spec M01/M02 chỉ cố định một số câu; các câu còn lại dưới đây là chữ chốt ở mức screen spec, không thêm hành vi mới.
@@ -58,6 +61,12 @@ Chưa có mockup cho màn này. Không suy ngược business rule từ bất k�
 |---|---|---|
 | Tiêu đề màn | Danh mục tuyến | Routes |
 | Nhãn điều hướng | Danh mục tuyến · Gợi ý tuyến · Cài đặt | Routes · Route suggestions · Settings |
+| Ô tìm kiếm — tên truy cập (E-24) | Tìm tuyến theo tên tuyến hoặc điểm dừng | Search routes by route or stop name |
+| Ô tìm kiếm — chữ gợi ý (E-24) | Tìm tên tuyến hoặc điểm dừng | Search routes or stops |
+| Nút xóa tìm kiếm (E-24, E-26) | Xóa tìm kiếm | Clear search |
+| Điểm dừng khớp trên thẻ (E-25) | Có điểm dừng: {tên} | Includes stop: {name} |
+| Tìm không có kết quả (E-26) | Không có tuyến hay điểm dừng nào khớp với "{từ khóa}". | No route or stop matches "{query}". |
+| Số kết quả (chỉ cho trình đọc màn hình) | Tìm thấy {n} tuyến | {n} routes found |
 | Thanh tab — chú thích dưới icon (2026-11-21; mục ba đổi 2026-11-29) | Tuyến · Quét QR · Cài đặt | Routes · Scan QR · Settings |
 | Thanh tab — tên vùng điều hướng (trình đọc màn hình) | Điều hướng chính | Main navigation |
 | Nhãn nhóm điều khiển ngôn ngữ | Ngôn ngữ | Language |
@@ -95,6 +104,8 @@ Chưa có mockup cho màn này. Không suy ngược business rule từ bất k�
 | Source unavailable | Thông báo không đọc được nguồn | Mất nguồn, không có local view |
 | Image failed | Placeholder trung tính trên thẻ | Ảnh không tải được |
 | Route removed | Tuyến biến mất khỏi danh sách | Làm mới nguồn thành công báo tuyến `TAM_DONG`/`LUU_TRU` (US-M01-05) |
+| Searching | Chỉ các tuyến khớp từ khóa, theo thứ tự danh mục; thẻ khớp nhờ điểm dừng có dòng "Có điểm dừng: …" | Ô tìm kiếm có chữ (FR-M01-015) |
+| Search no result | Câu kết quả rỗng có từ khóa và nút "Xóa tìm kiếm" | Không tuyến nào khớp từ khóa |
 
 ## 5. Interactions and navigation
 
@@ -108,6 +119,8 @@ Chưa có mockup cho màn này. Không suy ngược business rule từ bất k�
 | 7 | Tab Quét QR | Tap | Mở màn Quét QR, camera bật ngay | `SCR-M02-005` |
 | 8 | Tab Tuyến | Tap | Về danh mục | `SCR-M01-001` |
 | 6 | Màn hình | Mở/làm mới | Đọc Published Route; thay local view khi thành công | Reload list |
+| 9 | Ô tìm kiếm | Gõ / xóa chữ | Lọc danh sách ngay trên máy; lần gõ đầu tính là du khách đang tương tác (Mila thôi mời Gợi ý tuyến, MAS-B-008) | State update |
+| 10 | Nút "Xóa tìm kiếm" | Tap | Xóa từ khóa, hiện lại mọi tuyến, focus về ô tìm kiếm | State update |
 
 ## 6. Screen-level rules
 
@@ -127,6 +140,7 @@ Chưa có mockup cho màn này. Không suy ngược business rule từ bất k�
 |---|---|
 | FR-M01-001 | Chọn/đổi `vi`/`en`, control dùng chung |
 | FR-M01-002 | Thẻ tuyến, làm mới nguồn, giữ local view khi offline, bỏ tuyến không khả dụng |
+| FR-M01-015 | Ô tìm kiếm theo tên tuyến hoặc điểm dừng, dòng điểm dừng khớp, kết quả rỗng (v3.4) |
 | FR-M01-013 | `LanguagePreference` được công bố cho M02 |
 | FR-MAS-001, FR-MAS-002, FR-MAS-003, FR-MAS-009 | Mascot Mila: slot, phản ứng theo sự kiện, lời thoại theo ngôn ngữ, không đổi hành vi của màn (Spec Mascot) |
 
