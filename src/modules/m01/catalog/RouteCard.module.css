@@ -123,6 +123,22 @@
   color: var(--color-m01-secondary);
 }
 
+/* Điểm dừng khớp từ khóa tìm kiếm (E-SCR-M01-001-25; design-system §5.2 "Ô tìm kiếm") */
+.matched {
+  --icon-size: var(--space-4);
+
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  font-size: var(--font-size-meta);
+  color: var(--color-m01-secondary);
+}
+
+.matchedIcon {
+  margin-top: calc(var(--space-1) / 2);
+  color: var(--color-m01-forest);
+}
+
 .statItems {
   display: flex;
   flex-wrap: wrap;

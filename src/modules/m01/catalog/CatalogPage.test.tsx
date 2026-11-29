@@ -1,10 +1,13 @@
 // SCR-M01-001 Danh mục tuyến (tasks T045; US-M01-02; visitor-ui-flow §2; screen spec §4).
 import { fireEvent, screen, within } from '@testing-library/react';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createFakeSource } from '../api/fake/fakeSource';
 import { renderM01 } from '../testing/renderM01';
+import { setCatalogQuery } from './routeSearch';
 
 beforeAll(() => import('./CatalogPage'));
+// Từ khóa tìm kiếm là state trong bộ nhớ của module: đặt lại giữa các test
+afterEach(() => setCatalogQuery(''));
 
 const cards = () => screen.getAllByRole('listitem');
 
@@ -105,5 +108,38 @@ describe('CatalogPage', () => {
     await router.navigate('/');
     await screen.findByRole('link', { name: /Tuyến thử Ao Hồ/ });
     await vi.waitFor(() => expect(screen.queryByRole('link', { name: /Tuyến thử Bách Thảo/ })).toBeNull());
+  });
+
+  it('Tìm tuyến (FR-M01-015): lọc theo tên điểm dừng không dấu, dòng điểm dừng khớp, kết quả rỗng và Xóa tìm kiếm', async () => {
+    await renderM01('/');
+    await screen.findByRole('link', { name: /Tuyến thử Bách Thảo/ });
+    const input = screen.getByRole('searchbox', { name: 'Tìm tuyến theo tên tuyến hoặc điểm dừng' });
+
+    fireEvent.change(input, { target: { value: 'diem thu a1' } });
+    expect(cards().map((card) => within(card).getByRole('heading').textContent)).toEqual(['Tuyến thử Bách Thảo']);
+    expect(within(cards()[0]!).getByText('Có điểm dừng: Điểm thử A1')).toBeTruthy();
+    expect(screen.getByText('Tìm thấy 1 tuyến').getAttribute('role')).toBe('status');
+
+    // Khớp nhờ tên tuyến: không có dòng điểm dừng
+    fireEvent.change(input, { target: { value: 'BACH thao' } });
+    expect(cards()).toHaveLength(1);
+    expect(within(cards()[0]!).queryByText(/Có điểm dừng/)).toBeNull();
+
+    // Không khớp → câu có từ khóa và nút Xóa tìm kiếm
+    fireEvent.change(input, { target: { value: 'thác nước' } });
+    expect(screen.queryAllByRole('listitem')).toHaveLength(0);
+    expect(screen.getByText('Không có tuyến hay điểm dừng nào khớp với "thác nước".')).toBeTruthy();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Xóa tìm kiếm' }).at(-1)!);
+    expect(cards()).toHaveLength(2);
+    expect((input as HTMLInputElement).value).toBe('');
+    expect(document.activeElement).toBe(input);
+  });
+
+  it('Tìm tuyến: không hiện ô tìm kiếm khi không đọc được nguồn và chưa có tuyến', async () => {
+    const fake = createFakeSource();
+    fake.controls.setUnavailable(true);
+    await renderM01('/', { fake });
+    await screen.findByText('Chưa tải được danh sách tuyến. Hãy kiểm tra kết nối và thử lại.');
+    expect(screen.queryByRole('searchbox')).toBeNull();
   });
 });

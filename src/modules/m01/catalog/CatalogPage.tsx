@@ -1,7 +1,7 @@
 // SCR-M01-001 Danh mục tuyến (FR-M01-002; US-M01-02; visitor-ui-flow §2). Trạng thái theo screen spec §4:
 // Loading, Has routes, Empty, Stale/offline, Source unavailable, Image failed. "Route removed" (US5) là hệ quả của
 // việc lọc lại sau mỗi lần đọc thành công.
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router';
 import { PATHS } from '../../../app/paths';
 import { emitMascotEvent, MascotFigure, MascotSlot } from '../../../shared/mascot/index';
@@ -15,6 +15,8 @@ import { CornerScenery, ForestGround } from '../layout/ForestScenery';
 import { ForestCritters } from '../layout/ForestCritters';
 import styles from './CatalogPage.module.css';
 import { useCatalog } from './catalogStore';
+import { CatalogSearch } from './CatalogSearch';
+import { searchRoutes, setCatalogQuery, useCatalogQuery } from './routeSearch';
 import { RouteCard } from './RouteCard';
 import { selectableRoutes } from './selectableRoutes';
 
@@ -34,7 +36,12 @@ export function CatalogPage() {
     routes.map((route) => route.thumbnail.sourceRef),
   );
   const busy = catalog.status === 'idle' || catalog.status === 'loading' || ('refreshing' in catalog && catalog.refreshing);
-  useCatalogMascotSignals(catalog.status, routes.length, catalog.status === 'ready' && catalog.stale);
+  const markInteracted = useCatalogMascotSignals(catalog.status, routes.length, catalog.status === 'ready' && catalog.stale);
+  // Tìm tuyến (FR-M01-015): lọc trên máy, giữ thứ tự danh mục
+  const query = useCatalogQuery();
+  const searching = query.trim() !== '';
+  const hits = useMemo(() => searchRoutes(routes, query, language), [routes, query, language]);
+  const searchInput = useRef<HTMLInputElement>(null);
 
   return (
     <>
@@ -79,20 +86,57 @@ export function CatalogPage() {
 
       {/* Bướm, đom đóm, chim nhỏ bay men theo lề ở phần giữa màn (design-system §9.3c; chủ dự án chọn 2026-11-29) */}
       <ForestCritters />
+      {/* Ô tìm kiếm (E-SCR-M01-001-24): chỉ khi danh mục có tuyến */}
+      {routes.length > 0 && (
+        <CatalogSearch
+          query={query}
+          inputRef={searchInput}
+          onQueryChange={(next) => {
+            markInteracted();
+            setCatalogQuery(next);
+          }}
+        />
+      )}
+      {searching && (
+        <p className="visually-hidden" role="status">
+          {messages.search.count({ n: hits.length })}
+        </p>
+      )}
+      {searching && hits.length === 0 && (
+        <div className={styles.noResult}>
+          <p className={styles.message}>{messages.search.noResult({ query: query.trim() })}</p>
+          <button
+            type="button"
+            className={styles.clearSearch}
+            onClick={() => {
+              setCatalogQuery('');
+              searchInput.current?.focus();
+            }}
+          >
+            {messages.search.clear}
+          </button>
+        </div>
+      )}
       <ul className={styles.list} data-testid="catalog-list" aria-busy={busy}>
         {catalog.status === 'loading' || catalog.status === 'idle'
           ? Array.from({ length: LOADING_PLACEHOLDERS }, (_, index) => (
               <li key={index} className={styles.placeholderCard} aria-hidden="true" />
             ))
-          : routes.map((route) => (
+          : hits.map(({ route, matchedStops }) => (
               <li key={route.routeId}>
-                <RouteCard route={route} language={language} thumbnailUrl={thumbnails.get(route.thumbnail.sourceRef)} />
+                <RouteCard
+                  route={route}
+                  language={language}
+                  thumbnailUrl={thumbnails.get(route.thumbnail.sourceRef)}
+                  matchedStops={matchedStops}
+                />
               </li>
             ))}
       </ul>
 
       {/* Dải rừng trang trí khép cuối danh sách, trên thanh tab nổi */}
-      {routes.length > 0 && <ForestGround />}
+      {/* Tìm không có kết quả: không có thẻ nào nên bỏ dải cây (khỏi lơ lửng giữa màn) */}
+      {hits.length > 0 && <ForestGround />}
     </>
   );
 }
@@ -112,13 +156,15 @@ function useCatalogMascotSignals(status: string, count: number, stale: boolean) 
     return () => window.clearTimeout(id);
   }, [status, count, stale]);
   const interacted = useRef(false);
-  useEffect(() => {
-    const onScroll = () => {
-      if (interacted.current) return;
-      interacted.current = true;
-      emitMascotEvent({ type: 'm01.catalog.interacted' });
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+  // Lần cuộn hoặc lần gõ tìm kiếm đầu tiên (CHG-SEARCH-2026-11-30-01 D8): du khách đang tương tác, Mila thôi mời gợi ý
+  const markInteracted = useCallback(() => {
+    if (interacted.current) return;
+    interacted.current = true;
+    emitMascotEvent({ type: 'm01.catalog.interacted' });
   }, []);
+  useEffect(() => {
+    window.addEventListener('scroll', markInteracted, { passive: true });
+    return () => window.removeEventListener('scroll', markInteracted);
+  }, [markInteracted]);
+  return markInteracted;
 }

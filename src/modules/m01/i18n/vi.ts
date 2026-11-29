@@ -42,6 +42,15 @@ export const vi = {
     stale: 'Dữ liệu đã lưu, có thể chưa phải bản mới nhất.',
     sourceUnavailable: 'Chưa tải được danh sách tuyến. Hãy kiểm tra kết nối và thử lại.',
   },
+  // SCR-M01-001: tìm tuyến theo tên tuyến hoặc điểm dừng (spec-M01 v3.4 FR-M01-015; CHG-SEARCH-2026-11-30-01)
+  search: {
+    label: 'Tìm tuyến theo tên tuyến hoặc điểm dừng',
+    placeholder: 'Tìm tên tuyến hoặc điểm dừng',
+    clear: 'Xóa tìm kiếm',
+    matchedStops: ({ names }: { names: string }) => `Có điểm dừng: ${names}`,
+    noResult: ({ query }: { query: string }) => `Không có tuyến hay điểm dừng nào khớp với "${query}".`,
+    count: ({ n }: { n: number }) => `Tìm thấy ${n} tuyến`,
+  },
   // SCR-M01-001: lời nhắc cập nhật ứng dụng (shell dùng chung cho màn du khách M01/M02)
   update: {
     available: 'Đã có phiên bản mới của ứng dụng.',
