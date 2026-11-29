@@ -1,7 +1,7 @@
-// Bướm, đom đóm và chim nhỏ bay chầm chậm ở phần giữa màn Danh mục tuyến và Cài đặt (chủ dự án chọn phương án B có
-// chỉnh, 2026-11-29; áp cho Cài đặt cùng ngày; design-system §9.3c). Lớp cố định theo màn hình, nằm trên danh sách nhưng dưới thanh app và thanh tab; dải
-// bay bắt đầu dưới hero (ô Gợi ý tuyến và Mila). Con vật chủ yếu bay men theo lề hai bên, chỉ thỉnh thoảng băng nhanh qua
-// thẻ (vài giây), không dừng trên thẻ; không nhận con trỏ nên không cản bấm thẻ.
+// Bướm, đom đóm và chim nhỏ bay chầm chậm ở phần giữa màn Danh mục tuyến và Cài đặt (design-system §9.3c). Từ
+// 2026-11-30 (chủ dự án: "hơi rối mắt") lớp này nằm SAU nội dung: thẻ và các khối của trang vẽ đè lên, con vật chỉ lộ ra
+// ở lề, khe giữa các thẻ và nền trống. Bướm và chim bay xuyên ngang màn từ mép này sang mép kia rồi nghỉ ngoài màn; đom
+// đóm lơ lửng trong lề. Dải bay bắt đầu dưới hero (ô Gợi ý tuyến và Mila); không nhận con trỏ.
 // Trang trí T3 (design-system §4.3.1): chỉ chạy khi trang trí bật; công tắc "Hiệu ứng chuyển động", giảm chuyển động và
 // tiết kiệm dữ liệu đều tắt hẳn; ẩn với công nghệ hỗ trợ.
 import { TintIcon } from '../../../shared/ui/Icon';

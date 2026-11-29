@@ -1,6 +1,6 @@
 // Bướm, đom đóm, chim nhỏ ở phần giữa màn danh mục (design-system §9.3c; chủ dự án chọn phương án B có chỉnh 2026-11-29):
 // lặp liên tục khi có trang trí, dừng bằng công tắc "Hiệu ứng chuyển động"; không có khi tiết kiệm dữ liệu; không nhận con
-// trỏ nên bấm thẻ vẫn mở tuyến; dải bay nằm dưới ô "Gợi ý tuyến" và Mila.
+// trỏ nên bấm thẻ vẫn mở tuyến; dải bay nằm dưới ô "Gợi ý tuyến" và Mila, sau thẻ (2026-11-30).
 import { expect, test, type Page } from '@playwright/test';
 import { chooseLanguage, mockPublication } from './network';
 
@@ -46,8 +46,10 @@ test('bướm, chim, đom đóm lặp liên tục; ẩn với công nghệ hỗ 
   expect(await critterAnimations(page)).toEqual([]);
 });
 
-test('con vật bay trên thẻ nhưng không cản bấm: chạm thẻ dưới dải bay vẫn mở chi tiết tuyến', async ({ page }) => {
+test('con vật bay SAU thẻ (2026-11-30) và không cản bấm: chạm thẻ trong dải bay vẫn mở chi tiết tuyến', async ({ page }) => {
   await open(page);
+  expect(await page.locator(BAND).evaluate((el) => getComputedStyle(el).zIndex)).toBe('0');
+  expect(await page.getByTestId('catalog-list').evaluate((el) => getComputedStyle(el).position)).toBe('relative');
   const card = page.getByRole('link', { name: /Tuyến thử Ao Hồ/ });
   await card.scrollIntoViewIfNeeded();
   const box = (await card.boundingBox())!;

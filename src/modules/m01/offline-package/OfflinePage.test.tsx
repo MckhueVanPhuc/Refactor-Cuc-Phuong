@@ -23,11 +23,11 @@ async function seedA(versionStatus: 'CURRENT' | 'OUTDATED' = 'CURRENT') {
 }
 
 describe('OfflinePage', () => {
-  it('Cài đặt (2026-11-29): tiêu đề, công tắc chuyển động trước mục Tuyến đã tải về và câu giải thích', async () => {
+  it('Cài đặt: tiêu đề, công tắc chuyển động trước mục Tuyến đã tải về; không còn câu giải thích (2026-11-30)', async () => {
     await renderM01('/offline');
     expect(await screen.findByRole('heading', { level: 1, name: 'Cài đặt' })).toBeTruthy();
     const section = screen.getByRole('region', { name: 'Tuyến đã tải về' });
-    expect(within(section).getByText('Tải tuyến về máy để xem nội dung khi mất sóng.')).toBeTruthy();
+    expect(within(section).queryByText('Tải tuyến về máy để xem nội dung khi mất sóng.')).toBeNull();
     expect(await within(section).findByText('Bạn chưa tải tuyến nào.')).toBeTruthy();
     const motion = screen.getByRole('switch');
     expect(motion.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -52,7 +52,7 @@ describe('OfflinePage', () => {
     expect(await screen.findByText('Bạn chưa tải tuyến nào.')).toBeTruthy();
   });
 
-  it('gói sẵn sàng: tên, version, trạng thái chữ, thời điểm lưu, có sơ đồ offline, dòng hướng dẫn quét', async () => {
+  it('gói sẵn sàng: tên, version, trạng thái chữ, thời điểm lưu, có sơ đồ offline; không có dòng hướng dẫn quét (2026-11-30)', async () => {
     await seedA();
     await renderM01('/offline');
     const row = await screen.findByRole('listitem');
@@ -62,7 +62,7 @@ describe('OfflinePage', () => {
     expect(within(row).getByText(`Thông tin tuyến lưu lúc ${formatCapturedAt(CAPTURED_AT, 'vi')}`)).toBeTruthy();
     expect(within(row).getByText('Có sơ đồ tuyến offline')).toBeTruthy();
     expect(within(row).getByRole('link', { name: 'Xem' }).getAttribute('href')).toBe('/routes/route-a');
-    expect(screen.getByText(/hãy quét mã bằng nút Quét trong ứng dụng/)).toBeTruthy();
+    expect(screen.queryByText(/hãy quét mã bằng nút Quét trong ứng dụng/)).toBeNull();
   });
 
   it('OUTDATED: trạng thái và cảnh báo cũ bằng chữ; có Cập nhật', async () => {

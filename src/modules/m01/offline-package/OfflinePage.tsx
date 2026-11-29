@@ -138,8 +138,6 @@ export function OfflinePage() {
     setResults((previous) => ({ ...previous, [routeId]: result }));
   }
 
-  const anyReady = entries?.some((entry) => entry.active?.pkg) ?? false;
-
   // M02 mở `/offline#downloads` (thông báo "Mở Cài đặt"): cuộn tới mục Tuyến đã tải về, một lần mỗi lần mở
   const { hash } = useLocation();
   const downloadsRef = useRef<HTMLElement>(null);
@@ -161,7 +159,8 @@ export function OfflinePage() {
       </div>
       {/* Công tắc chuyển động duy nhất của Mila (spec-Mascot v1.3 BR-MAS-21; design-system §9.5) */}
       <MotionSwitch language={language} />
-      {/* Mục Tuyến đã tải về (2026-11-29): tiêu đề mục và câu giải thích trước danh sách gói */}
+      {/* Mục Tuyến đã tải về (2026-11-29): tiêu đề mục rồi danh sách gói; bỏ câu giải thích và dòng hướng dẫn quét (chủ dự án
+          2026-11-30, cho đỡ rối) — dòng hướng dẫn quét vẫn có ở ô gói của Chi tiết tuyến */}
       <section
         className={styles.downloads}
         id={OFFLINE_DOWNLOADS_ANCHOR}
@@ -171,8 +170,6 @@ export function OfflinePage() {
         <h2 className={styles.sectionTitle} id={`${OFFLINE_DOWNLOADS_ANCHOR}-title`}>
           {messages.settings.downloadsTitle}
         </h2>
-        <p className={styles.lead}>{messages.settings.downloadsLead}</p>
-        {anyReady && <p className={styles.hint}>{messages.routeDetail.scanHint}</p>}
         {entries?.length === 0 && (
           <div className={styles.withMila}>
             {/* MAS-B-023: Mila nấp sau lá cạnh câu rỗng (v1.4, Behavior Matrix §3b) */}

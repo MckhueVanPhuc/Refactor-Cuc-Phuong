@@ -487,10 +487,10 @@ Kiểu **"Giấy dã ngoại"** (chọn 2026-11-22 từ mockup): bong bóng là 
 
 ### 9.3c Con vật bay ở danh mục và Cài đặt (SCR-M01-001, SCR-M01-004; 2026-11-29)
 
-- Chủ dự án chọn phương án B có chỉnh (2026-11-29) sau khi xem video hai phương án: bay **trên** thẻ (bay sau thẻ thì gần như không thấy vì thẻ chiếm gần hết bề ngang).
+- Chủ dự án chọn phương án B có chỉnh (2026-11-29): bay trên thẻ. **Đổi 2026-11-30** (chủ dự án: "hơi rối mắt"): con vật bay **sau** thẻ và sau các khối nội dung, chỉ lộ ra ở lề, khe giữa các thẻ và nền trống; bướm bay xuyên ngang màn như chim.
 - Hai con bướm (`amber`; nhỏ hơn: `m01-forest` 70% pha `paper`), một chim nhỏ (`m01-deep` 70%), bốn đom đóm (lõi `amber` pha `m01-deep`, quầng `amber`). Trang trí T3: không mang thông tin, `aria-hidden`, không nhận con trỏ (bấm thẻ bên dưới vẫn được).
-- Dải bay cố định theo màn hình: từ 36% chiều cao màn (dưới ô "Gợi ý tuyến" và Mila ở lần mở đầu) tới trên thanh tab; trên danh sách tuyến, dưới thanh app và thanh tab.
-- Đường bay: con vật **chủ yếu men theo lề hai bên**, nửa thân trên lề trang; bướm chỉ băng ngang qua thẻ khoảng 2–3 giây mỗi vòng, chim bay ngang một lượt khoảng 6 giây mỗi 36 giây rồi nghỉ ngoài màn, đom đóm chỉ lơ lửng trong lề. Không con nào dừng trên thẻ.
+- Dải bay cố định theo màn hình: từ 36% chiều cao màn (dưới ô "Gợi ý tuyến" và Mila ở lần mở đầu) tới trên thanh tab; `z-index: 0`, màn cha cho danh sách / các khối nội dung `position: relative` để vẽ đè lên dải.
+- Đường bay (2026-11-30): bướm bay xuyên ngang màn từ mép này sang mép kia, lượn lên xuống (bướm vàng trái → phải khoảng 22 giây mỗi 36 giây, bướm xanh phải → trái khoảng 28 giây mỗi 42 giây), rồi nghỉ ngoài màn; chim bay ngang một lượt khoảng 6 giây mỗi 36 giây; đom đóm lơ lửng trong lề hai bên.
 - Vỗ cánh: bướm co giãn ngang (`--duration-wing-flap`), chim co giãn dọc (`--duration-bird-flap`); đom đóm nhấp nháy theo `--duration-pulse`.
 - Chỉ chạy khi trang trí bật (§4.3.1): công tắc "Hiệu ứng chuyển động" tắt, giảm chuyển động, tiết kiệm dữ liệu hoặc máy yếu thì không có con vật nào; tạm dừng khi lớp phủ giới thiệu đang mở.
 
@@ -499,7 +499,7 @@ Kiểu **"Giấy dã ngoại"** (chọn 2026-11-22 từ mockup): bong bóng là 
 - Chủ dự án yêu cầu 2026-11-29: màn Cài đặt dùng lại cảnh rừng của Danh mục tuyến, **không có Mila** ở góc phải. Thành phần dùng chung `ForestScenery` (góc phải, dải cây cuối trang) và `ForestCritters` (§9.3c) trong `src/modules/m01/layout/`.
 - Đầu màn: tiêu đề "Cài đặt" bên trái; góc phải là lá trôi (T3), dải đồi (`hills`) và dương xỉ, cành lá (`hero-ferns`) như §9.3a, cao `--space-8` × 2,25 (màn < 360px: × 2) để tiêu đề không bị đẩy xuống. Dải đồi tràn sang trái phía sau tiêu đề; tiêu đề nằm trên.
 - Cuối trang: dải cây `forest-band` như danh mục, luôn sát trên thanh tab kể cả khi trang ngắn (cột trang cao ít nhất bằng vùng giữa thanh app và thanh tab).
-- Con vật bay như §9.3c; dải bay có thể đi qua công tắc chuyển động và mục Tuyến đã tải về nhưng không nhận con trỏ.
+- Con vật bay như §9.3c, sau công tắc chuyển động và các thẻ gói (2026-11-30).
 - `hills.svg` bỏ hình tròn mặt trời (2026-11-29): ở danh mục nó nằm sau Mila, ở Cài đặt không có Mila nên lộ ra.
 
 ### 9.3b Lớp phủ giới thiệu (INTRO, v1.3)
