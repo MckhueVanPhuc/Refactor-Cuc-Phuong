@@ -1,7 +1,7 @@
 /*
  * Bướm, đom đóm, chim nhỏ ở phần giữa màn Danh mục tuyến và Cài đặt (ForestCritters.tsx; design-system §9.3c). Dải cố định theo màn
- * hình, trên danh sách tuyến, dưới thanh app (z 5) và thanh tab. Vị trí tính theo đơn vị container (cqw/cqh) của dải.
- * Lề: `--lane-left` / `--lane-right` là chỗ con vật đậu men theo mép thẻ, nửa thân nằm trên lề trang.
+ * hình, SAU nội dung (2026-11-30): màn cha cho các khối nội dung `position: relative` để vẽ đè lên dải. Vị trí tính theo
+ * đơn vị container (cqw/cqh) của dải. Lề: `--lane-left` / `--lane-right` là chỗ đom đóm lơ lửng men theo mép thẻ.
  */
 .band {
   --lane-left: calc(var(--space-2) * -1);
@@ -13,7 +13,7 @@
   right: 0;
   bottom: calc(var(--tab-bar-height) + var(--space-5));
   left: 0;
-  z-index: 2;
+  z-index: 0;
   display: none;
   overflow: hidden;
   pointer-events: none;
@@ -40,7 +40,7 @@
   animation-fill-mode: both;
 }
 
-/* ——— Bướm: vỗ cánh bằng co giãn ngang; lượn men theo một bên lề, băng nhanh sang bên kia rồi lượn tiếp ——— */
+/* ——— Bướm: vỗ cánh bằng co giãn ngang; bay xuyên ngang màn như chim, lượn lên xuống, rồi nghỉ ngoài màn ——— */
 .butterfly {
   --icon-size: calc(var(--space-6) + var(--space-1));
 
@@ -78,85 +78,67 @@
   }
 }
 
-/* Lề trái lên dần (≈ 16 s) → băng sang phải (≈ 2,5 s) → lề phải xuống (≈ 14 s) → băng về trái (≈ 2,5 s) */
+/* Trái sang phải trong ~60% vòng (≈ 22 s), lượn lên xuống; 40% còn lại nghỉ ngoài mép phải */
 @keyframes butterfly-a {
   0% {
-    transform: translate(var(--lane-left), 92cqh) rotate(-8deg);
+    transform: translate(-12cqw, 78cqh) rotate(8deg);
   }
 
-  14% {
-    transform: translate(calc(var(--lane-left) + var(--space-2)), 70cqh) rotate(10deg);
+  10% {
+    transform: translate(8cqw, 62cqh) rotate(-6deg);
   }
 
-  28% {
-    transform: translate(var(--lane-left), 48cqh) rotate(-6deg);
+  20% {
+    transform: translate(22cqw, 70cqh) rotate(10deg);
   }
 
-  44% {
-    transform: translate(calc(var(--lane-left) + var(--space-2)), 24cqh) rotate(12deg);
+  30% {
+    transform: translate(38cqw, 48cqh) rotate(-8deg);
   }
 
-  51% {
-    transform: translate(var(--lane-right), 16cqh) rotate(18deg);
-  }
-
-  64% {
-    transform: translate(calc(var(--lane-right) - var(--space-2)), 38cqh) rotate(-6deg);
-  }
-
-  78% {
-    transform: translate(var(--lane-right), 62cqh) rotate(8deg);
-  }
-
-  92% {
-    transform: translate(calc(var(--lane-right) - var(--space-2)), 84cqh) rotate(-4deg);
-  }
-
-  98% {
-    transform: translate(var(--lane-left), 94cqh) rotate(-16deg);
-  }
-
-  100% {
-    transform: translate(var(--lane-left), 92cqh) rotate(-8deg);
-  }
-}
-
-/* Đi ngược bướm A: lề phải xuống trước, băng sang trái, lề trái lên, băng về */
-@keyframes butterfly-b {
-  0% {
-    transform: translate(var(--lane-right), 12cqh) rotate(10deg);
-  }
-
-  16% {
-    transform: translate(calc(var(--lane-right) - var(--space-2)), 34cqh) rotate(-8deg);
-  }
-
-  32% {
-    transform: translate(var(--lane-right), 58cqh) rotate(6deg);
-  }
-
-  44% {
-    transform: translate(calc(var(--lane-right) - var(--space-2)), 72cqh) rotate(-10deg);
+  40% {
+    transform: translate(56cqw, 56cqh) rotate(12deg);
   }
 
   50% {
-    transform: translate(var(--lane-left), 80cqh) rotate(-18deg);
+    transform: translate(76cqw, 34cqh) rotate(-6deg);
   }
 
-  66% {
-    transform: translate(calc(var(--lane-left) + var(--space-2)), 58cqh) rotate(8deg);
-  }
-
-  82% {
-    transform: translate(var(--lane-left), 32cqh) rotate(-6deg);
-  }
-
-  94% {
-    transform: translate(calc(var(--lane-left) + var(--space-2)), 16cqh) rotate(6deg);
-  }
-
+  60%,
   100% {
-    transform: translate(var(--lane-right), 12cqh) rotate(10deg);
+    transform: translate(112cqw, 24cqh) rotate(10deg);
+  }
+}
+
+/* Phải sang trái, đường lượn khác bướm A */
+@keyframes butterfly-b {
+  0% {
+    transform: translate(112cqw, 20cqh) rotate(-10deg);
+  }
+
+  12% {
+    transform: translate(86cqw, 36cqh) rotate(8deg);
+  }
+
+  24% {
+    transform: translate(70cqw, 28cqh) rotate(-6deg);
+  }
+
+  36% {
+    transform: translate(50cqw, 52cqh) rotate(10deg);
+  }
+
+  48% {
+    transform: translate(30cqw, 44cqh) rotate(-8deg);
+  }
+
+  58% {
+    transform: translate(12cqw, 68cqh) rotate(6deg);
+  }
+
+  66%,
+  100% {
+    transform: translate(-12cqw, 80cqh) rotate(-10deg);
   }
 }
 

@@ -22,7 +22,6 @@ export const en: M01Messages = {
   },
   settings: {
     downloadsTitle: 'Downloaded routes',
-    downloadsLead: 'Download routes to see their content without signal.',
   },
   language: {
     groupLabel: 'Language',
