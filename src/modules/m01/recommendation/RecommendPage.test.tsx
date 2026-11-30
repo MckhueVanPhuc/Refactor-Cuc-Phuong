@@ -96,7 +96,8 @@ describe('RecommendPage', () => {
     expect(await screen.findByRole('link', { name: B })).toBeTruthy();
     expect(screen.queryByRole('link', { name: A })).toBeNull();
     // Không chip tiêu chí ở trang kết quả (chủ dự án 2026-11-28)
-    expect(screen.queryByText('Cần hướng dẫn viên')).toBeNull();
+    // (chữ này chỉ còn được phép nằm trong thẻ tuyến: chip hướng dẫn viên, CHG-GUIDE-2026-11-30-02)
+    expect(screen.queryAllByText('Cần hướng dẫn viên').filter((el) => !el.closest('a'))).toEqual([]);
   });
 
   it('0 kết quả: câu copy; Đổi tiêu chí giữ lựa chọn; Xem tất cả tuyến về danh mục', async () => {

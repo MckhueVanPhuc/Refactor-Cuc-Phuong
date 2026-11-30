@@ -31,10 +31,11 @@ export function RouteCard({
   const showImage = thumbnailUrl !== undefined && !imageFailed;
   // Thẻ dưới màn đầu hiện dần khi cuộn tới, một lần (specs/006 R-08)
   const reveal = useReveal(`route-card-${route.routeId}`);
-  // CHG-CARD-2026-11-30-01: tuyến có "Tự tham quan được" → "Tự đi được" (icon giày); chỉ có "Đi cùng hướng dẫn viên" →
-  // "Cần hướng dẫn viên" (icon cờ); chưa có guideTags (dữ liệu cũ) → không có chip
+  // CHG-GUIDE-2026-11-30-02: "Cần hướng dẫn viên" nghĩa là BẮT BUỘC (cung đường nguy hiểm), loại trừ "Tự tham quan".
+  // Có GUIDE_CO_HUONG_DAN_VIEN → "Cần hướng dẫn viên" (icon cờ), kể cả khi dữ liệu còn mang cả hai (an toàn trước);
+  // chỉ có GUIDE_TU_THAM_QUAN → "Tự đi được" (icon giày); chưa có guideTags → không có chip
   const guideTags = route.guideTags ?? [];
-  const guide = guideTags.includes('GUIDE_TU_THAM_QUAN') ? 'self' : guideTags.includes('GUIDE_CO_HUONG_DAN_VIEN') ? 'required' : undefined;
+  const guide = guideTags.includes('GUIDE_CO_HUONG_DAN_VIEN') ? 'required' : guideTags.includes('GUIDE_TU_THAM_QUAN') ? 'self' : undefined;
   const stats = messages.catalog.stats({
     n: route.checkpointCount,
     km: formatDistanceKm(route.distanceKm, language),

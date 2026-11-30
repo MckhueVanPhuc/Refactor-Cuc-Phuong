@@ -80,7 +80,8 @@ export const vi = {
       INTEREST_TIM_HIEU: 'Tìm hiểu',
       INTEREST_KHAM_PHA: 'Khám phá',
     },
-    // spec-M01 v3.3: nhãn cho du khách (M03 hiện "Đi cùng hướng dẫn viên" / "Tự tham quan được" cho cán bộ)
+    // spec-M01 v3.3: nhãn cho du khách (M03 hiện "Bắt buộc có hướng dẫn viên" / "Tự tham quan được" cho cán bộ; hai ý loại
+    // trừ nhau, CHG-GUIDE-2026-11-30-02)
     guideTag: {
       GUIDE_CO_HUONG_DAN_VIEN: 'Cần hướng dẫn viên',
       GUIDE_TU_THAM_QUAN: 'Tự tham quan',

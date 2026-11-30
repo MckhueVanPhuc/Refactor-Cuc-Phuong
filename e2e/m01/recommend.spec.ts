@@ -33,7 +33,8 @@ test('V23 — không chọn gì → mọi tuyến; HOẶC trong nhóm, VÀ giữ
   await submit.click();
   await expect(titles(page)).toHaveText(['Tuyến thử Ao Hồ']);
   // Trang kết quả không hiện lại tiêu chí (2026-11-28)
-  await expect(page.getByText('Cần hướng dẫn viên')).toHaveCount(0);
+  // Không chip tiêu chí; chữ này chỉ được nằm trong thẻ tuyến (chip hướng dẫn viên, CHG-GUIDE-2026-11-30-02)
+  await expect(page.locator('main').getByText('Cần hướng dẫn viên').and(page.locator(':not(a *)'))).toHaveCount(0);
 
   // Chạm lại để bỏ một ý; lựa chọn còn nguyên khi quay về
   await change.click();

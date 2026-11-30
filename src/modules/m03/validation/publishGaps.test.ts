@@ -36,6 +36,12 @@ const ctx = (change: Partial<RoutePublishContext> = {}): RoutePublishContext => 
 const messages = (content: RouteContent, context = ctx()) => routePublishIssues(ID, content, context).map((issue) => issue.message);
 
 describe('panel "Còn thiếu để xuất bản" của tuyến (BR-M03-C04, C06, C09, C14, T04, L03; SC-M03-001)', () => {
+  it('Hướng dẫn viên phải đúng một lựa chọn: tuyến mang cả hai (sau migration CHG-REC) bị chặn xuất bản (CHG-GUIDE-2026-11-30-02)', () => {
+    const both = routePublishIssues(ID, { ...complete, guideTags: ['GUIDE_CO_HUONG_DAN_VIEN', 'GUIDE_TU_THAM_QUAN'] }, ctx());
+    expect(both.map((issue) => issue.targetFieldKey)).toEqual(['guideTags']);
+    expect(routePublishIssues(ID, { ...complete, guideTags: ['GUIDE_CO_HUONG_DAN_VIEN'] }, ctx())).toEqual([]);
+  });
+
   it('tuyến đủ điều kiện → không còn thiếu', () => {
     expect(routePublishIssues(ID, complete, ctx())).toEqual([]);
   });
