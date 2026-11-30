@@ -103,27 +103,116 @@ Chủ dự án, chat 2026-11-28:
 
 ## 9. Triển khai (người vận hành cloud chạy; agent chỉ soạn lệnh)
 
-Thứ tự bắt buộc (D9): database trước, frontend sau. Frontend mới đọc cột `guide_tags`; nếu frontend lên trước, view chưa có cột này và danh mục tuyến không tải được. Frontend cũ không đọc cột mới nên chạy bình thường sau khi áp migration.
+Cập nhật sau audit tổng thể 2026-11-30. Lô này gồm migration `20261128090000_rec_01_guide_tags_group_di_theo_doan.sql` và frontend của CHG-REC-2026-11-28-01, CHG-CARD-2026-11-30-01 (PR #91). Không có Edge Function, secret hay cấu hình Supabase nào đổi.
 
-1. Áp migration lên Shared Backend (chỉ migration `20261128090000_rec_01_guide_tags_group_di_theo_doan.sql` chưa áp):
+**Thứ tự bắt buộc (D9): database trước, frontend sau.** Frontend mới đọc cột `guide_tags`; lên trước thì danh mục tuyến không tải được. Frontend cũ chỉ đọc các cột liệt kê sẵn nên vẫn chạy bình thường sau khi áp migration (audit đã kiểm).
 
-   ```powershell
-   npx supabase migration list --linked
-   npx supabase db push --linked
-   ```
+**Trong lúc làm (từ bước 2 tới hết bước 6) cán bộ không sửa tuyến trong trang quản trị**: trang quản trị bản cũ lưu tuyến sẽ làm mất nhãn Hướng dẫn viên.
 
-2. Kiểm sau khi áp (SQL editor của Supabase, chỉ đọc):
+### Bước 0. Kiểm máy chạy lệnh
 
-   ```sql
-   -- không còn revision tuyến nào mang mã đã nghỉ; mọi revision tuyến đã có guideTags
-   select count(*) filter (where content -> 'groupTags' ? 'GROUP_CAN_DE_DANG') as con_ma_cu,
-          count(*) filter (where not content ? 'guideTags') as chua_co_guide
-   from app.revisions where subject_type = 'ROUTE';
-   -- view công khai có cột mới
-   select route_id, guide_tags from api.published_routes limit 5;
-   ```
+```powershell
+npx supabase --version            # đã kiểm với 3.4.0
+npx supabase projects list        # dự án "cuc-phuong-quest" phải có "linked": true
+```
 
-   Kỳ vọng: `con_ma_cu = 0`, `chua_co_guide = 0`, `guide_tags` có cả hai giá trị.
+### Bước 1. Sao lưu phần dữ liệu sẽ bị sửa (SQL editor của Supabase, chỉ đọc)
 
-3. Merge PR để Vercel deploy frontend.
-4. Cán bộ (D5, D6): trong trang quản trị, bỏ "Tự tham quan được" ở **Chinh phục Đỉnh Mây Bạc** và **Xuyên rừng Bống – Bản Khanh** rồi xuất bản lại; xem lại **Khu Cổng vườn** có cần nhãn "Đi theo đoàn" không.
+Migration chỉ sửa cột `content` của các revision tuyến. Chạy câu dưới, bấm **Export → CSV**, lưu file (ví dụ `backup_route_revisions_2026-11-30.csv`) ở nơi an toàn, **không** commit vào repo:
+
+```sql
+select revision_id, subject_id, status, content
+from app.revisions
+where subject_type = 'ROUTE'
+order by subject_id, revision_number;
+```
+
+### Bước 2. Kiểm trước (chỉ đọc)
+
+```sql
+-- (a) Tuyến sẽ làm migration DỪNG: bản phát hành chỉ có nhãn "Cần đi dễ dàng". Kỳ vọng: 0 dòng.
+select r.route_id, v.content #>> '{name,vi}' as ten_tuyen, r.status
+from app.revisions v
+join app.routes r on r.route_id = v.subject_id
+where v.subject_type = 'ROUTE' and v.status = 'PHAT_HANH' and r.status in ('HOAT_DONG', 'TAM_DONG')
+  and (v.content -> 'groupTags') ? 'GROUP_CAN_DE_DANG'
+  and not exists (select 1 from jsonb_array_elements_text(v.content -> 'groupTags') t where t <> 'GROUP_CAN_DE_DANG');
+
+-- (b) Tổng quan: tuyến nào đang mang nhãn cũ (sẽ bị gỡ), số revision chưa có guideTags (sẽ được gán cả hai)
+select count(*) filter (where content -> 'groupTags' ? 'GROUP_CAN_DE_DANG') as se_go_ma_cu,
+       count(*) filter (where not content ? 'guideTags') as se_gan_guide
+from app.revisions where subject_type = 'ROUTE';
+```
+
+Nếu (a) có dòng: cán bộ thêm một nhãn Đối tượng khác cho các tuyến đó, xuất bản lại, rồi chạy lại (a). Nếu quên bước này, migration ở bước 4 sẽ tự dừng, nêu tên tuyến và **không thay đổi gì** (đã kiểm bằng giả lập trên stack local).
+
+### Bước 3. Xem trước (không ghi gì)
+
+```powershell
+npx supabase migration list --linked
+npx supabase db push --linked --dry-run
+```
+
+Kỳ vọng: mọi migration trước đó có cả cột Local và Remote; **chỉ** `20261128090000` có Local mà chưa có Remote; dry-run chỉ liệt kê đúng file đó. Khác đi thì dừng lại và báo agent.
+
+### Bước 4. Áp migration
+
+```powershell
+npx supabase db push --linked
+```
+
+Trả lời `Y` khi được hỏi; nhập mật khẩu database nếu CLI hỏi. Cả file chạy trong một giao dịch: lỗi ở bất kỳ đâu thì database giữ nguyên như trước. Thành công thì CLI in `Finished supabase db push`.
+
+### Bước 5. Kiểm sau (chỉ đọc)
+
+```sql
+-- Kỳ vọng: con_ma_cu = 0, chua_co_guide = 0
+select count(*) filter (where content -> 'groupTags' ? 'GROUP_CAN_DE_DANG') as con_ma_cu,
+       count(*) filter (where not content ? 'guideTags') as chua_co_guide
+from app.revisions where subject_type = 'ROUTE';
+
+-- Kỳ vọng: mỗi tuyến có guide_tags = ["GUIDE_CO_HUONG_DAN_VIEN", "GUIDE_TU_THAM_QUAN"], số tuyến như trước
+select route_id, status, group_tags, guide_tags from api.published_routes order by route_id;
+
+-- Kỳ vọng: 'O' (trigger của bảng revision đã bật lại)
+select string_agg(distinct tgenabled::text, ',') from pg_trigger
+where tgrelid = 'app.revisions'::regclass and not tgisinternal;
+```
+
+Mở web du khách đang chạy (bản cũ): danh mục vẫn hiện đủ tuyến như trước.
+
+### Bước 6. Merge PR #91 để Vercel deploy frontend
+
+Chuyển PR khỏi trạng thái nháp rồi merge (hoặc báo agent merge). Chờ deploy Production của Vercel ở trạng thái Ready.
+
+### Bước 7. Kiểm trên web thật (non-destructive)
+
+1. Danh mục tuyến: thẻ có thời gian dạng "1h45'", chip "Tự đi được" (icon giày), "Xem chi tiết ›"; không còn chip mức độ và "Cần tải trước".
+2. Gợi ý tuyến: bốn nhóm, chọn nhiều ý, "Bỏ chọn tất cả"; nhóm Đối tượng có "Đi theo đoàn"; nhóm Hướng dẫn viên.
+3. Trang quản trị, editor tuyến bước 3 "Nhãn gợi ý tuyến": có nhóm Hướng dẫn viên, mỗi tuyến đã tích cả hai ý.
+4. Điện thoại đang mở app: bấm "Cập nhật" khi có lời nhắc (đang có chuyến chưa kết thúc thì app hoãn cập nhật tới khi kết thúc chuyến).
+
+### Bước 8. Việc của cán bộ sau deploy (D5, D6)
+
+- Bỏ "Tự tham quan được" ở **Chinh phục Đỉnh Mây Bạc** và **Xuyên rừng Bống – Bản Khanh**, xuất bản lại. Thẻ của hai tuyến sẽ đổi sang "Cần hướng dẫn viên" (icon cờ).
+- Xem lại **Khu Cổng vườn** có cần nhãn "Đi theo đoàn" không.
+- Rà nhanh nhãn Hướng dẫn viên của các tuyến còn lại (migration gán cả hai ý cho mọi tuyến).
+
+### Nếu có sự cố
+
+| Tình huống | Làm gì |
+|---|---|
+| Bước 4 dừng với câu "các tuyến sau chỉ có nhãn Cần đi dễ dàng…" | Không có gì thay đổi. Làm như bước 2 (a), rồi chạy lại bước 4 |
+| Bước 4 lỗi khác | Không có gì thay đổi (giao dịch). Gửi nguyên văn lỗi cho agent, chưa merge |
+| Đã áp migration, chưa merge, thấy bất thường | Web cũ vẫn chạy; chưa merge, báo agent |
+| Đã merge, web mới có lỗi | Revert commit merge trên GitHub để Vercel deploy lại bản cũ; database giữ nguyên vì web cũ chạy được với nó. Báo agent |
+| Cần trả lại nhãn cũ trong database (hiếm) | Dùng file CSV của bước 1; agent soạn câu khôi phục cột `content` theo `revision_id` |
+
+### Kết quả audit tổng thể (2026-11-30, agent, trên stack local)
+
+- Các hàm và view bị ghi đè đều trích từ bản định nghĩa **mới nhất** (không migration nào sau đó định nghĩa lại); so từng hàm với bản cũ: chỉ khác đúng phần nhãn (`display_name`, `field_label_base`, `revision_content_problems`, `normalize_route_content`, `route_save_issues`, `route_publish_issues`, `route_changes`) và view `api.published_routes` chỉ thêm cột `guide_tags` ở cuối.
+- Lịch sử thay đổi cũ lưu sẵn chữ đã dịch nên vẫn hiện "Cần đi dễ dàng", không lộ mã thô.
+- Thêm lưới an toàn: bản phát hành chỉ có nhãn cũ thì migration dừng và nêu tên tuyến.
+- Giả lập nâng cấp bằng `supabase migration up` trên dữ liệu kiểu cũ: trường hợp phải dừng thì không ghi nhận migration, trigger vẫn bật, dữ liệu giữ nguyên; trường hợp thành công thì gỡ mã cũ, gán `guideTags`, giữ nguyên `concurrency_revision` và `last_edited_at`, view trả `guide_tags`.
+- `supabase db reset` (mọi migration từ đầu) sạch; pgTAP 14 file, 671 test đạt; e2e tích hợp trên stack local m01, m02, m03 đạt khi chạy tuần tự (Q18 cần thời gian chờ dài hơn, đã nâng lên 120 giây).
+- Frontend cũ trên `main` chọn cột tường minh khi đọc `published_routes` nên không bị cột mới ảnh hưởng.

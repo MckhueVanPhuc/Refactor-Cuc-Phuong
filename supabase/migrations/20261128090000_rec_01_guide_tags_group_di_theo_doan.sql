@@ -571,6 +571,30 @@ where r.status in ('HOAT_DONG', 'TAM_DONG', 'LUU_TRU');
 -- nhật ký, không đổi lastEdited*, concurrencyRevision hay activeContentVersion. Trigger của app.revisions tắt tạm
 -- trong transaction của migration để giữ nguyên mọi cột khác (đóng băng nội dung, kiểm tham chiếu của revision cũ).
 -- ---------------------------------------------------------------------------
+-- Lưới an toàn (audit 2026-11-30): bản phát hành của tuyến chưa lưu trữ mà chỉ có nhãn GROUP_CAN_DE_DANG sẽ mất hết nhãn
+-- Đối tượng → dừng migration (cả file chạy trong một giao dịch nên không có gì thay đổi) và nêu tên tuyến để cán bộ thêm
+-- nhãn khác rồi chạy lại. Bản nháp và bản cũ không chặn: nháp sẽ được hỏi nhãn khi xuất bản; bản cũ không còn hiển thị.
+do $$
+declare
+  v_routes text;
+begin
+  select string_agg(format('"%s" (%s)', coalesce(v.content #>> '{name,vi}', v.subject_id), v.subject_id), ', ')
+  into v_routes
+  from app.revisions v
+  join app.routes r on r.route_id = v.subject_id
+  where v.subject_type = 'ROUTE'
+    and v.status = 'PHAT_HANH'
+    and r.status in ('HOAT_DONG', 'TAM_DONG')
+    and jsonb_typeof(v.content -> 'groupTags') = 'array'
+    and (v.content -> 'groupTags') ? 'GROUP_CAN_DE_DANG'
+    and not exists (
+      select 1 from jsonb_array_elements_text(v.content -> 'groupTags') t where t <> 'GROUP_CAN_DE_DANG');
+  if v_routes is not null then
+    raise exception 'CHG-REC-2026-11-28-01: các tuyến sau chỉ có nhãn "Cần đi dễ dàng", sau migration sẽ không còn nhãn Đối tượng: %. Hãy thêm một nhãn Đối tượng khác cho các tuyến này trong trang quản trị, xuất bản lại, rồi chạy lại migration.', v_routes;
+  end if;
+end
+$$;
+
 alter table app.revisions disable trigger user;
 
 update app.revisions v
