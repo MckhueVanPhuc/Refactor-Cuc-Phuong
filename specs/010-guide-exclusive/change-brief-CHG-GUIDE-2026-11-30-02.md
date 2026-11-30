@@ -41,7 +41,7 @@ Sau migration 2026-11-30, chọn "Cần hướng dẫn viên" ở Gợi ý tuy�
 | `screens/screen-spec/M03/screen-spec-SCR-M03-002.md` | E-39 thành chọn một |
 | `screens/screen-spec/M01/screen-spec-SCR-M01-001.md` | E-27 thứ tự ưu tiên chip |
 | `src/modules/m01/catalog/RouteCard.*`, `src/modules/m03/route-admin/steps/TagsStep.tsx`, `src/modules/m03/messages/{displayNames,hints}.ts`, `src/modules/m03/validation/publishGaps.ts` + test | Code |
-| Lô database kế tiếp: migration mới + pgTAP | `app.display_name`, `app.revision_content_problems` / `app.route_publish_issues` chặn cả hai |
+| Lô database 2 (`feat/db-batch-2`): `supabase/migrations/20261130090000_guide_01_exclusive.sql`, `supabase/tests/guide_01_exclusive.test.sql`, `DISPLAY_NAMES.guideTag` | `app.display_name` đổi nhãn; `app.route_publish_issues` chặn xuất bản khi mang cả hai (lưu nháp vẫn nhận cả hai để cán bộ sửa dần); bỏ `GUIDE_CHOICE_LABELS` |
 
 ## 5. Việc của cán bộ sau khi bản này lên web
 

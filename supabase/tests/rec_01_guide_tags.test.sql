@@ -39,7 +39,7 @@ select is(app.normalize_route_content('{"guideTags": ["GUIDE_TU_THAM_QUAN", "GUI
   '["GUIDE_TU_THAM_QUAN"]'::jsonb, 'normalisation removes duplicate guide values');
 select is(array[app.display_name('guideTag', 'GUIDE_CO_HUONG_DAN_VIEN'), app.display_name('guideTag', 'GUIDE_TU_THAM_QUAN'),
                 app.display_name('groupTag', 'GROUP_DI_THEO_DOAN')],
-  array['Đi cùng hướng dẫn viên', 'Tự tham quan được', 'Đi theo đoàn'], 'display names (spec-M03 §5.1)');
+  array['Bắt buộc có hướng dẫn viên', 'Tự tham quan được', 'Đi theo đoàn'], 'display names (spec-M03 §5.1; nhãn v3.9)');
 select is(app.field_label('ROUTE', 'guideTags'), 'Hướng dẫn viên', 'field label');
 select has_column('api', 'published_routes', 'guide_tags', 'public view exposes guide_tags');
 
