@@ -10,7 +10,7 @@ const SPEC_HINTS = {
   safetyWarning:
     'Rủi ro và cách phòng tránh khi tuyến vẫn mở. Nếu có đoạn không còn an toàn, hãy dùng Đóng tạm.',
   offlineCheckpointMedia: 'Điểm dừng cần tải trước chỉ nhận chữ và ảnh.',
-  guideTags: 'Tuyến bắt buộc có hướng dẫn viên: chỉ chọn "Đi cùng hướng dẫn viên".',
+  guideTags: 'Chọn một: tuyến qua cung đường nguy hiểm chọn "Bắt buộc có hướng dẫn viên"; còn lại chọn "Tự tham quan được".',
 };
 
 describe('câu gợi ý (spec-M03 §5.5; BR-M03-L12)', () => {

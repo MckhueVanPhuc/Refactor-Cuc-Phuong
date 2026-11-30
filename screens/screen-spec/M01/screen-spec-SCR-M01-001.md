@@ -41,7 +41,7 @@ Chưa có mockup cho màn này. Không suy ngược business rule từ bất k�
 | 11 | E-SCR-M01-001-11 | Card difficulty | — | **Bỏ khỏi thẻ 2026-11-30** (CHG-CARD-2026-11-30-01); mức độ vẫn ở SCR-M01-003. Chỗ này là E-27 | — | — |
 | 12 | E-SCR-M01-001-12 | Card checkpoint count | Text | `checkpointCount` | Yes | Số nguyên ≥ 0 từ snapshot đang hoạt động |
 | 13 | E-SCR-M01-001-13 | Offline-needed mark | — | **Bỏ khỏi thẻ 2026-11-30** (CHG-CARD-2026-11-30-01); ô Gói tải trước ở SCR-M01-003 vẫn giải thích (BR-M01-012). Chỗ này là E-28 | — | — |
-| 27 | E-SCR-M01-001-27 | Card guide mark (CHG-CARD-2026-11-30-01) | Badge | "Tự đi được" (icon giày) khi `guideTags` có `GUIDE_TU_THAM_QUAN`; "Cần hướng dẫn viên" (icon cờ) khi chỉ có `GUIDE_CO_HUONG_DAN_VIEN` | Conditional | Không có `guideTags` (dữ liệu trước migration) thì không có chip |
+| 27 | E-SCR-M01-001-27 | Card guide mark (CHG-CARD-2026-11-30-01) | Badge | "Cần hướng dẫn viên" (icon cờ) khi `guideTags` có `GUIDE_CO_HUONG_DAN_VIEN` (kể cả dữ liệu còn mang cả hai — an toàn trước, CHG-GUIDE-2026-11-30-02); "Tự đi được" (icon giày) khi chỉ có `GUIDE_TU_THAM_QUAN` | Conditional | Không có `guideTags` (dữ liệu trước migration) thì không có chip |
 | 28 | E-SCR-M01-001-28 | Card "Xem chi tiết ›" (CHG-CARD-2026-11-30-01) | Text cue | Góc phải dưới thẻ | Yes | Không phải liên kết riêng: cả thẻ là liên kết (E-14); ẩn với trình đọc màn hình vì tên liên kết đã đủ |
 | 14 | E-SCR-M01-001-14 | Action: Mở chi tiết tuyến | Tap card | Mở SCR-M01-003 với tuyến đã chọn | Yes | Chỉ với tuyến đang chọn được |
 | 15 | E-SCR-M01-001-15 | Action: Gợi ý tuyến | Button | Mở SCR-M01-002 | Yes | None |

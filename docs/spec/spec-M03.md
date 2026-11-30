@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Module | M03 — Operations & Content Administration |
-| Version | 3.8 |
+| Version | 3.9 |
 | Status | MVP implementation baseline — aligned with M01 v3.3 and M02 v3.3 (see §11) |
-| Supersedes | 3.7 (previous repository baseline: 2.0) |
-| Last updated | 2026-11-28 |
+| Supersedes | 3.8 (previous repository baseline: 2.0) |
+| Last updated | 2026-11-30 |
 | Consumers | M01 route/snapshot; M02 live content/QR lookup |
 | Producer input | M02 terminal anonymous sessions |
 
@@ -399,7 +399,7 @@ This is the exact payload consumed by M01 as **Published Route input**. It exist
 | `timeTags` | Array&lt;Enum(`TIME_NGAN`, `TIME_VUA`, `TIME_DAI`)&gt; | Required | Exactly one value, derived by M03 from `durationMin` (BR-M03-C11); never entered by staff. |
 | `groupTags` | Array&lt;Enum(`GROUP_CA_NHAN_NGUOI_LON`, `GROUP_GIA_DINH_CO_TRE`, `GROUP_DI_THEO_DOAN`)&gt; | Required | At least one allowed value; values are distinct. |
 | `experienceTags` | Array&lt;Enum(`INTEREST_THIEN_NHIEN_CHUP_ANH`, `INTEREST_TIM_HIEU`, `INTEREST_KHAM_PHA`)&gt; | Required | At least one allowed value; values are distinct. |
-| `guideTags` | Array&lt;Enum(`GUIDE_CO_HUONG_DAN_VIEN`, `GUIDE_TU_THAM_QUAN`)&gt; | Required | At least one allowed value; values are distinct. |
+| `guideTags` | Array&lt;Enum(`GUIDE_CO_HUONG_DAN_VIEN`, `GUIDE_TU_THAM_QUAN`)&gt; | Required | Exactly one allowed value (v3.9; the two values exclude each other). Until the next database batch enforces it, data migrated by v3.8 may still carry both. |
 | `checkpointCount` | Integer | Required | Number of active checkpoints in the active snapshot; `>= 0`. |
 | `hasOfflineRequiredCheckpoint` | Boolean | Required | `true` when the active snapshot contains at least one `OFFLINE_REQUIRED` checkpoint. |
 | `hasOfflineRouteMap` | Boolean | Required | `true` when the active snapshot contains an `offlineRouteMap` (BR-M03-C16). |
@@ -417,7 +417,7 @@ Allowed enums and their administrative display labels (messages shown to staff u
 - `timeTags` (derived): `TIME_NGAN` "Ngắn" (≤ 90 minutes), `TIME_VUA` "Vừa" (> 90–180 minutes), `TIME_DAI` "Dài" (> 180 minutes).
 - `groupTags`: `GROUP_CA_NHAN_NGUOI_LON` "Cá nhân/người lớn", `GROUP_GIA_DINH_CO_TRE` "Gia đình có trẻ nhỏ", `GROUP_DI_THEO_DOAN` "Đi theo đoàn" (visitors travelling with a tour group). `GROUP_CAN_DE_DANG` "Cần đi dễ dàng" is retired in v3.8; the code is never reused.
 - `experienceTags`: `INTEREST_THIEN_NHIEN_CHUP_ANH` "Thiên nhiên, chụp ảnh", `INTEREST_TIM_HIEU` "Tìm hiểu", `INTEREST_KHAM_PHA` "Khám phá".
-- `guideTags`: `GUIDE_CO_HUONG_DAN_VIEN` "Đi cùng hướng dẫn viên" (the route can be walked with a park guide), `GUIDE_TU_THAM_QUAN` "Tự tham quan được" (the route can be walked without a guide). A route that requires a guide carries only `GUIDE_CO_HUONG_DAN_VIEN`. M01 shows these to visitors as "Cần hướng dẫn viên" and "Tự tham quan".
+- `guideTags` (v3.9, CHG-GUIDE-2026-11-30-02): `GUIDE_CO_HUONG_DAN_VIEN` "Bắt buộc có hướng dẫn viên" (the route crosses dangerous sections and must be walked with a park guide), `GUIDE_TU_THAM_QUAN` "Tự tham quan được" (the route can be walked without a guide). A route carries exactly one of them. M01 shows these to visitors as "Cần hướng dẫn viên" and "Tự tham quan".
 
 Before publication, every both-language field must contain both `vi` and `en`; every both-or-none field is either complete in both languages or absent in both.
 
@@ -954,7 +954,7 @@ One short line under the field; nothing else gets a hint (BR-M03-L12).
 | Thời điểm phù hợp | Gợi ý mùa hoặc buổi trong ngày, không phải giờ được phép đi. |
 | Cảnh báo an toàn | Rủi ro và cách phòng tránh khi tuyến vẫn mở. Nếu có đoạn không còn an toàn, hãy dùng Đóng tạm. |
 | Âm thanh/video của điểm dừng cần tải trước | Điểm dừng cần tải trước chỉ nhận chữ và ảnh. |
-| Hướng dẫn viên | Tuyến bắt buộc có hướng dẫn viên: chỉ chọn "Đi cùng hướng dẫn viên". |
+| Hướng dẫn viên | Chọn một: tuyến qua cung đường nguy hiểm chọn "Bắt buộc có hướng dẫn viên"; còn lại chọn "Tự tham quan được". |
 
 ### 5.6 Message catalog
 
@@ -1087,7 +1087,7 @@ These are logical attributes only. They do not prescribe tables, columns, keys, 
 | `difficulty` | Enum(`NHE`, `TRUNG_BINH`, `KHO`) | Conditional | Required for publication. |
 | `groupTags` | Array&lt;Enum(`GROUP_CA_NHAN_NGUOI_LON`, `GROUP_GIA_DINH_CO_TRE`, `GROUP_DI_THEO_DOAN`)&gt; | Conditional | Required and non-empty for publication; values are distinct; no contradiction with `difficulty` (BR-M03-C12), checked at save. |
 | `experienceTags` | Array&lt;Enum(`INTEREST_THIEN_NHIEN_CHUP_ANH`, `INTEREST_TIM_HIEU`, `INTEREST_KHAM_PHA`)&gt; | Conditional | Required and non-empty for publication; values are distinct. |
-| `guideTags` | Array&lt;Enum(`GUIDE_CO_HUONG_DAN_VIEN`, `GUIDE_TU_THAM_QUAN`)&gt; | Conditional | Required and non-empty for publication; values are distinct. |
+| `guideTags` | Array&lt;Enum(`GUIDE_CO_HUONG_DAN_VIEN`, `GUIDE_TU_THAM_QUAN`)&gt; | Conditional | Exactly one value for publication (v3.9); the editor offers a single choice. |
 | `thumbnailMediaId` | UUID | Conditional | Required for publication; references an `IMAGE` Media of this route. |
 | `galleryItems` | Array&lt;Object&gt; | Optional | At most `ROUTE_GALLERY_MAX_IMAGES`; ordered; the first is the cover. |
 | `galleryItems[].mediaId` | UUID | Required | Required for every array item; references an `IMAGE` Media of this route. |
@@ -1411,6 +1411,7 @@ BR identifiers in this table omit the `BR-M03-` prefix.
 
 | Version | Date | Changes |
 |---|---|---|
+| 3.9 | 2026-11-30 | CHG-GUIDE-2026-11-30-02 (owner decision 2026-11-30): `GUIDE_CO_HUONG_DAN_VIEN` means a guide is **mandatory** (dangerous sections), staff label "Bắt buộc có hướng dẫn viên"; the two guide values exclude each other and a route carries exactly one (§5.1, §5.5, §6.1 editor step 3 becomes a single choice; publication requires exactly one). Supersedes the v3.8 reading "can be walked with a guide". The database label and the database-side check follow in the next database batch; routes migrated with both values are fixed by staff. |
 | 3.8 | 2026-11-28 | CHG-REC-2026-11-28-01 (owner decision 2026-11-28). Route gains `guideTags` (`GUIDE_CO_HUONG_DAN_VIEN` "Đi cùng hướng dẫn viên", `GUIDE_TU_THAM_QUAN` "Tự tham quan được"), required for publication, in §5.1 Published Route and §6.1 (editor step 3, helper text §5.5). `groupTags` retires `GROUP_CAN_DE_DANG` "Cần đi dễ dàng" and adds `GROUP_DI_THEO_DOAN` "Đi theo đoàn"; BR-M03-C12 blocks only `KHO` + `GROUP_GIA_DINH_CO_TRE` and allows a third selectable group. One-time data migration: every existing route revision, including `PHAT_HANH`, loses `GROUP_CAN_DE_DANG` and gets both guide values (§6.3 exception). Published Route contract changes; M01 aligned in v3.3. JourneySnapshot, live lookup and session intake unchanged; M02 unaffected. |
 | 3.7 (clarification 11) | 2026-11-10 | QR label and reprint (user decision 2026-11-10, CHG-M03-2026-11-10-01). BR-M03-B05: the printed label shows the Vietnamese visit point name, snapshotted at download and not stored, instead of "Mã …{6 ký tự}"; the download needs a saved Vietnamese name (reusing MSG-MISSING-FIELD); the print-width note, `QR_PRINT_MIN_SIZE_CM` and `QR_CODE_DISPLAY_SUFFIX_CHARS` are removed. BR-M03-E07: reprinting is downloading the image again; the "In lại" action and its audit entry are removed. BR-M03-E16, SC-M03-026: no part of the QR identifier is shown; revoked visit points are hidden by default behind "Hiện mục đã thu hồi". The message catalog is unchanged. `qrIdentifier`, the public link, the lookup and every contract are unchanged; M01 and M02 unaffected. |
 | 3.7 (clarification 10) | 2026-11-05 | BR-M03-B04: the Production base URL is a fixed HTTPS address controlled by the project instead of a domain owned by the project; for the MVP, an address provided by the hosting platform is acceptable (user decision 2026-11-05, CHG-M03-2026-11-05-01). The link format, the permanence of the link and the redirect obligation are unchanged. No contract, entity, state or permission change; M01 and M02 unaffected. |

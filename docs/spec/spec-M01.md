@@ -5,9 +5,9 @@
 | Field | Value |
 |---|---|
 | Module | M01 — Route Planning & Preparation |
-| Version | 3.5 |
+| Version | 3.6 |
 | Status | MVP implementation baseline — aligned to M03 v3.8 and M02 v3.3 |
-| Supersedes | 3.4 (previous repository baseline: 2.0) |
+| Supersedes | 3.5 (previous repository baseline: 2.0) |
 | Last updated | 2026-11-30 |
 | Primary consumers | Visitor web app, M02 |
 | Upstream system | M03 |
@@ -240,7 +240,7 @@ stateDiagram-v2
 | ID | Trigger / input | Required behavior | Failure behavior |
 |---|---|---|---|
 | FR-M01-001 | Select/change `vi` or `en` on any visitor screen, including the M02 QR link page | Persist and publish current preference; update available UI/content immediately. The normal entry asks for a language when none is stored; the QR link entry uses the device language without asking. | Reject unsupported value. |
-| FR-M01-002 | Open/refresh catalog | Show only `HOAT_DONG` routes with a valid published snapshot, each as a card: thumbnail, localized name and short description, checkpoint count, distance, duration in hours and minutes, a guide mark ("self-guided" when `guideTags` contains `GUIDE_TU_THAM_QUAN`, "guide required" when it contains only `GUIDE_CO_HUONG_DAN_VIEN`, none when `guideTags` is absent) and a "view details" cue. | Keep last local view when offline; do not claim it is current. An image that cannot load shows a neutral placeholder. |
+| FR-M01-002 | Open/refresh catalog | Show only `HOAT_DONG` routes with a valid published snapshot, each as a card: thumbnail, localized name and short description, checkpoint count, distance, duration in hours and minutes, a guide mark ("guide required" whenever `guideTags` contains `GUIDE_CO_HUONG_DAN_VIEN`, even if migrated data still carries both values — safety first; "self-guided" when it contains only `GUIDE_TU_THAM_QUAN`; none when `guideTags` is absent) and a "view details" cue. | Keep last local view when offline; do not claim it is current. An image that cannot load shows a neutral placeholder. |
 | FR-M01-003 | Select route | Show localized name, full description, starting point and how to get there, distance, duration, difficulty, gallery (first image is the cover), highlights, the checkpoint names in order, and, when present, participation requirements, preparation, best time, route map and the safety warning (prominent). | Do not synthesize missing public fields; hide absent optional fields. When offline, show the saved essential texts (FR-M01-014) and placeholders for images. |
 | FR-M01-004 | Zero or more valid values per group, four groups | Return all active routes that, in every group with a chosen value, carry at least one chosen value; support zero results. A tapped chosen value is removed; "Clear all" removes every chosen value. | Unknown values are ignored. A route value that M01 does not know is ignored rather than rejecting the route; a route without `guideTags` matches only when no guide value is chosen. |
 | FR-M01-005 | Select route | The route needs an offline package when `hasOfflineRequiredCheckpoint` or `hasOfflineRouteMap` is `true`; inspect package readiness/version. | Treat unreadable package as not ready. If the downloaded snapshot disagrees with the flags, follow the snapshot. |
@@ -321,7 +321,7 @@ Allowed recommendation values:
 - `timeTags`: `TIME_NGAN` (≤ 90 minutes), `TIME_VUA` (> 90–180 minutes), `TIME_DAI` (> 180 minutes).
 - `groupTags`: `GROUP_CA_NHAN_NGUOI_LON`, `GROUP_GIA_DINH_CO_TRE`, `GROUP_DI_THEO_DOAN` (visitors travelling with a tour group). `GROUP_CAN_DE_DANG` is retired in M03 v3.8 and never returned.
 - `experienceTags`: `INTEREST_THIEN_NHIEN_CHUP_ANH`, `INTEREST_TIM_HIEU`, `INTEREST_KHAM_PHA`.
-- `guideTags`: `GUIDE_CO_HUONG_DAN_VIEN` (the route can be walked with a guide; shown to visitors as "Cần hướng dẫn viên" / "With a guide"), `GUIDE_TU_THAM_QUAN` (the route can be walked without a guide; "Tự tham quan" / "Self-guided").
+- `guideTags` (M03 v3.9): `GUIDE_CO_HUONG_DAN_VIEN` (a guide is mandatory because of dangerous sections; shown to visitors as "Cần hướng dẫn viên"), `GUIDE_TU_THAM_QUAN` (the route can be walked without a guide; "Tự tham quan"). The two exclude each other.
 
 #### JourneySnapshot input
 
@@ -669,6 +669,7 @@ M03 v3.5, v3.6 and v3.7 change no contract consumed by M01. M03 v3.8 changes the
 
 | Version | Date | Changes |
 |---|---|---|
+| 3.6 | 2026-11-30 | CHG-GUIDE-2026-11-30-02: `GUIDE_CO_HUONG_DAN_VIEN` means a guide is mandatory and excludes `GUIDE_TU_THAM_QUAN` (M03 v3.9). The card shows "guide required" whenever the route carries `GUIDE_CO_HUONG_DAN_VIEN` (FR-M01-002). Recommendation logic unchanged. |
 | 3.5 | 2026-11-30 | CHG-CARD-2026-11-30-01: the route card shows the duration in hours and minutes, a guide mark from `guideTags` instead of the difficulty, and a "view details" cue instead of the offline-needed mark (US-M01-02 item 1, FR-M01-002, §7). Difficulty and the package need stay in the route details. No contract change; ships with the CHG-REC database batch. |
 | 3.4 | 2026-11-30 | CHG-SEARCH-2026-11-30-01: catalog search by route name or checkpoint name (US-M01-02 items 5–6, §4.2, FR-M01-015, BR-M01-017, §7, SC-M01-011). Uses the existing `checkpointSummaries`; no contract or data change. Applied on top of 3.3 (CHG-REC-2026-11-28-01). |
 | 3.3 | 2026-11-28 | CHG-REC-2026-11-28-01. Recommendation takes zero or more values per group across four groups; OR within a group, AND across groups, an empty group does not filter, nothing chosen returns every selectable route (US-M01-02, §4.2, FR-M01-004, BR-M01-003, SC-M01-002, RecommendationContext). Published Route input mirrors M03 v3.8: new `guideTags`; `groupTags` replaces `GROUP_CAN_DE_DANG` with `GROUP_DI_THEO_DOAN`. M01 tolerates an absent `guideTags` and unknown tag values during the rollout. |

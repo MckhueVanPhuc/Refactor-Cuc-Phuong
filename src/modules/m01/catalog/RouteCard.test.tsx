@@ -27,16 +27,22 @@ describe('formatDurationShort', () => {
 });
 
 describe('RouteCard', () => {
-  it('chỉ "Đi cùng hướng dẫn viên" → chip "Cần hướng dẫn viên"', () => {
+  it('chỉ "Bắt buộc có hướng dẫn viên" → chip "Cần hướng dẫn viên"', () => {
     renderCard({ guideTags: ['GUIDE_CO_HUONG_DAN_VIEN'] });
     expect(screen.getByText('Cần hướng dẫn viên')).toBeTruthy();
     expect(screen.queryByText('Tự đi được')).toBeNull();
   });
 
-  it('có "Tự tham quan được" (kể cả kèm hướng dẫn viên) → chip "Tự đi được"', () => {
-    renderCard({ guideTags: ['GUIDE_CO_HUONG_DAN_VIEN', 'GUIDE_TU_THAM_QUAN'] }, 'en');
+  it('chỉ "Tự tham quan được" → chip "Tự đi được"', () => {
+    renderCard({ guideTags: ['GUIDE_TU_THAM_QUAN'] }, 'en');
     expect(screen.getByText('Self-guided')).toBeTruthy();
     expect(screen.queryByText('Guide required')).toBeNull();
+  });
+
+  it('dữ liệu còn mang cả hai (sau migration CHG-REC) → an toàn trước: "Cần hướng dẫn viên" (CHG-GUIDE-2026-11-30-02)', () => {
+    renderCard({ guideTags: ['GUIDE_CO_HUONG_DAN_VIEN', 'GUIDE_TU_THAM_QUAN'] });
+    expect(screen.getByText('Cần hướng dẫn viên')).toBeTruthy();
+    expect(screen.queryByText('Tự đi được')).toBeNull();
   });
 
   it('dữ liệu cũ chưa có guideTags → không chip, vẫn có "Xem chi tiết"; không còn mức độ và "Cần tải trước"', () => {
