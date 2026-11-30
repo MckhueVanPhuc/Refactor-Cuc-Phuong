@@ -28,6 +28,15 @@ export function formatCapturedAt(iso: string, language: LanguageCode): string {
 }
 
 /** Quãng đường theo định dạng số của ngôn ngữ (tối đa một chữ số thập phân như contract): `2,4` / `2.4`. */
+/** Thời lượng gọn trên thẻ tuyến (CHG-CARD-2026-11-30-01): 105 → "1h45'", 180 → "3h", 45 → "45'"; EN dùng "m" cho phút. */
+export function formatDurationShort(durationMin: number, language: LanguageCode): string {
+  const hours = Math.floor(durationMin / 60);
+  const minutes = durationMin % 60;
+  const minuteMark = language === 'vi' ? "'" : 'm';
+  if (hours === 0) return `${minutes}${minuteMark}`;
+  return minutes === 0 ? `${hours}h` : `${hours}h${minutes}${minuteMark}`;
+}
+
 export function formatDistanceKm(distanceKm: number, language: LanguageCode): string {
   return new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(distanceKm);
 }

@@ -30,10 +30,12 @@ export const en: M01Messages = {
   },
 
   catalog: {
-    offlineNeeded: 'Download first',
     stats: ({ n, km, min }) => `${n} stops · ${km} km · ${min} min`,
     empty: 'No routes are available right now.',
     stale: 'Saved data, which may not be the latest.',
+    guideRequired: 'Guide required',
+    selfGuided: 'Self-guided',
+    viewDetails: 'View details',
     sourceUnavailable: 'Could not load the routes. Check your connection and try again.',
   },
   search: {

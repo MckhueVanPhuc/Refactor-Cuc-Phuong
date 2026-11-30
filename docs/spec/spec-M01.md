@@ -5,9 +5,9 @@
 | Field | Value |
 |---|---|
 | Module | M01 — Route Planning & Preparation |
-| Version | 3.4 |
+| Version | 3.5 |
 | Status | MVP implementation baseline — aligned to M03 v3.8 and M02 v3.3 |
-| Supersedes | 3.3 (previous repository baseline: 2.0) |
+| Supersedes | 3.4 (previous repository baseline: 2.0) |
 | Last updated | 2026-11-30 |
 | Primary consumers | Visitor web app, M02 |
 | Upstream system | M03 |
@@ -76,7 +76,7 @@ M01 never writes M03-owned data. M02 never writes M01-owned data.
 
 ### US-M01-02 — Browse and recommend routes
 
-1. Given published data is available, when the visitor opens the catalog, then only routes with `status = HOAT_DONG` and a valid `activeContentVersion` appear, each as a card showing thumbnail, localized name and short description, distance, duration, difficulty, number of checkpoints and a mark when an offline package is needed.
+1. Given published data is available, when the visitor opens the catalog, then only routes with `status = HOAT_DONG` and a valid `activeContentVersion` appear, each as a card showing thumbnail, localized name and short description, number of checkpoints, distance, duration in hours and minutes, whether the route can be walked without a guide or needs one, and a cue that the card opens the details. Difficulty and the offline package need are shown in the route details, not on the card.
 2. Given zero or more valid values in each of the four recommendation groups, when recommendation runs, then every returned route has, in every group where at least one value is chosen, at least one of the chosen values; a group with no value chosen does not filter; with no value chosen in any group, every selectable route is returned.
 3. Given no route matches, then an empty result is shown without weakening the criteria.
 4. Given a card image cannot be loaded, then a neutral placeholder is shown and the card stays usable.
@@ -240,7 +240,7 @@ stateDiagram-v2
 | ID | Trigger / input | Required behavior | Failure behavior |
 |---|---|---|---|
 | FR-M01-001 | Select/change `vi` or `en` on any visitor screen, including the M02 QR link page | Persist and publish current preference; update available UI/content immediately. The normal entry asks for a language when none is stored; the QR link entry uses the device language without asking. | Reject unsupported value. |
-| FR-M01-002 | Open/refresh catalog | Show only `HOAT_DONG` routes with a valid published snapshot, each as a card: thumbnail, localized name and short description, distance, duration, difficulty, checkpoint count and an offline-needed mark. | Keep last local view when offline; do not claim it is current. An image that cannot load shows a neutral placeholder. |
+| FR-M01-002 | Open/refresh catalog | Show only `HOAT_DONG` routes with a valid published snapshot, each as a card: thumbnail, localized name and short description, checkpoint count, distance, duration in hours and minutes, a guide mark ("self-guided" when `guideTags` contains `GUIDE_TU_THAM_QUAN`, "guide required" when it contains only `GUIDE_CO_HUONG_DAN_VIEN`, none when `guideTags` is absent) and a "view details" cue. | Keep last local view when offline; do not claim it is current. An image that cannot load shows a neutral placeholder. |
 | FR-M01-003 | Select route | Show localized name, full description, starting point and how to get there, distance, duration, difficulty, gallery (first image is the cover), highlights, the checkpoint names in order, and, when present, participation requirements, preparation, best time, route map and the safety warning (prominent). | Do not synthesize missing public fields; hide absent optional fields. When offline, show the saved essential texts (FR-M01-014) and placeholders for images. |
 | FR-M01-004 | Zero or more valid values per group, four groups | Return all active routes that, in every group with a chosen value, carry at least one chosen value; support zero results. A tapped chosen value is removed; "Clear all" removes every chosen value. | Unknown values are ignored. A route value that M01 does not know is ignored rather than rejecting the route; a route without `guideTags` matches only when no guide value is chosen. |
 | FR-M01-005 | Select route | The route needs an offline package when `hasOfflineRequiredCheckpoint` or `hasOfflineRouteMap` is `true`; inspect package readiness/version. | Treat unreadable package as not ready. If the downloaded snapshot disagrees with the flags, follow the snapshot. |
@@ -536,7 +536,7 @@ These constraints are required regardless of the physical browser/database desig
 |---|---|
 | Language selection | Select `vi/en`. |
 | Language control | VI/EN switch shown on every visitor screen, including the M02 QR link page. |
-| Route catalog | Browse active routes as cards (thumbnail, name, short description, distance, duration, difficulty, checkpoint count, offline-needed mark), search them by route or checkpoint name, and open recommendation. |
+| Route catalog | Browse active routes as cards (thumbnail, name, short description, checkpoint count, distance, duration, guide mark, "view details" cue), search them by route or checkpoint name, and open recommendation. |
 | Route details | Show gallery, full description, starting point, participation requirements, preparation, best time, highlights, route map, prominent safety warning and the checkpoint names in order; show offline need/package state and Start. Offline: show the saved essential texts with their saved time. |
 | Recommendation | Capture up to four optional criteria groups (several values each, tap again to deselect, "Clear all") and display 0..N results. |
 | Offline decision | Name the checkpoints whose content may be unavailable, show the estimated size (labelled as an estimate) or that it is not available, say that without network check-in works with the Scan button in the app, and offer Download, continue without download or return. |
@@ -669,6 +669,7 @@ M03 v3.5, v3.6 and v3.7 change no contract consumed by M01. M03 v3.8 changes the
 
 | Version | Date | Changes |
 |---|---|---|
+| 3.5 | 2026-11-30 | CHG-CARD-2026-11-30-01: the route card shows the duration in hours and minutes, a guide mark from `guideTags` instead of the difficulty, and a "view details" cue instead of the offline-needed mark (US-M01-02 item 1, FR-M01-002, §7). Difficulty and the package need stay in the route details. No contract change; ships with the CHG-REC database batch. |
 | 3.4 | 2026-11-30 | CHG-SEARCH-2026-11-30-01: catalog search by route name or checkpoint name (US-M01-02 items 5–6, §4.2, FR-M01-015, BR-M01-017, §7, SC-M01-011). Uses the existing `checkpointSummaries`; no contract or data change. Applied on top of 3.3 (CHG-REC-2026-11-28-01). |
 | 3.3 | 2026-11-28 | CHG-REC-2026-11-28-01. Recommendation takes zero or more values per group across four groups; OR within a group, AND across groups, an empty group does not filter, nothing chosen returns every selectable route (US-M01-02, §4.2, FR-M01-004, BR-M01-003, SC-M01-002, RecommendationContext). Published Route input mirrors M03 v3.8: new `guideTags`; `groupTags` replaces `GROUP_CAN_DE_DANG` with `GROUP_DI_THEO_DOAN`. M01 tolerates an absent `guideTags` and unknown tag values during the rollout. |
 | 3.2 (clarification 3) | 2026-10-29 | Review-checklist decisions: new provisional `SOURCE_REQUEST_TIMEOUT_SECONDS` = 8 for source requests (§5.4, §9.3); a repeated Start creates no second context (FR-M01-012); a storage failure tells the visitor the download did not complete (§5.4); progress detail, size display format, notice wording and performance targets are deferred design work (§10.2). No contract change. |

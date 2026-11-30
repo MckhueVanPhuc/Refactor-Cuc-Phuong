@@ -36,10 +36,13 @@ export const vi = {
 
   // SCR-M01-001
   catalog: {
-    offlineNeeded: 'Cần tải trước',
     stats: ({ n, km, min }: StatsParams) => `${n} điểm dừng · ${km} km · ${min} phút`,
     empty: 'Hiện chưa có tuyến nào để chọn.',
     stale: 'Dữ liệu đã lưu, có thể chưa phải bản mới nhất.',
+    // Thẻ tuyến (mockup 2026-11-30): chip hướng dẫn viên thay mức độ, "Xem chi tiết" thay "Cần tải trước"
+    guideRequired: 'Cần hướng dẫn viên',
+    selfGuided: 'Tự đi được',
+    viewDetails: 'Xem chi tiết',
     sourceUnavailable: 'Chưa tải được danh sách tuyến. Hãy kiểm tra kết nối và thử lại.',
   },
   // SCR-M01-001: tìm tuyến theo tên tuyến hoặc điểm dừng (spec-M01 v3.4 FR-M01-015; CHG-SEARCH-2026-11-30-01)

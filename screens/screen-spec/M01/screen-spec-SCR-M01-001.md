@@ -8,7 +8,7 @@
 | Actor | Visitor |
 | Priority | Must |
 | Mockup | Chưa có |
-| Status | Draft — đồng bộ [Spec M01 v3.4](../../../docs/spec/spec-M01.md) và [Spec Mascot v1.3](../../../docs/spec/spec-Mascot.md) cho Mila |
+| Status | Draft — đồng bộ [Spec M01 v3.5](../../../docs/spec/spec-M01.md) và [Spec Mascot v1.3](../../../docs/spec/spec-Mascot.md) cho Mila |
 
 Nguồn hành vi/contract: [Spec M01](../../../docs/spec/spec-M01.md) (Published Route input theo [Spec M03 v3.7](../../../docs/spec/spec-M03.md) §5.1). Priority do [MVP Scope](../../../MVP-Scope.md) sở hữu. Screen là tài liệu dẫn xuất, không thêm field, permission hoặc transition vào baseline. Mascot Mila theo [Spec Mascot](../../../docs/spec/spec-Mascot.md) v1.0 (slot §5.1, BR-MAS-01 đến BR-MAS-19, câu §5.6); Mila không thay, không che câu nào của màn này.
 
@@ -37,10 +37,12 @@ Chưa có mockup cho màn này. Không suy ngược business rule từ bất k�
 | 7 | E-SCR-M01-001-07 | Card name | Text | `name.vi`/`name.en` theo ngôn ngữ đã chọn | Yes | Không tự sinh giá trị thiếu |
 | 8 | E-SCR-M01-001-08 | Card short description | Text | `shortDescription.vi`/`.en` | Yes | Như trên |
 | 9 | E-SCR-M01-001-09 | Card distance | Text | `distanceKm` (km) | Yes | Hiển thị đúng giá trị nguồn (> 0, ≤ 100, tối đa 1 chữ số thập phân theo contract) |
-| 10 | E-SCR-M01-001-10 | Card duration | Text | `durationMin` (phút) | Yes | Hiển thị đúng giá trị nguồn (> 0, ≤ 1440) |
-| 11 | E-SCR-M01-001-11 | Card difficulty | Badge | `difficulty` (`NHE`/`TRUNG_BINH`/`KHO`) | Yes | Chỉ enum cho phép; nhãn i18n xem bảng nhãn ở SCR-M01-002 |
+| 10 | E-SCR-M01-001-10 | Card duration | Text | `durationMin` viết gọn giờ + phút: 105 → "1h45'", 180 → "3h", 45 → "45'" (EN "1h45m") (CHG-CARD-2026-11-30-01) | Yes | Đúng giá trị nguồn (> 0, ≤ 1440); trình đọc màn hình nghe câu đầy đủ "… {phút} phút" |
+| 11 | E-SCR-M01-001-11 | Card difficulty | — | **Bỏ khỏi thẻ 2026-11-30** (CHG-CARD-2026-11-30-01); mức độ vẫn ở SCR-M01-003. Chỗ này là E-27 | — | — |
 | 12 | E-SCR-M01-001-12 | Card checkpoint count | Text | `checkpointCount` | Yes | Số nguyên ≥ 0 từ snapshot đang hoạt động |
-| 13 | E-SCR-M01-001-13 | Offline-needed mark | Badge | Hiện khi `hasOfflineRequiredCheckpoint` hoặc `hasOfflineRouteMap` là `true` | Conditional | Theo BR-M01-012; snapshot tải về mới là nguồn quyết định cuối cùng |
+| 13 | E-SCR-M01-001-13 | Offline-needed mark | — | **Bỏ khỏi thẻ 2026-11-30** (CHG-CARD-2026-11-30-01); ô Gói tải trước ở SCR-M01-003 vẫn giải thích (BR-M01-012). Chỗ này là E-28 | — | — |
+| 27 | E-SCR-M01-001-27 | Card guide mark (CHG-CARD-2026-11-30-01) | Badge | "Tự đi được" (icon giày) khi `guideTags` có `GUIDE_TU_THAM_QUAN`; "Cần hướng dẫn viên" (icon cờ) khi chỉ có `GUIDE_CO_HUONG_DAN_VIEN` | Conditional | Không có `guideTags` (dữ liệu trước migration) thì không có chip |
+| 28 | E-SCR-M01-001-28 | Card "Xem chi tiết ›" (CHG-CARD-2026-11-30-01) | Text cue | Góc phải dưới thẻ | Yes | Không phải liên kết riêng: cả thẻ là liên kết (E-14); ẩn với trình đọc màn hình vì tên liên kết đã đủ |
 | 14 | E-SCR-M01-001-14 | Action: Mở chi tiết tuyến | Tap card | Mở SCR-M01-003 với tuyến đã chọn | Yes | Chỉ với tuyến đang chọn được |
 | 15 | E-SCR-M01-001-15 | Action: Gợi ý tuyến | Button | Mở SCR-M01-002 | Yes | None |
 | 16 | E-SCR-M01-001-16 | Action: Cài đặt (trước là Tài nguyên offline, đổi tên 2026-11-29) | Tab trên thanh tab dưới, icon bánh răng (2026-11-21; trước là liên kết trên thanh app) | Mở SCR-M01-004 | Yes | None |
@@ -72,8 +74,10 @@ Chưa có mockup cho màn này. Không suy ngược business rule từ bất k�
 | Nhãn nhóm điều khiển ngôn ngữ | Ngôn ngữ | Language |
 | Bước chọn ngôn ngữ — tiêu đề (panel hiện cả hai dòng cùng lúc, tiếng Việt trước, vì chưa có ngôn ngữ đã chọn; quyết định người dùng 2026-11-08) | Chọn ngôn ngữ | Choose your language |
 | Bước chọn ngôn ngữ — lời dẫn (hiện cả hai dòng như tiêu đề) | Chọn ngôn ngữ để bắt đầu hành trình khám phá Vườn quốc gia Cúc Phương. | Choose a language to begin your journey through Cuc Phuong National Park. |
-| Dấu cần tải trước | Cần tải trước | Download first |
-| Số điểm dừng / quãng đường / thời lượng | {n} điểm dừng · {km} km · {phút} phút | {n} stops · {km} km · {min} min |
+| Chip hướng dẫn viên (E-27) | Tự đi được · Cần hướng dẫn viên | Self-guided · Guide required |
+| Dấu bấm được (E-28) | Xem chi tiết › | View details › |
+| Số điểm dừng / quãng đường / thời lượng (câu cho trình đọc màn hình) | {n} điểm dừng · {km} km · {phút} phút | {n} stops · {km} km · {min} min |
+| Thời lượng hiện trên thẻ (E-10) | {h}h{m}' · {h}h · {m}' | {h}h{m}m · {h}h · {m}m |
 | Danh sách trống | Hiện chưa có tuyến nào để chọn. | No routes are available right now. |
 | Hiển thị dữ liệu đã lưu | Dữ liệu đã lưu, có thể chưa phải bản mới nhất. | Saved data, which may not be the latest. |
 | Không đọc được nguồn, chưa có dữ liệu | Chưa tải được danh sách tuyến. Hãy kiểm tra kết nối và thử lại. | Could not load the routes. Check your connection and try again. |

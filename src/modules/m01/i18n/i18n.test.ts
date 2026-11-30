@@ -44,7 +44,8 @@ describe('i18n M01', () => {
   });
 
   it('câu chép đúng bảng copy screen spec (mẫu mỗi màn)', () => {
-    expect(vi.catalog.offlineNeeded).toBe('Cần tải trước');
+    expect(vi.catalog.guideRequired).toBe('Cần hướng dẫn viên');
+    expect(vi.catalog.selfGuided).toBe('Tự đi được');
     expect(en.catalog.stats({ n: 3, km: '2.4', min: 90 })).toBe('3 stops · 2.4 km · 90 min');
     expect(vi.recommend.noMatch).toBe(
       'Chưa có tuyến phù hợp với lựa chọn của bạn. Bạn có thể đổi tiêu chí hoặc xem tất cả tuyến.',

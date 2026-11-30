@@ -6,14 +6,15 @@ test.use({ locale: 'vi-VN' });
 
 const card = (page: import('@playwright/test').Page, name: string) => page.getByRole('link', { name: new RegExp(name) });
 
-test('V4 — danh mục chỉ A và B, sắp A→Z theo ngôn ngữ; C, D, dòng hỏng không hiện; A có dấu cần tải trước', async ({ page }) => {
+test('V4 — danh mục chỉ A và B, sắp A→Z theo ngôn ngữ; C, D, dòng hỏng không hiện; thẻ có chip hướng dẫn viên và Xem chi tiết, không còn dấu cần tải trước (CHG-CARD-2026-11-30-01)', async ({ page }) => {
   await mockPublication(page);
   await page.goto('/');
   await chooseLanguage(page);
   await expect(card(page, 'Tuyến thử Ao Hồ')).toBeVisible();
   await expect(page.getByRole('listitem').getByRole('heading')).toHaveText(['Tuyến thử Ao Hồ', 'Tuyến thử Bách Thảo']);
-  await expect(card(page, 'Tuyến thử Bách Thảo').getByText('Cần tải trước')).toBeVisible();
-  await expect(card(page, 'Tuyến thử Ao Hồ').getByText('Cần tải trước')).toHaveCount(0);
+  await expect(card(page, 'Tuyến thử Bách Thảo').getByText('Tự đi được')).toBeVisible();
+  await expect(card(page, 'Tuyến thử Bách Thảo').getByText('Xem chi tiết')).toBeVisible();
+  await expect(page.getByTestId('catalog-list').getByText('Cần tải trước')).toHaveCount(0);
   await expect(page.getByText(/Tuyến thử C|Tuyến thử D|Tuyến hỏng/)).toHaveCount(0);
 
   await page.getByRole('button', { name: 'EN' }).click();
