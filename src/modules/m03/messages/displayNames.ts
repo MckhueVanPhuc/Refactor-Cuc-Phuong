@@ -44,21 +44,11 @@ export const DISPLAY_NAMES = {
     INTEREST_TIM_HIEU: 'Tìm hiểu',
     INTEREST_KHAM_PHA: 'Khám phá',
   },
-  // spec-M03 v3.8 §5.1; khớp app.display_name (sqlCatalog.test). Nhãn mới của ô chọn: GUIDE_CHOICE_LABELS bên dưới
+  // spec-M03 v3.9 §5.1 (CHG-GUIDE-2026-11-30-02): bắt buộc có hướng dẫn viên; loại trừ Tự tham quan. Khớp app.display_name
   guideTag: {
-    GUIDE_CO_HUONG_DAN_VIEN: 'Đi cùng hướng dẫn viên',
+    GUIDE_CO_HUONG_DAN_VIEN: 'Bắt buộc có hướng dẫn viên',
     GUIDE_TU_THAM_QUAN: 'Tự tham quan được',
   },
-} as const;
-
-/**
- * Nhãn ô chọn Hướng dẫn viên ở bước 3 (CHG-GUIDE-2026-11-30-02, spec-M03 v3.9): "Cần hướng dẫn viên" nghĩa là BẮT BUỘC.
- * Tạm tách khỏi DISPLAY_NAMES vì app.display_name (SQL) chỉ đổi theo migration của lô database kế tiếp; khi lô đó merge
- * thì đưa nhãn này vào DISPLAY_NAMES.guideTag và bỏ hằng này.
- */
-export const GUIDE_CHOICE_LABELS = {
-  GUIDE_CO_HUONG_DAN_VIEN: 'Bắt buộc có hướng dẫn viên',
-  GUIDE_TU_THAM_QUAN: 'Tự tham quan được',
 } as const;
 
 type Names = typeof DISPLAY_NAMES;

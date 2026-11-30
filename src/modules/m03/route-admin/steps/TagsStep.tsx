@@ -3,7 +3,7 @@
 import { Checkbox } from '../../../../shared/ui/Checkbox';
 import { RadioGroup } from '../../../../shared/ui/RadioGroup';
 import type { ExperienceTag, GroupTag, GuideTag } from '../../contracts/adminDtos';
-import { DISPLAY_NAMES, GUIDE_CHOICE_LABELS } from '../../messages/displayNames';
+import { DISPLAY_NAMES } from '../../messages/displayNames';
 import { FIELD_LABELS } from '../../messages/fieldLabels';
 import { HINTS } from '../../messages/hints';
 import { timeTagName } from '../../validation/routeDerived';
@@ -87,7 +87,7 @@ export function TagsStep({ form, update, errorFor, readOnly }: StepProps) {
         <RadioGroup<GuideTag>
           legend={FIELD_LABELS.ROUTE.guideTags}
           value={form.guideTags.length === 1 ? form.guideTags[0]! : ''}
-          options={(Object.entries(GUIDE_CHOICE_LABELS) as [GuideTag, string][]).map(([value, label]) => ({ value, label }))}
+          options={(Object.entries(DISPLAY_NAMES.guideTag) as [GuideTag, string][]).map(([value, label]) => ({ value, label }))}
           onChange={(tag) => update((current) => ({ ...current, guideTags: [tag] }))}
           hint={form.guideTags.length > 1 ? `${HINTS.guideTags} Tuyến này đang mang cả hai, hãy chọn lại một.` : HINTS.guideTags}
           error={errorFor('guideTags')}
