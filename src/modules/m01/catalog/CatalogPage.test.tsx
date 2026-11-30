@@ -22,10 +22,12 @@ describe('CatalogPage', () => {
     const a = cards()[1]!;
     expect(within(a).getByText('Mô tả ngắn tuyến A')).toBeTruthy();
     expect(within(a).getByText('3 điểm dừng · 2,4 km · 150 phút')).toBeTruthy();
-    expect(within(a).getByText('Nhẹ')).toBeTruthy();
-    expect(within(a).getByText('Cần tải trước')).toBeTruthy();
-    // B không cần gói
-    expect(within(cards()[0]!).queryByText('Cần tải trước')).toBeNull();
+    // CHG-CARD-2026-11-30-01: thời gian gọn, chip hướng dẫn viên thay mức độ, "Xem chi tiết" thay "Cần tải trước"
+    expect(within(a).getByText("2h30'")).toBeTruthy();
+    expect(within(a).getByText('Tự đi được')).toBeTruthy();
+    expect(within(a).getByText('Xem chi tiết')).toBeTruthy();
+    expect(within(a).queryByText('Nhẹ')).toBeNull();
+    expect(within(a).queryByText('Cần tải trước')).toBeNull();
     expect(screen.queryByText(/Tuyến thử C|Tuyến thử D|Tuyến hỏng/)).toBeNull();
   });
 
@@ -37,8 +39,9 @@ describe('CatalogPage', () => {
       'Test Lakeside walk',
     ]);
     expect(within(cards()[0]!).getByText('3 stops · 2.4 km · 150 min')).toBeTruthy();
-    expect(within(cards()[0]!).getByText('Easy')).toBeTruthy();
-    expect(within(cards()[0]!).getByText('Download first')).toBeTruthy();
+    expect(within(cards()[0]!).getByText('2h30m')).toBeTruthy();
+    expect(within(cards()[0]!).getByText('Self-guided')).toBeTruthy();
+    expect(within(cards()[0]!).getByText('View details')).toBeTruthy();
   });
 
   it('thẻ mở chi tiết tuyến; có liên kết Gợi ý tuyến', async () => {

@@ -1,5 +1,6 @@
 // Thẻ tuyến của SCR-M01-001 (E-SCR-M01-001-06…14; US-M01-02 mục 1, 4). Ảnh lỗi → placeholder trung tính,
-// thẻ vẫn bấm được; trường vắng không có chữ thay thế (SR-SCR-M01-001-005).
+// thẻ vẫn bấm được; trường vắng không có chữ thay thế (SR-SCR-M01-001-005). CHG-CARD-2026-11-30-01: thời gian gọn, chip
+// hướng dẫn viên thay mức độ, "Xem chi tiết ›" thay dấu cần tải trước.
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { PATHS } from '../../../app/paths';
@@ -7,11 +8,9 @@ import type { LanguageCode } from '../../../shared/contracts/languagePreference'
 import type { PublishedRoute } from '../../../shared/contracts/publishedRoute';
 import { useReveal } from '../../../shared/motion/index';
 import { TintIcon } from '../../../shared/ui/Icon';
-import { formatDistanceKm } from '../format';
+import { formatDistanceKm, formatDurationShort } from '../format';
 import { messagesFor } from '../i18n';
 import styles from './RouteCard.module.css';
-import { DifficultyBars } from '../layout/DifficultyBars';
-import { needsOfflinePackageMark } from './selectableRoutes';
 
 const STAT_ICONS = ['route-stops', 'distance', 'clock'] as const;
 
@@ -32,11 +31,17 @@ export function RouteCard({
   const showImage = thumbnailUrl !== undefined && !imageFailed;
   // Thẻ dưới màn đầu hiện dần khi cuộn tới, một lần (specs/006 R-08)
   const reveal = useReveal(`route-card-${route.routeId}`);
+  // CHG-CARD-2026-11-30-01: tuyến có "Tự tham quan được" → "Tự đi được" (icon giày); chỉ có "Đi cùng hướng dẫn viên" →
+  // "Cần hướng dẫn viên" (icon cờ); chưa có guideTags (dữ liệu cũ) → không có chip
+  const guideTags = route.guideTags ?? [];
+  const guide = guideTags.includes('GUIDE_TU_THAM_QUAN') ? 'self' : guideTags.includes('GUIDE_CO_HUONG_DAN_VIEN') ? 'required' : undefined;
   const stats = messages.catalog.stats({
     n: route.checkpointCount,
     km: formatDistanceKm(route.distanceKm, language),
     min: route.durationMin,
   });
+  // Hiện thời gian gọn (1h45', 3h); trình đọc màn hình vẫn nghe câu đầy đủ "105 phút" ở trên
+  const visibleStats = stats.split(' · ').map((part, index) => (index === 2 ? formatDurationShort(route.durationMin, language) : part));
 
   return (
     <Link className={styles.card} to={PATHS.routeDetail(route.routeId)} ref={reveal}>
@@ -66,7 +71,7 @@ export function RouteCard({
           {/* Chữ đầy đủ theo bảng copy cho trình đọc màn hình; ba mục có icon chỉ để nhìn */}
           <span className="visually-hidden">{stats}</span>
           <span className={styles.statItems} aria-hidden="true">
-            {stats.split(' · ').map((part, index) => (
+            {visibleStats.map((part, index) => (
               <span className={styles.statItem} key={index}>
                 <TintIcon name={STAT_ICONS[index] ?? 'clock'} />
                 {part}
@@ -75,16 +80,17 @@ export function RouteCard({
           </span>
         </p>
         <p className={styles.chips}>
-          <span className={styles.difficulty}>
-            <DifficultyBars difficulty={route.difficulty} />
-            {messages.labels.difficulty[route.difficulty]}
-          </span>
-          {needsOfflinePackageMark(route) && (
-            <span className={styles.offlineChip}>
-              <TintIcon name="hiker" />
-              {messages.catalog.offlineNeeded}
+          {guide && (
+            <span className={styles.guideChip}>
+              <TintIcon name={guide === 'self' ? 'shoe' : 'flag'} />
+              {guide === 'self' ? messages.catalog.selfGuided : messages.catalog.guideRequired}
             </span>
           )}
+          {/* Cả thẻ là liên kết; dòng này chỉ cho thấy bấm được (không phải liên kết lồng) */}
+          <span className={styles.more} aria-hidden="true">
+            {messages.catalog.viewDetails}
+            <TintIcon name="chevron-right" />
+          </span>
         </p>
       </div>
     </Link>

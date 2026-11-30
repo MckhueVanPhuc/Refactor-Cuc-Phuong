@@ -61,6 +61,8 @@ test('bộ quét bắt được mẫu vi phạm và bỏ qua chữ hợp lệ', 
 });
 
 test('Q18 — mọi màn /admin/* không có từ cấm, mã thô hay id nội bộ', async ({ page, signInAs }) => {
+  // Quét nhiều màn trên dev server local; 30 s mặc định không đủ khi server còn biên dịch (audit 2026-11-30)
+  test.setTimeout(120_000);
   const findings: Finding[] = [];
 
   await page.goto('/admin/login');

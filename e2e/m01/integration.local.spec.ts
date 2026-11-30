@@ -43,14 +43,16 @@ test('T104 — dòng view thật qua publicationRowMapping khớp kết quả c�
   }
 });
 
-test('V4 — danh mục từ view thật: hai tuyến đã xuất bản, sắp A→Z, dấu cần tải trước', async ({ page }) => {
+test('V4 — danh mục từ view thật: hai tuyến đã xuất bản, sắp A→Z; thẻ có chip hướng dẫn viên từ guide_tags (CHG-CARD-2026-11-30-01)', async ({ page }) => {
   await openCatalog(page);
   const a = page.getByRole('link', { name: new RegExp(NAMES.routeA) });
   const b = page.getByRole('link', { name: new RegExp(NAMES.routeB) });
   await expect(a).toBeVisible();
   await expect(b).toBeVisible();
   await expect(page.getByRole('listitem').getByRole('heading')).toHaveText([NAMES.routeB, NAMES.routeA]);
-  await expect(a.getByText('Cần tải trước')).toBeVisible();
+  // Tuyến seed gắn GUIDE_TU_THAM_QUAN (builders.ts) → "Tự đi được"; thẻ không còn dấu cần tải trước
+  await expect(a.getByText('Tự đi được')).toBeVisible();
+  await expect(a.getByText('Cần tải trước')).toHaveCount(0);
 });
 
 test('V10 — tải gói A từ Storage thật: SAN_SANG + CURRENT, resource và byte ảnh có trong IndexedDB', async ({ page }) => {

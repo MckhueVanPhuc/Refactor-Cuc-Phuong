@@ -36,10 +36,13 @@ export const vi = {
 
   // SCR-M01-001
   catalog: {
-    offlineNeeded: 'Cần tải trước',
     stats: ({ n, km, min }: StatsParams) => `${n} điểm dừng · ${km} km · ${min} phút`,
     empty: 'Hiện chưa có tuyến nào để chọn.',
     stale: 'Dữ liệu đã lưu, có thể chưa phải bản mới nhất.',
+    // Thẻ tuyến (mockup 2026-11-30): chip hướng dẫn viên thay mức độ, "Xem chi tiết" thay "Cần tải trước"
+    guideRequired: 'Cần hướng dẫn viên',
+    selfGuided: 'Tự đi được',
+    viewDetails: 'Xem chi tiết',
     sourceUnavailable: 'Chưa tải được danh sách tuyến. Hãy kiểm tra kết nối và thử lại.',
   },
   // SCR-M01-001: tìm tuyến theo tên tuyến hoặc điểm dừng (spec-M01 v3.4 FR-M01-015; CHG-SEARCH-2026-11-30-01)
@@ -70,12 +73,17 @@ export const vi = {
     groupTag: {
       GROUP_CA_NHAN_NGUOI_LON: 'Cá nhân/người lớn',
       GROUP_GIA_DINH_CO_TRE: 'Gia đình có trẻ nhỏ',
-      GROUP_CAN_DE_DANG: 'Cần đi dễ dàng',
+      GROUP_DI_THEO_DOAN: 'Đi theo đoàn',
     },
     experienceTag: {
       INTEREST_THIEN_NHIEN_CHUP_ANH: 'Thiên nhiên, chụp ảnh',
       INTEREST_TIM_HIEU: 'Tìm hiểu',
       INTEREST_KHAM_PHA: 'Khám phá',
+    },
+    // spec-M01 v3.3: nhãn cho du khách (M03 hiện "Đi cùng hướng dẫn viên" / "Tự tham quan được" cho cán bộ)
+    guideTag: {
+      GUIDE_CO_HUONG_DAN_VIEN: 'Cần hướng dẫn viên',
+      GUIDE_TU_THAM_QUAN: 'Tự tham quan',
     },
   },
 
@@ -88,7 +96,9 @@ export const vi = {
     changeChoices: 'Đổi tiêu chí',
     seeAllRoutes: 'Xem tất cả tuyến',
     sourceUnavailable: 'Chưa tải được danh sách tuyến. Hãy kiểm tra kết nối và thử lại.',
-    groupTitle: { time: 'Thời gian', group: 'Đối tượng', experience: 'Trải nghiệm' },
+    groupTitle: { time: 'Thời gian', group: 'Đối tượng', experience: 'Trải nghiệm', guide: 'Hướng dẫn viên' },
+    // Bỏ mọi ý đã chọn ở cả bốn nhóm (E-SCR-M01-002-18)
+    clearAll: 'Bỏ chọn tất cả',
   },
 
   // SCR-M01-003
