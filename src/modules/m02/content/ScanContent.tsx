@@ -5,7 +5,7 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { OFFLINE_DOWNLOADS_ANCHOR, PATHS } from '../../../app/paths';
-import { emitMascotEvent, MascotFigure, MascotSlot, useMascotConfirms } from '../../../shared/mascot/index';
+import { emitMascotEvent, MascotSlot, useMascotConfirms } from '../../../shared/mascot/index';
 import { TintIcon } from '../../../shared/ui/Icon';
 import { markFinalPrompt } from '../end/finalPromptSignal';
 import { useM02DisplayLanguage, useM02Messages } from '../i18n/useM02Messages';
@@ -131,12 +131,26 @@ function newVisitRef(scan: ScanResult): string | null {
  * Không xem được nội dung (E-SCR-M02-002-10, -13; CHG-MASCOT-2026-11-27-09): một thẻ có tên điểm, câu cố định và việc
  * du khách làm được tiếp — điểm cần gói: mở Cài đặt › Tuyến đã tải về khi có mạng; điểm cần mạng: thử lại.
  */
-function UnavailableCard({ view, onRetry }: { view: Extract<ContentView, { kind: 'NO_OFFLINE' }>; onRetry: (() => void) | undefined }) {
+function UnavailableCard({
+  view,
+  visitCreated,
+  onRetry,
+}: {
+  view: Extract<ContentView, { kind: 'NO_OFFLINE' }>;
+  visitCreated: boolean;
+  onRetry: (() => void) | undefined;
+}) {
   const messages = useM02Messages();
   const language = useM02DisplayLanguage();
   const needsPackage = view.reason === 'MISSING_RESOURCE';
   return (
     <Notice tone="info" role="alert">
+      {visitCreated && (
+        <p className={styles.noticeRecorded}>
+          <TintIcon name="check-circle" className={styles.noticeRecordedIcon} />
+          {messages.trip.visitRecorded}
+        </p>
+      )}
       <p className={styles.noticeTitle} data-unavailable={view.reason}>
         {view.checkpointName[language]}
       </p>
@@ -149,11 +163,14 @@ function UnavailableCard({ view, onRetry }: { view: Extract<ContentView, { kind:
           </Link>
         </>
       ) : (
-        onRetry && (
-          <button type="button" className={styles.noticeAction} onClick={onRetry}>
-            {messages.content.retry}
-          </button>
-        )
+        <>
+          {visitCreated && <p className={styles.noticeSecondary}>{messages.content.needsNetworkSaved}</p>}
+          {onRetry && (
+            <button type="button" className={styles.noticeAction} onClick={onRetry}>
+              {messages.content.retry}
+            </button>
+          )}
+        </>
       )}
     </Notice>
   );
@@ -164,43 +181,36 @@ function ContentNotices({ scan, view, onRetry }: { scan: ScanResult; view: Conte
   // Lời xác nhận lượt ghé (spec-M02 §8, clarification 4): toast, hoặc bong bóng của Mila khi Mila hiện được
   // (spec-Mascot BR-MAS-24). v3.4: điểm cuối cũng vậy — câu hỏi kết thúc chuyến hiện ở màn chuyến đi (BR-M02-021).
   const confirmedBy = useMascotConfirms(newVisitRef(scan));
+  const toastKeySuffix = `${scan.qrIdentifier}:${scan.visit?.checkedInAt ?? 'view'}`;
   return (
     <>
-      {/* Lượt ghé vừa ghi: toast nổi, không đẩy nội dung xuống */}
-      {scan.visitCreated && confirmedBy === 'toast' && (
+      {/* Lượt ghé vừa ghi: toast nổi, không đẩy nội dung xuống. Với NO_OFFLINE đã xác nhận ngay trong thẻ để toast không đè lên thẻ */}
+      {scan.visitCreated && confirmedBy === 'toast' && view !== undefined && view.kind !== 'NO_OFFLINE' && (
         <Toast key={scan.visit?.checkedInAt ?? scan.qrIdentifier} closeLabel={messages.toast.close}>
           {messages.trip.visitRecorded}
         </Toast>
       )}
-      <FieldNotice>
-      {/* BUG-028: câu "Đang dùng nội dung đã lưu nếu có" chỉ khi thật sự đang hiện nội dung từ gói (spec-M02 §5.1) */}
+      {/* Thông báo nguồn dự phòng và gói cũ hiển thị dạng Toast nổi để không đẩy ảnh bìa đầu trang xuống */}
       {scan.display.kind === 'PACKAGE' && view?.kind === 'PACKAGE' && (
-        <Notice tone="info">
-          {/* MAS-B-054 (v1.2): Mila với ba lô minh họa cạnh câu nguồn dự phòng; không khi Mila đang xác nhận lượt ghé mới */}
-          {scan.visitCreated ? (
-            <p className={styles.noticeText}>{messages.notice.sourceFailureInJourney}</p>
-          ) : (
-            <div className={styles.withMila}>
-              <MascotFigure pose="backpack" size="sm" />
-              <p className={styles.noticeText}>{messages.notice.sourceFailureInJourney}</p>
-            </div>
-          )}
-        </Notice>
+        <Toast key={`source-failure:${toastKeySuffix}`} closeLabel={messages.toast.close} icon="offline" tone="info">
+          {messages.notice.sourceFailureInJourney}
+        </Toast>
       )}
       {view?.kind === 'PACKAGE' && view.outdated && (
-        <Notice tone="warning">
-          <p className={styles.noticeText}>{messages.content.outdatedPackage}</p>
-        </Notice>
+        <Toast key={`outdated:${toastKeySuffix}`} closeLabel={messages.toast.close} icon="alert-circle" tone="warning">
+          {messages.content.outdatedPackage}
+        </Toast>
       )}
-      {view?.kind === 'NO_OFFLINE' && <UnavailableCard view={view} onRetry={onRetry} />}
-      {(view?.kind === 'CLOSED' || view?.kind === 'INVALID' || view?.kind === 'CONNECTION_NEEDED') && (
-        <ScanNotice kind={view.kind} notCounted={scan.session && !scan.freeVisitor ? 'plain' : null} onRetry={onRetry} />
-      )}
+      <FieldNotice>
+        {view?.kind === 'NO_OFFLINE' && <UnavailableCard view={view} visitCreated={scan.visitCreated} onRetry={onRetry} />}
+        {(view?.kind === 'CLOSED' || view?.kind === 'INVALID' || view?.kind === 'CONNECTION_NEEDED') && (
+          <ScanNotice kind={view.kind} notCounted={scan.session && !scan.freeVisitor ? 'plain' : null} onRetry={onRetry} />
+        )}
       </FieldNotice>
       {/* Gợi ý khách tự do: toast nổi 4 giây ngay dưới thanh app, không đẩy nội dung (BUG-015; CHG-MASCOT-2026-11-27-08
           D9, chủ dự án chọn 2026-11-27). Liên kết "Chọn tuyến" ở cuối bài (FreeVisitorHint) */}
       {scan.freeVisitor && (
-        <Toast key={`free:${scan.qrIdentifier}`} closeLabel={messages.toast.close} durationMs={FREE_VISITOR_TOAST_MS} icon="compass">
+        <Toast key={`free:${scan.qrIdentifier}`} closeLabel={messages.toast.close} durationMs={FREE_VISITOR_TOAST_MS} icon="compass" tone="info">
           {messages.notice.freeVisitor}
         </Toast>
       )}

@@ -79,18 +79,22 @@ describe('ContentPage', () => {
     expect([...container.querySelectorAll('[data-media]')].map((el) => el.getAttribute('data-media'))).toEqual(['media/q2-en.mp3', 'media/q2-none.mp4']);
   });
 
-  it('lỗi nguồn → "Chưa tải được nội dung mới…" rồi nội dung gói, không có điều khiển media (SC-M02-011)', async () => {
+  it('lỗi nguồn → "Chưa tải được nội dung mới…" hiển thị dạng Toast nổi, nội dung gói không có điều khiển media (SC-M02-011)', async () => {
     fakeM01.setPackage(readyPackage());
     const { container } = renderContent('Q1a', { scan: scanOf('Q1a', { kind: 'PACKAGE', checkpoint: c1 }) });
-    expect(await screen.findByText(viMessages.notice.sourceFailureInJourney)).toBeTruthy();
+    const notice = (await screen.findByText(viMessages.notice.sourceFailureInJourney)).closest('[role="status"]');
+    expect(notice).toBeTruthy();
+    expect(document.body.querySelector('[data-toast-stack]')?.contains(notice!)).toBe(true);
     expect(await screen.findByRole('heading', { name: 'Q1a (gói)' })).toBeTruthy();
     expect(container.querySelectorAll('audio, video')).toHaveLength(0);
   });
 
-  it('gói cũ → cảnh báo; offline điểm có mạng → "Điểm này cần có mạng…"; thiếu resource → "Chưa có nội dung offline…"', async () => {
+  it('gói cũ → cảnh báo dạng Toast; offline điểm có mạng → "Điểm này cần có mạng…"; thiếu resource → "Chưa có nội dung offline…"', async () => {
     fakeM01.setPackage(readyPackage(2, 'OUTDATED'));
     const a = renderContent('Q1a', { scan: scanOf('Q1a', { kind: 'PACKAGE', checkpoint: c1 }) });
-    expect(await screen.findByText(viMessages.content.outdatedPackage)).toBeTruthy();
+    const outdated = (await screen.findByText(viMessages.content.outdatedPackage)).closest('[role="status"]');
+    expect(outdated).toBeTruthy();
+    expect(document.body.querySelector('[data-toast-stack]')?.contains(outdated!)).toBe(true);
     a.unmount();
     const b = renderContent('Q2', { scan: scanOf('Q2', { kind: 'PACKAGE', checkpoint: c2 }) });
     expect((await screen.findByRole('alert')).textContent).toContain(viMessages.content.needsNetwork);
@@ -99,6 +103,15 @@ describe('ContentPage', () => {
     fakeM01.setLanguage({ languageCode: 'vi' });
     renderContent('Q1a', { scan: scanOf('Q1a', { kind: 'PACKAGE', checkpoint: c1 }) });
     expect((await screen.findByRole('alert')).textContent).toContain(viMessages.notice.noOfflineResource);
+  });
+
+  it('offline điểm cần mạng vừa ghi lượt ghé → xác nhận nằm gọn trong thẻ, không bật Toast nổi đè lên thẻ', async () => {
+    renderContent('Q2', { scan: scanOf('Q2', { kind: 'PACKAGE', checkpoint: c2 }, { visitCreated: true }) });
+    const card = await screen.findByRole('alert');
+    expect(card.textContent).toContain(viMessages.trip.visitRecorded);
+    expect(card.textContent).toContain(viMessages.content.needsNetwork);
+    expect(card.textContent).toContain(viMessages.content.needsNetworkSaved);
+    expect(document.body.querySelector('[data-toast-stack]')).toBeNull();
   });
 
   it('BUG-028: không có nội dung offline → một thẻ duy nhất (tên điểm, câu cố định, hướng dẫn, "Mở Cài đặt"), không có câu "Đang dùng nội dung đã lưu"', async () => {

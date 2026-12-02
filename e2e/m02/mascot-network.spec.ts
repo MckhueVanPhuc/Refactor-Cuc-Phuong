@@ -56,7 +56,7 @@ test('MAS-B-052 — mã live ngoài hành trình → Mila nói không tính vào
   expect((await dumpStores(page, ['checkpointVisits'])).checkpointVisits).toEqual([]);
 });
 
-test('MAS-B-054 (v1.2) — mất sóng, mở lại điểm đã quét từ gói → Mila minh họa cạnh câu nguồn dự phòng, không câu', async ({ page, context }) => {
+test('MAS-B-054 — mất sóng, mở lại điểm đã quét từ gói → thông báo nguồn dự phòng là toast nổi, không đẩy ảnh bìa', async ({ page, context }) => {
   await startTrip(page, readyPackage());
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   await context.setOffline(true);
@@ -65,10 +65,10 @@ test('MAS-B-054 (v1.2) — mất sóng, mở lại điểm đã quét từ gói 
   await page.getByRole('link', { name: vi.content.back }).click();
   await expect(page.getByRole('button', { name: vi.trip.scan, exact: true })).toBeVisible();
 
-  // Quét lại cùng điểm: không lượt ghé mới, nên không có lời xác nhận của Mila chen vào
+  // Quét lại cùng điểm: thông báo nguồn dự phòng nằm trong toast stack nổi (role="status"), không có bong bóng 054
   await scan(page, 'Q1a');
-  const notice = page.getByRole('status').filter({ hasText: vi.notice.sourceFailureInJourney });
-  await expect(notice.locator('[data-mascot-figure="backpack"]')).toBeVisible();
+  const notice = page.locator('[data-toast-stack]').getByRole('status').filter({ hasText: vi.notice.sourceFailureInJourney });
+  await expect(notice).toBeVisible();
   await expect(page.locator('[data-mascot-message="MSG-MAS-054"]')).toHaveCount(0);
   await context.setOffline(false);
 });

@@ -3,22 +3,33 @@
  * Thẻ trắng bo lớn, bóng modal, icon dấu tích màu success, nút đóng ở cuối; trượt nhẹ xuống khi hiện và mờ đi khi ẩn,
  * bỏ chuyển động nếu người dùng giảm chuyển động.
  */
-.toast {
+.stack {
   position: fixed;
   top: calc(var(--touch-target) + var(--space-3) * 3);
   right: var(--space-5);
   left: var(--space-5);
   z-index: 20;
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+  pointer-events: none;
+}
+
+.stack:empty {
+  display: none;
+}
+
+.toast {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  max-width: calc(var(--space-8) * 14);
-  margin: 0 auto;
+  width: min(100%, calc(var(--space-8) * 14));
   padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
   color: var(--color-ink);
   background: var(--color-white);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-modal);
+  pointer-events: auto;
   animation: toast-in var(--duration-toast-enter) var(--ease-out) both;
 }
 
@@ -29,7 +40,16 @@
 .icon {
   --icon-size: var(--space-6);
 
+  flex: none;
   color: var(--color-success);
+}
+
+.toast[data-tone='info'] .icon {
+  color: var(--color-info);
+}
+
+.toast[data-tone='warning'] .icon {
+  color: var(--color-warning);
 }
 
 .text {

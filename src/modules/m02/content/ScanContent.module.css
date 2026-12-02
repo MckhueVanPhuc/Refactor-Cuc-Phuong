@@ -139,6 +139,24 @@
 }
 
 /* —— Thẻ không có nội dung (CHG-MASCOT-2026-11-27-09; design-system §5 "Thông báo kết quả quét") —— */
+.noticeRecorded {
+  --icon-size: var(--space-5);
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  padding-bottom: var(--space-2);
+  font-size: var(--font-size-meta);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-success);
+  border-bottom: var(--border-width-thin) solid var(--color-m03-border);
+}
+
+.noticeRecordedIcon {
+  flex: none;
+}
+
 .noticeTitle {
   margin: 0 0 var(--space-1);
   font-weight: var(--font-weight-semibold);

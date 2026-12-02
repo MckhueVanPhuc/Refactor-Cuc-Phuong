@@ -13,12 +13,26 @@ import styles from './Toast.module.css';
 export const TOAST_SHOWN_MS = 6000;
 // Bằng --duration-toast-exit (design-system §4.3)
 const LEAVE_MS = 200;
+const STACK_ATTR = 'data-toast-stack';
+
+export type ToastTone = 'success' | 'info' | 'warning';
+
+function getToastRoot(): HTMLElement {
+  const existing = document.body.querySelector<HTMLElement>(`[${STACK_ATTR}]`);
+  if (existing) return existing;
+  const stack = document.createElement('div');
+  stack.className = styles.stack ?? '';
+  stack.setAttribute(STACK_ATTR, '');
+  document.body.appendChild(stack);
+  return stack;
+}
 
 export function Toast({
   children,
   closeLabel,
   durationMs = TOAST_SHOWN_MS,
   icon = 'check-circle',
+  tone = 'success',
 }: {
   children: ReactNode;
   closeLabel: string;
@@ -26,6 +40,8 @@ export function Toast({
   durationMs?: number;
   /** Icon trong assets/icons/; mặc định dấu thành công */
   icon?: string;
+  /** Sắc thái icon; mặc định thành công */
+  tone?: ToastTone;
 }) {
   const [phase, setPhase] = useState<'shown' | 'leaving' | 'gone'>('shown');
   const [hovered, setHovered] = useState(false);
@@ -50,6 +66,22 @@ export function Toast({
     return () => clearTimeout(timer);
   }, [phase]);
 
+  useEffect(() => {
+    if (phase !== 'gone') return;
+    const stack = document.body.querySelector<HTMLElement>(`[${STACK_ATTR}]`);
+    if (stack && stack.childElementCount === 0) stack.remove();
+  }, [phase]);
+
+  useEffect(
+    () => () => {
+      queueMicrotask(() => {
+        const stack = document.body.querySelector<HTMLElement>(`[${STACK_ATTR}]`);
+        if (stack && stack.childElementCount === 0) stack.remove();
+      });
+    },
+    [],
+  );
+
   const onBlur = (event: FocusEvent<HTMLDivElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
   };
@@ -58,6 +90,7 @@ export function Toast({
   return createPortal(
     <div
       className={styles.toast}
+      data-tone={tone}
       data-leaving={phase === 'leaving' || undefined}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -73,6 +106,6 @@ export function Toast({
         <TintIcon name="close" />
       </button>
     </div>,
-    document.body,
+    getToastRoot(),
   );
 }

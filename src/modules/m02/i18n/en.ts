@@ -77,6 +77,7 @@ export const en: M02Messages = {
   content: {
     outdatedPackage: 'This content comes from an outdated download and may not be the latest.',
     needsNetwork: 'This point needs a network connection to show its content.',
+    needsNetworkSaved: 'Your visit is saved to your trip; try again when online to view the details.',
     downloadHint: "When you're online, go to Settings › Downloaded routes to download this route's pack.",
     openResources: 'Open Settings',
     retry: 'Try again',
