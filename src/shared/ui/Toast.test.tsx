@@ -82,4 +82,22 @@ describe('Toast', () => {
     advance(LEAVE_MS);
     expect(screen.queryByRole('status')).toBeNull();
   });
+
+  it('nhiều toast cùng lúc xếp vào một stack duy nhất với data-tone tương ứng', () => {
+    render(
+      <>
+        <Toast closeLabel="Đóng thông báo" icon="offline" tone="info">
+          Thông báo thông tin
+        </Toast>
+        <Toast closeLabel="Đóng thông báo" icon="alert-circle" tone="warning">
+          Thông báo cảnh báo
+        </Toast>
+      </>,
+    );
+    const stack = document.body.querySelector('[data-toast-stack]')!;
+    expect(stack).toBeTruthy();
+    expect(stack.querySelectorAll('[data-tone]')).toHaveLength(2);
+    expect(stack.querySelector('[data-tone="info"]')?.textContent).toContain('Thông báo thông tin');
+    expect(stack.querySelector('[data-tone="warning"]')?.textContent).toContain('Thông báo cảnh báo');
+  });
 });

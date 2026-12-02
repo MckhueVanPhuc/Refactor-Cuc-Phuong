@@ -19,13 +19,12 @@
   display: none;
 }
 
-/* Đầu màn Gợi ý tuyến (v1.5): cỡ DOCK như hero danh mục ở màn hẹp */
+/* Đầu màn Gợi ý tuyến (v1.5): cỡ DOCK nhỏ lại trên điện thoại để tiêu đề không chạm hoặc bị Mila che */
 .slot[data-mascot-dock='recommend'] {
   --mascot-dock-size: var(--mascot-size-dock-catalog-narrow);
 }
 
-/* Màn hẹp nhất: tiêu đề Gợi ý tuyến giữ một dòng trên tấm biển, Mila nhỏ lại (design-system §9.2, v1.5) */
-@media (max-width: 22.4375em) {
+@media (max-width: 26.875em) {
   .slot[data-mascot-dock='recommend'] {
     --mascot-dock-size: var(--mascot-size-md);
   }
