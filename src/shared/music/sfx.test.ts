@@ -103,7 +103,7 @@ describe('playSound', () => {
 });
 
 describe('âm lượng nhạc nền', () => {
-  it('0.85; âm ăn mừng làm nhạc nhỏ xuống rồi trở lại', async () => {
+  it('0.67; âm ăn mừng làm nhạc nhỏ xuống rồi trở lại', async () => {
     const created: HTMLAudioElement[] = [];
     resetMusicPlayerForTest(() => {
       const audio = {
@@ -126,8 +126,8 @@ describe('âm lượng nhạc nền', () => {
       vi.advanceTimersByTime(MUSIC_FADE_MS + 100);
     });
     const audio = created[0]!;
-    expect(MUSIC_VOLUME).toBe(0.85);
-    expect(audio.volume).toBeCloseTo(0.85);
+    expect(MUSIC_VOLUME).toBe(0.67);
+    expect(audio.volume).toBeCloseTo(0.67);
 
     playSound('celebrate');
     await act(async () => {

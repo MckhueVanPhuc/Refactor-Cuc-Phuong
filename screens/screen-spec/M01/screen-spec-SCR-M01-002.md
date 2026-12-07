@@ -120,6 +120,7 @@ Chữ cố định khác của màn này:
 | SR-SCR-M01-002-004 | Không có kết quả thì hiển thị rỗng; không tự nới tiêu chí | BR-M01-003 |
 | SR-SCR-M01-002-005 | Chỉ tuyến `HOAT_DONG` có `activeContentVersion` hợp lệ được xét | BR-M01-002 |
 | SR-SCR-M01-002-006 | Mila chỉ hiện trong slot của màn và không che nút, vùng thông báo, toast, dialog hay nội dung; câu cố định của màn giữ nguyên; Mila không đổi hành vi hay dữ liệu của màn và không có nút ẩn | BR-MAS-01, BR-MAS-02, BR-MAS-03, BR-MAS-08, BR-MAS-11 |
+| SR-SCR-M01-002-007 | Nút "Xem tuyến phù hợp" có vệt sáng quét chéo (T3, design-system §4.3.1a) và bấm phát tiếng "tách" (CHG-AUDIO-2026-12-07-02, chủ dự án 2026-12-07) | FR-M01-017, BR-M01-019 |
 
 ## 7. Linked requirements
 

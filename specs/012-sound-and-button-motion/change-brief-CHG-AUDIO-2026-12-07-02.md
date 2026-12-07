@@ -18,10 +18,10 @@ Chủ dự án, chat 2026-12-07, ba yêu cầu: (1) âm lượng nhạc nền 30
 
 | Hiện tại | Mới |
 |---|---|
-| Nhạc nền âm lượng 0.3 | Âm lượng **0.85** |
+| Nhạc nền âm lượng 0.3 | Âm lượng **0.67** (D11) |
 | Công tắc "Nhạc nền" chỉ điều khiển nhạc | Công tắc đổi tên **"Âm thanh"** / **"Sound"**, điều khiển cả nhạc nền lẫn hiệu ứng âm thanh. Giữ lựa chọn đã lưu (khóa `cpq.music`) |
 | Không có hiệu ứng âm thanh | 5 hiệu ứng ngắn, tạo bằng Web Audio API (không có file âm thanh) |
-| Nút không có chuyển động lặp | 4 nút có hiệu ứng lơ lửng và/hoặc vệt sáng (T3 trang trí) |
+| Nút không có chuyển động lặp | 5 nút (D11) có hiệu ứng lơ lửng và/hoặc vệt sáng (T3 trang trí) |
 
 ## 3. Quyết định đã chốt (2026-12-07)
 
@@ -38,11 +38,17 @@ Chủ dự án, chat 2026-12-07, ba yêu cầu: (1) âm lượng nhạc nền 30
 | D9 | Cả hai là **T3 trang trí**: chỉ chạy khi `data-decor="on"` (tắt khi giảm chuyển động, công tắc "Hiệu ứng chuyển động" tắt, tiết kiệm dữ liệu, máy yếu); dừng khi nút bị khóa. Không đổi màu, cỡ, chữ, bo góc, bố cục hay hành vi bấm |
 | D10 | Áp dụng: **"Bắt đầu"** (chi tiết tuyến SCR-M01-003) — vệt sáng; **"Gợi ý tuyến"** (danh mục SCR-M01-001) — vệt sáng; **"Quét QR"** (màn đi tuyến SCR-M02-001, khi chưa quét đủ) — lơ lửng; **"Gợi ý tuyến tiếp theo"** (màn kết thúc SCR-M02-003) — lơ lửng + vệt sáng, chỉ bắt đầu sau khi ăn mừng xong. Mỗi màn tối đa một nút có hiệu ứng |
 
+### Điều chỉnh sau khi thử trên điện thoại (chủ dự án 2026-12-07)
+
+| # | Quyết định (thay phần tương ứng ở trên) |
+|---|---|
+| D11 | Âm lượng nhạc nền **0.67** (thay 0.85 của D1). Vệt sáng **mỗi 4 s một lượt**, quét **1,5 s** (thay 1,2 s rồi nghỉ 4 s của D8). Thêm vệt sáng cho **"Xem tuyến phù hợp"** (SCR-M01-002). Nút **"Bắt đầu"** thêm **lơ lửng** (giữ vệt sáng) và viền đổi từ amber sang trắng/xám mờ (`--color-paper` 28%, như ô "Gói tải trước"). Thêm tiếng **"tách"** cho "Gợi ý tuyến" (danh mục), "Xem tuyến phù hợp" và "Tải về" (ô gói ở chi tiết tuyến và hộp thoại cần tải trước). Danh sách D10 thành năm nút |
+
 ## 4. Phạm vi file được phép
 
 | Đường dẫn | Nội dung |
 |---|---|
-| `docs/spec/spec-M01.md` | v3.8: BR-M01-018 (0.85, công tắc "Âm thanh"), FR-M01-017, BR-M01-019, SC-M01-013, §7, §11, change notes |
+| `docs/spec/spec-M01.md` | v3.8: BR-M01-018 (0.67, công tắc "Âm thanh"), FR-M01-017, BR-M01-019, SC-M01-013, §7, §11, change notes |
 | `docs/spec/spec-M02.md` | v3.8: BR-M02-028, SC-M02-021, change notes |
 | `screens/screen-spec/M01/screen-spec-SCR-M01-004.md` | Công tắc đổi tên "Âm thanh" |
 | `screens/screen-spec/M01/screen-spec-SCR-M01-001.md`, `-003.md`; `screens/screen-spec/M02/screen-spec-SCR-M02-001.md`, `-003.md`, `-005.md` | Ghi chú hiệu ứng nút và âm thanh của màn |
@@ -50,7 +56,7 @@ Chủ dự án, chat 2026-12-07, ba yêu cầu: (1) âm lượng nhạc nền 30
 | `src/shared/ui/tokens.css` | Token chuyển động nút |
 | `src/shared/music/**` | Âm lượng, giảm nhạc tạm thời, hiệu ứng âm thanh, công tắc đổi tên, test |
 | `src/shared/motion/ButtonFx.module.css`, `src/shared/motion/index.ts` | Lớp CSS dùng chung cho hai hiệu ứng nút |
-| `src/modules/m01/route-detail/StartPanel.tsx`, `src/modules/m01/catalog/CatalogPage.tsx`, `src/modules/m01/layout/TabBar.tsx`, `src/modules/m01/offline-package/mascotSignals.ts` | Gắn âm thanh/hiệu ứng |
+| `src/modules/m01/route-detail/StartPanel.tsx`, `StartPanel.module.css`, `PackagePanel.tsx`, `OfflineDecisionDialog.tsx`, `src/modules/m01/recommendation/RecommendPage.tsx`, `screens/screen-spec/M01/screen-spec-SCR-M01-002.md`, `src/modules/m01/catalog/CatalogPage.tsx`, `src/modules/m01/layout/TabBar.tsx`, `src/modules/m01/offline-package/mascotSignals.ts` | Gắn âm thanh/hiệu ứng |
 | `src/modules/m02/session/TripPage.tsx`, `src/modules/m02/scan/ScanPage.tsx`, `src/modules/m02/scan/scanSound.ts`, `src/modules/m02/end/EndPage.tsx` | Gắn âm thanh/hiệu ứng |
 | Test liên quan | Cập nhật theo tên công tắc mới |
 
@@ -63,7 +69,7 @@ Chủ dự án, chat 2026-12-07, ba yêu cầu: (1) âm lượng nhạc nền 30
 
 ## 6. Kiểm thử chấp nhận
 
-1. Nhạc nền nghe rõ hơn (0.85); khi màn kết thúc ăn mừng, nhạc nhỏ xuống rồi trở lại.
+1. Nhạc nền nghe rõ hơn (0.67); khi màn kết thúc ăn mừng, nhạc nhỏ xuống rồi trở lại.
 2. Quét mã đúng trong app → "ting"; mã không hợp lệ → "bụp"; tải tuyến xong → "pop"; bấm "Bắt đầu" và nút mở camera → "tách"; kết thúc chuyến hoàn tất → đoạn ăn mừng cùng lá rơi.
 3. Tắt "Âm thanh" → không nhạc, không hiệu ứng âm thanh; tải lại vẫn tắt.
 4. Đang phát audio thuyết minh → không có hiệu ứng âm thanh.

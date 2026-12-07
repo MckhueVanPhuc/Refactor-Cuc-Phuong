@@ -6,6 +6,7 @@ import { Link } from 'react-router';
 import { PATHS } from '../../../app/paths';
 import { emitMascotEvent, MascotFigure, MascotSlot } from '../../../shared/mascot/index';
 import { buttonFx } from '../../../shared/motion/index';
+import { playSound } from '../../../shared/music/index';
 import { TintIcon } from '../../../shared/ui/Icon';
 import { useM01Services } from '../api/services';
 import { useM01Messages } from '../i18n/useM01Messages';
@@ -54,8 +55,8 @@ export function CatalogPage() {
           <TintIcon name="leaf" className={styles.leaf} />
           {messages.screenTitle.catalog}
         </h1>
-        {/* Vệt sáng (T3, design-system §4.3.1a; CHG-AUDIO-2026-12-07-02) */}
-        <Link className={`${styles.recommendLink} ${buttonFx.shine}`} to={PATHS.recommend}>
+        {/* Vệt sáng (T3, design-system §4.3.1a) và tiếng "tách" khi bấm (BR-M01-019; CHG-AUDIO-2026-12-07-02) */}
+        <Link className={`${styles.recommendLink} ${buttonFx.shine}`} to={PATHS.recommend} onClick={() => playSound('tap')}>
           <TintIcon name="compass" />
           {messages.nav.recommend}
           <TintIcon name="chevron-right" className={styles.chevron} />

@@ -143,7 +143,7 @@
   --btn-float-distance: 5px;
   --btn-float-scale: 1.015;
   --duration-btn-float: 2500ms;
-  --duration-btn-shine-cycle: 5200ms;
+  --duration-btn-shine-cycle: 4000ms;
   --btn-shine-color: color-mix(in srgb, var(--color-paper) 35%, transparent);
 
   /* §9.2 — mascot Mila (spec-Mascot §5.1; specs/005 mascot-ui-contract §4) */

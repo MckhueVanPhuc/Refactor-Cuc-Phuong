@@ -19,7 +19,8 @@
   font: var(--font-weight-semibold) var(--font-size-body) var(--font-sans);
   color: var(--color-paper);
   background: var(--start-fill);
-  border: var(--border-width-thin) solid var(--color-m01-amber);
+  /* Viền trắng/xám mờ như ô "Gói tải trước" (chủ dự án 2026-12-07, CHG-AUDIO-2026-12-07-02) */
+  border: var(--border-width-thin) solid color-mix(in srgb, var(--color-paper) 28%, transparent);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-modal);
   cursor: pointer;

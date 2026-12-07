@@ -1,11 +1,11 @@
 // Bộ phát nhạc nền (CHG-MUSIC-2026-12-07-01; spec-M01 BR-M01-018). Một phần tử <audio> cho cả app, chỉ tạo khi lần đầu
-// cần phát (du khách đã tắt nhạc thì không tải file). Phát lặp, âm lượng 0.85 (CHG-AUDIO-2026-12-07-02; file gốc đã nhỏ),
+// cần phát (du khách đã tắt nhạc thì không tải file). Phát lặp, âm lượng 0.67 (CHG-AUDIO-2026-12-07-02; chủ dự án chỉnh sau khi nghe thử),
 // tăng/giảm dần khoảng 1 giây; nhỏ xuống tạm thời khi phát âm ăn mừng (`duckMusic`). Lỗi tải hoặc
 // trình duyệt chặn → im lặng, không báo lỗi; lần tương tác sau thử lại. File không nằm trong precache (vite.config.ts).
 import musicUrl from '../../../assets/audio/background-music.mp3';
 import { isMusicAllowed, setMusicPageHidden, subscribeMusic, unlockMusic } from './store';
 
-export const MUSIC_VOLUME = 0.85;
+export const MUSIC_VOLUME = 0.67;
 export const MUSIC_FADE_MS = 1000;
 /** Mức nhạc khi nhường chỗ cho âm ăn mừng, so với MUSIC_VOLUME. */
 export const MUSIC_DUCK_RATIO = 0.3;

@@ -179,18 +179,18 @@ Token mới (bổ sung vào bảng trên, đều về `0ms` khi `prefers-reduced
 
 #### 4.3.1a Hiệu ứng nút (T3, CHG-AUDIO-2026-12-07-02)
 
-Hai hiệu ứng trang trí cho **đúng bốn nút**, mỗi màn tối đa một nút: "Gợi ý tuyến" (SCR-M01-001) — vệt sáng; "Bắt đầu" (SCR-M01-003) — vệt sáng; "Quét QR" của màn đi tuyến (SCR-M02-001, khi chưa quét đủ) — lơ lửng; "Gợi ý tuyến tiếp theo" (SCR-M02-003, sau khi ăn mừng xong) — lơ lửng + vệt sáng. Không áp cho nút khác.
+Hai hiệu ứng trang trí cho **đúng năm nút**, mỗi màn tối đa một nút: "Gợi ý tuyến" (SCR-M01-001) — vệt sáng; "Xem tuyến phù hợp" (SCR-M01-002, chủ dự án 2026-12-07) — vệt sáng; "Bắt đầu" (SCR-M01-003) — lơ lửng + vệt sáng (lơ lửng thêm 2026-12-07; viền đổi từ amber sang `--color-paper` 28% như ô "Gói tải trước"); "Quét QR" của màn đi tuyến (SCR-M02-001, khi chưa quét đủ) — lơ lửng; "Gợi ý tuyến tiếp theo" (SCR-M02-003, sau khi ăn mừng xong) — lơ lửng + vệt sáng. Không áp cho nút khác.
 
 | Hiệu ứng | Hình | Token |
 |---|---|---|
 | **Lơ lửng** | Lên xuống theo trục Y và phóng rất nhẹ, `ease-in-out`, lặp. Dùng thuộc tính `translate`/`scale` riêng nên không đè `transform` của phản hồi nhấn (§5.4). Không đổi bóng (§4.3.2 cấm animate `box-shadow`) | `--btn-float-distance` 5px, `--btn-float-scale` 1.015, `--duration-btn-float` 2500ms |
-| **Vệt sáng** | `::after` với `linear-gradient` 105° màu `--color-paper` 35%, quét từ trái sang phải trong khoảng 1,2 s rồi nghỉ khoảng 4 s (một chu kỳ `--duration-btn-shine-cycle`, quét ở 23% đầu). Nút `position: relative; overflow: hidden` nên vệt sáng nằm trong bo góc; `pointer-events: none` | `--btn-shine-color`, `--duration-btn-shine-cycle` 5200ms |
+| **Vệt sáng** | `::after` với `linear-gradient` 105° màu `--color-paper` 35%, mỗi 4 s một lượt: quét từ trái sang phải trong 1,5 s rồi nghỉ 2,5 s (một chu kỳ `--duration-btn-shine-cycle`, quét ở 37,5% đầu; chủ dự án chỉnh 2026-12-07, trước là 1,2 s mỗi 5,2 s). Nút `position: relative; overflow: hidden` nên vệt sáng nằm trong bo góc; `pointer-events: none` | `--btn-shine-color`, `--duration-btn-shine-cycle` 4000ms |
 
-Chỉ chạy khi `data-decor="on"` (§4.3.1: tắt khi giảm chuyển động, công tắc "Hiệu ứng chuyển động" tắt, tiết kiệm dữ liệu, máy yếu) và khi nút không bị khóa. Không đổi màu, cỡ, chữ, bo góc, bố cục hay hành vi bấm. Một lần quét mỗi 5,2 s, dưới ngưỡng nhấp nháy WCAG 2.3.1.
+Chỉ chạy khi `data-decor="on"` (§4.3.1: tắt khi giảm chuyển động, công tắc "Hiệu ứng chuyển động" tắt, tiết kiệm dữ liệu, máy yếu) và khi nút không bị khóa. Không đổi màu, cỡ, chữ, bo góc, bố cục hay hành vi bấm. Một lần quét mỗi 4 s, dưới ngưỡng nhấp nháy WCAG 2.3.1.
 
 #### 4.3.1b Âm thanh (CHG-MUSIC-2026-12-07-01, CHG-AUDIO-2026-12-07-02)
 
-Âm thanh là hành vi (spec-M01 BR-M01-018, BR-M01-019; spec-M02 BR-M02-027, BR-M02-028); mục này chỉ ghi tính chất: nhạc nền 0.85; năm hiệu ứng tạo bằng Web Audio — "tách" (≈ 60 ms), "ting" (≈ 0,6 s, chuông hai bội âm), "bụp" (≈ 0,2 s, âm trầm hạ cao độ), "pop" (≈ 0,2 s, âm nảy lên), ăn mừng (≈ 1,8 s, rải hợp âm trưởng rồi ngân). Âm thanh không bao giờ là cách duy nhất truyền thông tin.
+Âm thanh là hành vi (spec-M01 BR-M01-018, BR-M01-019; spec-M02 BR-M02-027, BR-M02-028); mục này chỉ ghi tính chất: nhạc nền 0.67; năm hiệu ứng tạo bằng Web Audio — "tách" (≈ 60 ms), "ting" (≈ 0,6 s, chuông hai bội âm), "bụp" (≈ 0,2 s, âm trầm hạ cao độ), "pop" (≈ 0,2 s, âm nảy lên), ăn mừng (≈ 1,8 s, rải hợp âm trưởng rồi ngân). Âm thanh không bao giờ là cách duy nhất truyền thông tin.
 
 #### 4.3.2 Ngân sách hiệu năng (bắt buộc)
 

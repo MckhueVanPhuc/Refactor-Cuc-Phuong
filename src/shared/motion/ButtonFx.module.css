@@ -23,7 +23,7 @@
   }
 }
 
-/* Vệt sáng: dải sáng chéo quét trái → phải ở 23% đầu chu kỳ (~1,2 s) rồi nghỉ; nằm trong bo góc nhờ overflow */
+/* Vệt sáng: mỗi 4 s một lượt; dải sáng chéo quét trái → phải ở 37,5% đầu chu kỳ (1,5 s) rồi nghỉ 2,5 s; nằm trong bo góc */
 .shine {
   position: relative;
   overflow: hidden;
@@ -49,12 +49,12 @@
     translate: -100% 0;
   }
 
-  23% {
+  37.5% {
     opacity: 1;
     translate: 100% 0;
   }
 
-  23.5%,
+  38%,
   100% {
     opacity: 0;
     translate: 100% 0;

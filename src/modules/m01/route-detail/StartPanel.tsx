@@ -78,10 +78,10 @@ export function StartPanel({
           </div>
         </section>
       )}
-      {/* Vệt sáng (T3, design-system §4.3.1a) và tiếng "tách" khi bấm (BR-M01-019; CHG-AUDIO-2026-12-07-02) */}
+      {/* Lơ lửng + vệt sáng (T3, design-system §4.3.1a) và tiếng "tách" khi bấm (BR-M01-019; CHG-AUDIO-2026-12-07-02) */}
       <button
         type="button"
-        className={`${styles.start} ${buttonFx.shine}`}
+        className={`${styles.start} ${buttonFx.float} ${buttonFx.shine}`}
         disabled={running}
         aria-busy={running}
         onClick={() => {

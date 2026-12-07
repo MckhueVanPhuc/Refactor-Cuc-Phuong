@@ -6,6 +6,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useNavigate, useNavigationType } from 'react-router';
 import { PATHS } from '../../../app/paths';
 import { emitMascotEvent, MascotSlot } from '../../../shared/mascot/index';
+import { buttonFx } from '../../../shared/motion/index';
+import { playSound } from '../../../shared/music/index';
 import { TintIcon } from '../../../shared/ui/Icon';
 import { useM01Services } from '../api/services';
 import { useCatalog } from '../catalog/catalogStore';
@@ -129,7 +131,10 @@ export function RecommendPage() {
         onSubmit={(event) => {
           event.preventDefault();
           const state: RecommendResultsState = { fromForm: true };
-          if (catalog.status === 'ready') void navigate(PATHS.recommendResults, { state });
+          if (catalog.status !== 'ready') return;
+          // Tiếng "tách" (BR-M01-019; CHG-AUDIO-2026-12-07-02)
+          playSound('tap');
+          void navigate(PATHS.recommendResults, { state });
         }}
       >
         {groups.map((group) => (
@@ -146,7 +151,8 @@ export function RecommendPage() {
             {messages.recommend.clearAll}
           </button>
         )}
-        <button type="submit" className={styles.submit} disabled={catalog.status !== 'ready'}>
+        {/* Vệt sáng (T3, design-system §4.3.1a; CHG-AUDIO-2026-12-07-02) */}
+        <button type="submit" className={`${styles.submit} ${buttonFx.shine}`} disabled={catalog.status !== 'ready'}>
           <TintIcon name="send" />
           {messages.recommend.submit}
         </button>
