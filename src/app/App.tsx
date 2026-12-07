@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useState, useSyncExternalStore } from 'react';
 import { RouterProvider } from 'react-router';
 import { registerM02BusyCheck } from '../modules/m02/pwa/registerBusy';
-import { useMotionAttributes } from '../shared/motion/index';
+import { buttonFx, useMotionAttributes } from '../shared/motion/index';
 import { setMusicActive, startBackgroundMusic, startSoundEffects } from '../shared/music/index';
 import { loadMascotHost } from './mascot/loadHost';
 import { UpdatePrompt } from './pwa/UpdatePrompt';
@@ -24,6 +24,15 @@ export function App() {
     registerM02BusyCheck();
     // Cầu nối test E2E chỉ ở MODE e2e/fake; import() động trong nhánh này để không vào bundle production
     if (import.meta.env.MODE === 'e2e' || import.meta.env.MODE === 'fake') {
+      // Playwright chỉ bấm khi phần tử đứng yên; nút lơ lửng (T3, design-system §4.3.1a) không bao giờ đứng yên. Chỉ khi
+      // trình duyệt do Playwright điều khiển: dừng lơ lửng (vệt sáng không làm nút di chuyển nên giữ). Xem bằng mắt ở
+      // dev:fake vẫn có lơ lửng; nhánh này không vào bundle production (CHG-AUDIO-2026-12-07-02).
+      if (navigator.webdriver) {
+        const still = document.createElement('style');
+        still.dataset['e2eStillButtons'] = '';
+        still.textContent = `.${buttonFx.float} { animation: none !important; }`;
+        document.head.append(still);
+      }
       void import('../shared/testing/e2eHooks').then((hooks) => hooks.installTestHooks());
       void import('../modules/m01/testing/e2eHooks').then((hooks) => hooks.registerM01TestHooks());
       void import('../modules/m02/testing/e2eHooks').then((hooks) => hooks.registerM02TestHooks());
