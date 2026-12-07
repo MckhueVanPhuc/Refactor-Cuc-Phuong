@@ -186,9 +186,9 @@ describe('MusicSwitch', () => {
     const fake = start();
     setMusicActive(true);
     const { getByRole } = render(<MusicSwitch language="vi" />);
-    const control = getByRole('switch', { name: /Nhạc nền/ });
+    const control = getByRole('switch', { name: /Âm thanh/ });
     expect(control.getAttribute('aria-checked')).toBe('true');
-    expect(control.textContent).toContain('Phát nhạc nhẹ khi dùng ứng dụng.');
+    expect(control.textContent).toContain('Nhạc nền và tiếng phản hồi khi thao tác.');
 
     fireEvent.click(control);
     await settle();
@@ -208,6 +208,6 @@ describe('MusicSwitch', () => {
 
   it('tiếng Anh', () => {
     const { getByRole } = render(<MusicSwitch language="en" />);
-    expect(getByRole('switch', { name: /Background music/ }).textContent).toContain('Play soft music while using the app.');
+    expect(getByRole('switch', { name: /Sound/ }).textContent).toContain('Background music and feedback sounds.');
   });
 });

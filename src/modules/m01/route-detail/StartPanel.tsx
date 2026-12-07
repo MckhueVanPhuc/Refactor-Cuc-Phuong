@@ -3,6 +3,8 @@
 import { useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react';
 import { useNavigate } from 'react-router';
 import { emitMascotEvent, MascotFigure, MascotSlot } from '../../../shared/mascot/index';
+import { buttonFx } from '../../../shared/motion/index';
+import { playSound } from '../../../shared/music/index';
 import { TintIcon } from '../../../shared/ui/Icon';
 import { useM01Services } from '../api/services';
 import { useM01Messages } from '../i18n/useM01Messages';
@@ -76,7 +78,17 @@ export function StartPanel({
           </div>
         </section>
       )}
-      <button type="button" className={styles.start} disabled={running} aria-busy={running} onClick={() => void onStart()}>
+      {/* Lơ lửng + vệt sáng (T3, design-system §4.3.1a) và tiếng "tách" khi bấm (BR-M01-019; CHG-AUDIO-2026-12-07-02) */}
+      <button
+        type="button"
+        className={`${styles.start} ${buttonFx.float} ${buttonFx.shine}`}
+        disabled={running}
+        aria-busy={running}
+        onClick={() => {
+          playSound('tap');
+          void onStart();
+        }}
+      >
         <TintIcon name="start" />
         {messages.start}
       </button>

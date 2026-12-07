@@ -139,6 +139,12 @@
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --press-scale: 0.97;
+  /* §4.3.1a — hiệu ứng nút T3 (CHG-AUDIO-2026-12-07-02): lơ lửng và vệt sáng */
+  --btn-float-distance: 5px;
+  --btn-float-scale: 1.015;
+  --duration-btn-float: 2500ms;
+  --duration-btn-shine-cycle: 4000ms;
+  --btn-shine-color: color-mix(in srgb, var(--color-paper) 35%, transparent);
 
   /* §9.2 — mascot Mila (spec-Mascot §5.1; specs/005 mascot-ui-contract §4) */
   --mascot-size-sm: 56px;

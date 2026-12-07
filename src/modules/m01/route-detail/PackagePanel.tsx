@@ -8,6 +8,7 @@ import { PackageProgress } from '../offline-package/PackageProgress';
 import type { PackageOpResult } from '../offline-package/packageOps';
 import { activeStatusOf, candidateStatusOf, statusLabel } from '../offline-package/packageStatus';
 import { MascotFigure, MascotSlot } from '../../../shared/mascot/index';
+import { playSound } from '../../../shared/music/index';
 import { TintIcon } from '../../../shared/ui/Icon';
 import styles from './PackagePanel.module.css';
 import type { PackageEntry } from '../storage/readers';
@@ -115,7 +116,15 @@ export function PackagePanel({
       {ready && <p className={styles.meta}>{messages.routeDetail.scanHint}</p>}
       {action && (
         <div className={styles.actions}>
-          <button type="button" className={styles.action} onClick={onDownload}>
+          {/* Tiếng "tách" khi bấm tải (BR-M01-019; CHG-AUDIO-2026-12-07-02) */}
+          <button
+            type="button"
+            className={styles.action}
+            onClick={() => {
+              playSound('tap');
+              onDownload();
+            }}
+          >
             <TintIcon name="download" />
             {action}
           </button>

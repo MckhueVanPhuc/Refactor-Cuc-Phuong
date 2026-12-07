@@ -79,6 +79,14 @@ export function isMusicAllowed(): boolean {
   return getMusicEnabled() && unlocked && !hidden && holds.size === 0;
 }
 
+/**
+ * Hiệu ứng âm thanh được phép phát (CHG-AUDIO-2026-12-07-02; BR-M01-019, BR-M02-028): cùng công tắc "Âm thanh", sau tương
+ * tác đầu tiên, trang hiện, không có audio/video thuyết minh đang phát. Camera quét mở vẫn được phát (tiếng mở camera).
+ */
+export function isSfxAllowed(): boolean {
+  return getMusicEnabled() && unlocked && !hidden && !holds.has('media');
+}
+
 export function subscribeMusic(listener: () => void): () => void {
   listeners.add(listener);
   return () => {

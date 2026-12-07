@@ -141,6 +141,7 @@ Mockup HTML tĩnh: [mockup-SCR-M01-003.html](../../html/mockup-SCR-M01-003.html)
 | SR-SCR-M01-003-011 | Chỉ một thao tác package mỗi tuyến tại một thời điểm | Spec M01 §4.4, FR-M01-009 |
 | SR-SCR-M01-003-012 | Tuyến không cần package có thể Start online mà không cần package | SC-M01-010 |
 | SR-SCR-M01-003-013 | Mila chỉ hiện trong slot của màn và không che nút, vùng thông báo, toast, dialog hay nội dung; câu cố định của màn giữ nguyên; Mila không đổi hành vi hay dữ liệu của màn và không có nút ẩn; không đặt Mila trên khối Cảnh báo an toàn | BR-MAS-01, BR-MAS-02, BR-MAS-03, BR-MAS-08, BR-MAS-11 |
+| SR-SCR-M01-003-014 | Nút "Bắt đầu" lơ lửng và có vệt sáng quét chéo (T3, design-system §4.3.1a), viền trắng/xám mờ như ô "Gói tải trước", bấm phát tiếng "tách" nhẹ; nút "Tải về" ở ô gói và ở hộp thoại cần tải trước phát tiếng "tách"; tải tuyến xong do du khách bấm phát tiếng "pop" (CHG-AUDIO-2026-12-07-02; chỉnh 2026-12-07) | FR-M01-017, BR-M01-019 |
 
 ## 7. Linked requirements
 

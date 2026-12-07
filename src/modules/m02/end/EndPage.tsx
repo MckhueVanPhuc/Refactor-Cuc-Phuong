@@ -10,7 +10,8 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { Link, useLocation } from 'react-router';
 import { PATHS } from '../../../app/paths';
 import { emitMascotEvent, isMascotEnabled, MascotSlot } from '../../../shared/mascot/index';
-import { LeafConfetti } from '../../../shared/motion/index';
+import { buttonFx, LeafConfetti } from '../../../shared/motion/index';
+import { playSound } from '../../../shared/music/index';
 import { TintIcon } from '../../../shared/ui/Icon';
 import { usePackageImage } from '../content/usePackageImage';
 import { useM02DisplayLanguage, useM02Messages } from '../i18n/useM02Messages';
@@ -136,7 +137,11 @@ export function EndPage() {
   // Ăn mừng của màn (specs/006 US7, R-12; M02-48): chip, lời cảm ơn, vòng tiến độ, danh sách hiện lần lượt, confetti lá;
   // một lần, ≤ 2,4 s, chạm bất kỳ đâu thì về trạng thái cuối. Mở lại màn: tĩnh. Không thêm chữ hay số mới (FR-MOT-016)
   const [celebrating, setCelebrating] = useState(false);
-  const [celebrate] = useState(() => () => setCelebrating(true));
+  // Ăn mừng: lá rơi cùng đoạn nhạc ngắn, nhạc nền nhỏ xuống trong lúc đó (BR-M02-028; CHG-AUDIO-2026-12-07-02)
+  const [celebrate] = useState(() => () => {
+    setCelebrating(true);
+    playSound('celebrate');
+  });
   useEffect(() => {
     if (!celebrating) return undefined;
     const id = window.setTimeout(() => setCelebrating(false), END_CELEBRATION_MS);
@@ -251,7 +256,8 @@ export function EndPage() {
         </section>
       )}
       <div className={styles.actions}>
-        <Link className={styles.primary} to={PATHS.recommend}>
+        {/* Lơ lửng + vệt sáng sau khi ăn mừng xong (T3, design-system §4.3.1a; CHG-AUDIO-2026-12-07-02) */}
+        <Link className={celebrating ? styles.primary : `${styles.primary} ${buttonFx.float} ${buttonFx.shine}`} to={PATHS.recommend}>
           <TintIcon name="compass" className={styles.primaryIcon} />
           {messages.end.suggestNext}
         </Link>

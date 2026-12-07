@@ -67,6 +67,7 @@ Không có mockup HTML trong repo. Không dùng mockup để suy ngược busine
 | SR-SCR-M02-005-002 | Có phiên đang chạy trong trình duyệt thì lần quét là lượt quét của phiên, kể cả khi mở từ màn M01 | BR-M02-005, BR-M02-023, FR-M02-007 |
 | SR-SCR-M02-005-003 | Chỉ nhận link `{QR_PUBLIC_BASE_URL}/q/{qrIdentifier}` của môi trường hiện tại; nội dung khác là mã không hợp lệ, không tra cứu | BR-M02-023, FR-M02-026 |
 | SR-SCR-M02-005-004 | Mở màn là "quay lại màn hình": tự đóng phiên quá 24 giờ trước mọi xử lý | BR-M02-022, FR-M02-024 |
+| SR-SCR-M02-005-005 | Nút quét phát tiếng "tách"; kết quả quét phát "ting" (mở được nội dung) hoặc "bụp" (mã không hợp lệ) như SCR-M02-001 (CHG-AUDIO-2026-12-07-02) | BR-M02-028 |
 
 ## 7. Linked requirements
 

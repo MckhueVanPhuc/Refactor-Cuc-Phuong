@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, type KeyboardEvent } from 'react';
 import type { JourneySnapshot } from '../../../shared/contracts/journeySnapshot';
 import type { LanguageCode } from '../../../shared/contracts/languagePreference';
 import { MascotFigure } from '../../../shared/mascot/index';
+import { playSound } from '../../../shared/music/index';
 import { formatEstimatedSize } from '../format';
 import { messagesFor } from '../i18n';
 import { offlineRequiredCheckpointNames } from '../offline-package/needsPackage';
@@ -79,7 +80,15 @@ export function OfflineDecisionDialog({
         <p>{formatEstimatedSize(snapshot.estimatedOfflineSizeBytes, language)}</p>
         <p className={styles.hint}>{messages.scanHint}</p>
         <div className={styles.actions}>
-          <button type="button" className={`${styles.button} ${styles.primary}`} onClick={onDownload}>
+          {/* Tiếng "tách" khi bấm Tải về (BR-M01-019; CHG-AUDIO-2026-12-07-02) */}
+          <button
+            type="button"
+            className={`${styles.button} ${styles.primary}`}
+            onClick={() => {
+              playSound('tap');
+              onDownload();
+            }}
+          >
             {messages.download}
           </button>
           <button type="button" className={`${styles.button} ${styles.secondary}`} onClick={onContinue}>
