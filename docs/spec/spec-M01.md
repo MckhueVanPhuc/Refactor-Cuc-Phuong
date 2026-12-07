@@ -5,9 +5,9 @@
 | Field | Value |
 |---|---|
 | Module | M01 — Route Planning & Preparation |
-| Version | 3.7 |
+| Version | 3.8 |
 | Status | MVP implementation baseline — aligned to M03 v3.8 and M02 v3.3 |
-| Supersedes | 3.6 (previous repository baseline: 2.0) |
+| Supersedes | 3.7 (previous repository baseline: 2.0) |
 | Last updated | 2026-12-07 |
 | Primary consumers | Visitor web app, M02 |
 | Upstream system | M03 |
@@ -235,6 +235,7 @@ stateDiagram-v2
 | FR-M01-014 | Keep essential route texts for offline viewing. | Required |
 | FR-M01-015 | Search the catalog by route name or checkpoint name. | Required |
 | FR-M01-016 | Play background music on the visitor screens of M01 and M02, with an on/off switch in Settings. | Required |
+| FR-M01-017 | Play short sound effects for a few key actions and results on the visitor screens. | Required |
 
 ### 5.2 Detailed Functional Requirements
 
@@ -256,6 +257,7 @@ stateDiagram-v2
 | FR-M01-014 | Package becomes ready, or a source read succeeds | Keep the essential route texts (name, starting point, participation requirements, safety warning) with the time they were saved; when shown from the saved copy, state when they were saved and that they may not be the latest. | If the saved texts are missing, open the route with the information available and make no claim that it is current. |
 | FR-M01-015 | Visitor types a query in the catalog (shown when the catalog has at least one route) | Keep, in catalog order, the routes for which every word of the query appears in the route name or in at least one of its checkpoint names, the words possibly in different names (BR-M01-017); for each kept route, name the checkpoints whose name contains every word of the query or, when none does, those containing at least one word. Clearing the query shows every route. The query stays while the visitor opens a route and returns, and is lost on reload. | A query matching nothing shows an empty result that repeats the query and offers to clear it. The query is never sent to the source or stored. |
 | FR-M01-016 | Visitor screen of M01 or M02 is open and the music setting is on | After the first tap, click or key press on the page, play the background music in a loop at low volume (BR-M01-018). Pause it while a condition of BR-M02-027 holds or the page is hidden, and resume from the same point when none holds. The Settings screen shows a "Background music" switch under the motion switch; turning it off stops the music at once, turning it on plays it at once. | A missing file or a file that cannot be played or loaded (for example offline before the browser cached it) leaves the app silent with no message; the switch stays and keeps its state. |
+| FR-M01-017 | Visitor taps Start in the route details, taps a button that opens the QR scanner, or a package download started by the visitor becomes ready | Play the matching short sound effect (BR-M01-019): a light tap for Start and for opening the scanner, a pop when the package is ready. M02 sounds are in BR-M02-028. | When the sound setting is off, before the first interaction, while the page is hidden or while audio/video of a visit point plays, no sound plays and nothing else changes. Failure or lack of browser support is silent. |
 
 ### 5.3 Input / Output Contracts
 
@@ -480,7 +482,8 @@ The handoff contains journey metadata only. Offline text/images remain in `Offli
 | BR-M01-015 | The handoff `expiresAt` is exactly 24 hours after `authorizedAt`. M01 never extends it and does not change `authorizationStatus` when time passes; expiry is enforced by M02. |
 | BR-M01-016 | The estimated package size is optional information. Its absence or inaccuracy never blocks or changes Download. |
 | BR-M01-017 | Catalog search matches parts of words, ignores case and Vietnamese diacritics (`đ` matches `d`) and extra spaces, and looks at the `vi` and `en` names of the route and of its checkpoints whatever the selected language. It never scores or reorders routes. |
-| BR-M01-018 | **Background music** (CHG-MUSIC-2026-12-07-01). One instrumental track supplied by the project owner loops on every visitor screen of M01 and M02, including the QR link page and the scanner, never on administration screens. The setting is on by default; the browser does not allow sound before the visitor interacts, so the music starts after the first interaction. Volume is fixed and low (0.3 of the device volume), fading in and out over about 1 s; the app has no volume control. The on/off choice is kept on the device only (browser storage, not an entity, never sent) so that a visitor who turned it off stays off on the next visit. The track is not part of the offline app shell or of any offline package. |
+| BR-M01-018 | **Background music** (CHG-MUSIC-2026-12-07-01). One instrumental track supplied by the project owner loops on every visitor screen of M01 and M02, including the QR link page and the scanner, never on administration screens. The setting is on by default; the browser does not allow sound before the visitor interacts, so the music starts after the first interaction. Volume is fixed at 0.85 of the device volume (v3.8, CHG-AUDIO-2026-12-07-02; the supplied track is already quiet), fading in and out over about 1 s, and lowered for a moment while the completion sound plays (BR-M02-028); the app has no volume control. The setting is the "Sound" switch (v3.8: it also controls the sound effects of BR-M01-019); the on/off choice is kept on the device only (browser storage, not an entity, never sent) so that a visitor who turned it off stays off on the next visit. The track is not part of the offline app shell or of any offline package. |
+| BR-M01-019 | **Sound effects** (CHG-AUDIO-2026-12-07-02). Only these places make a sound: Start in the route details and the buttons that open the scanner (tap), a ready package after the visitor's Download/Update (pop), and the M02 places of BR-M02-028. No other control makes a sound, and Mila never does. Sounds are generated in the browser (Web Audio), are each under 2 s, need no file and no network, and follow the "Sound" switch of BR-M01-018. |
 
 ## 6. Key Entities
 
@@ -543,7 +546,7 @@ These constraints are required regardless of the physical browser/database desig
 | Route details | Show gallery, full description, starting point, participation requirements, preparation, best time, highlights, route map, prominent safety warning and the checkpoint names in order; show offline need/package state and Start. Offline: show the saved essential texts with their saved time. |
 | Recommendation | Capture up to four optional criteria groups (several values each, tap again to deselect, "Clear all") and display 0..N results. |
 | Offline decision | Name the checkpoints whose content may be unavailable, show the estimated size (labelled as an estimate) or that it is not available, say that without network check-in works with the Scan button in the app, and offer Download, continue without download or return. |
-| Resource management | View package status/version, when the essential texts were saved, whether an offline route map is included, download/update and delete. Shown as the Settings screen, which also holds the motion switch (spec-Mascot BR-MAS-21) and the background music switch (FR-M01-016). |
+| Resource management | View package status/version, when the essential texts were saved, whether an offline route map is included, download/update and delete. Shown as the Settings screen, which also holds the motion switch (spec-Mascot BR-MAS-21) and the "Sound" switch for background music and sound effects (FR-M01-016, FR-M01-017). |
 
 Exact layout, component design and navigation polish are separate UI design concerns.
 
@@ -563,6 +566,7 @@ Exact layout, component design and navigation polish are separate UI design conc
 | SC-M01-010 | A route that needs no package (no offline-required checkpoint and no offline route map) can start online without any package. |
 | SC-M01-011 | Every route kept by a catalog search has every word of the query in its name or in its checkpoint names, and no matching route is left out. |
 | SC-M01-012 | With the setting on, music starts after the first interaction on a visitor screen and never plays on an administration screen; turned off, it stays off after a reload. |
+| SC-M01-013 | With the "Sound" switch off, no music and no sound effect is heard; with it on, only the places of BR-M01-019 and BR-M02-028 make a sound. |
 
 ## 9. Assumptions & Constraints
 
@@ -632,6 +636,7 @@ None of these may redefine the business contracts or state transitions above.
 | FR-011…013 | §4.5, §4.7 | SelectedRouteContext, OfflinePackage, LanguagePreference |
 | FR-014 | §4.3, §4.4 | OfflinePackage (embedded RouteEssentials) |
 | FR-016 | §7 (Settings) | None: device setting and transient UI state, not an entity |
+| FR-017 | §7 (Route details, Settings) | None: transient UI feedback |
 
 ### 11.2 Cross-Module Contract Checks
 
@@ -670,11 +675,13 @@ M03 v3.5, v3.6 and v3.7 change no contract consumed by M01. M03 v3.8 changes the
 | US-M01-05 Route becomes unavailable | FR-M01-002, 011, 012 | BR-M01-011 | — |
 | US-M01-06 View route details | FR-M01-003, 014 | BR-M01-013, 014 | SC-M01-008 |
 | — (CHG-MUSIC-2026-12-07-01, app-wide setting) | FR-M01-016 | BR-M01-018 | SC-M01-012 |
+| — (CHG-AUDIO-2026-12-07-02, app-wide feedback) | FR-M01-017 | BR-M01-019 | SC-M01-013 |
 
 ## 12. Change Notes
 
 | Version | Date | Changes |
 |---|---|---|
+| 3.8 | 2026-12-07 | CHG-AUDIO-2026-12-07-02: music volume 0.85 and lowered during the completion sound; the switch becomes "Sound" and also controls sound effects (BR-M01-018); short generated sound effects at a few places (FR-M01-017, BR-M01-019, SC-M01-013; M02 places in spec-M02 v3.8 BR-M02-028). Decorative button motion is form only (design-system §4.3.1a). Frontend only; no contract or data change. |
 | 3.7 | 2026-12-07 | CHG-MUSIC-2026-12-07-01: background music on the visitor screens of M01 and M02 with an on/off switch in Settings, on by default, starting after the first interaction (FR-M01-016, BR-M01-018, SC-M01-012, §7, §11). Pausing during media and the scanner is in spec-M02 v3.7 BR-M02-027. Frontend only; no contract or data change. |
 | 3.6 | 2026-11-30 | CHG-GUIDE-2026-11-30-02: `GUIDE_CO_HUONG_DAN_VIEN` means a guide is mandatory and excludes `GUIDE_TU_THAM_QUAN` (M03 v3.9). The card shows "guide required" whenever the route carries `GUIDE_CO_HUONG_DAN_VIEN` (FR-M01-002). Recommendation logic unchanged. |
 | 3.5 | 2026-11-30 | CHG-CARD-2026-11-30-01: the route card shows the duration in hours and minutes, a guide mark from `guideTags` instead of the difficulty, and a "view details" cue instead of the offline-needed mark (US-M01-02 item 1, FR-M01-002, §7). Difficulty and the package need stay in the route details. No contract change; ships with the CHG-REC database batch. |

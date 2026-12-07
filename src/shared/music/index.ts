@@ -1,4 +1,6 @@
-// Public entry của nhạc nền (CHG-MUSIC-2026-12-07-01). Không import src/modules, src/app; M01/M02 chỉ dùng qua file này.
+// Public entry của âm thanh (CHG-MUSIC-2026-12-07-01, CHG-AUDIO-2026-12-07-02). Không import src/modules, src/app;
+// M01/M02 chỉ dùng qua file này.
 export { getMusicEnabled, holdMusicPause, setMusicEnabled, type MusicPauseReason } from './store';
 export { setMusicActive, startBackgroundMusic } from './player';
+export { playSound, startSoundEffects, type SoundEffect } from './sfx';
 export { MusicSwitch, useMusicEnabled } from './MusicSwitch';

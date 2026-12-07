@@ -18,7 +18,7 @@ Các Type/pattern trong inventory và §8 là đề xuất trình bày; control 
 
 **Shown when:** Visitor bấm tab "Cài đặt" ở thanh tab dưới (SCR-M01-001…004), hoặc nút "Mở Cài đặt" ở thẻ không có nội dung offline của SCR-M02-002 (mở thẳng mục Tuyến đã tải về, `/offline#downloads`). Path `/offline` giữ nguyên.
 
-**Bố cục (chủ dự án 2026-11-29):** tiêu đề "Cài đặt" có icon lá như Danh mục tuyến → công tắc "Hiệu ứng chuyển động" → công tắc "Nhạc nền" (CHG-MUSIC-2026-12-07-01) → mục "Tuyến đã tải về" (tiêu đề mục, câu giải thích, dòng hướng dẫn quét, danh sách gói hoặc trạng thái rỗng). Nút VI/EN vẫn ở thanh app.
+**Bố cục (chủ dự án 2026-11-29):** tiêu đề "Cài đặt" có icon lá như Danh mục tuyến → công tắc "Hiệu ứng chuyển động" → công tắc "Âm thanh" (CHG-MUSIC-2026-12-07-01; đổi tên CHG-AUDIO-2026-12-07-02) → mục "Tuyến đã tải về" (tiêu đề mục, câu giải thích, dòng hướng dẫn quét, danh sách gói hoặc trạng thái rỗng). Nút VI/EN vẫn ở thanh app.
 
 **The user leaves when:** Mở chi tiết tuyến để Start (SCR-M01-003) hoặc quay về danh mục (SCR-M01-001).
 
@@ -53,7 +53,7 @@ Chưa có mockup cho màn này. Không suy ngược business rule từ bất k�
 | 19 | E-SCR-M01-004-19 | Tab bar | Thanh tab cố định ở đáy (design-system §5.2; 2026-11-21) | Như E-SCR-M01-001-20: Tuyến · Quét QR · Cài đặt | Yes | Tab của màn đang mở được đánh dấu, không chỉ bằng màu |
 | 20 | E-SCR-M01-004-20 | Mascot Mila | Ảnh + bong bóng trong slot (Spec Mascot §5.1) | Panel gói (AVATAR, INLINE); trạng thái rỗng (INLINE). Câu: bảng copy bên dưới | Conditional (Could, MVP-Scope §3.6) | Chỉ trong slot, không chiếm focus, ảnh `alt=""`; bong bóng ≤ 90 ký tự, có nút đóng; không có nút ẩn Mila; tôn trọng giảm chuyển động (BR-MAS-11, BR-MAS-17); v1.1: cỡ theo design-system §9.2, bong bóng kiểu "Giấy dã ngoại" §9.3, chạm theo ngữ cảnh và chạm nhiều lần (BR-MAS-12, 22), cử chỉ tự động ở màn Mila đứng chờ (BR-MAS-21), công tắc chuyển động ở SCR-M01-004 (v1.3) |
 | 21 | E-SCR-M01-004-21 | Công tắc "Hiệu ứng chuyển động" (v1.4; trước là "Chuyển động của Mila") | Một hàng dưới tiêu đề màn, trên mục Tuyến đã tải về: nhãn, câu phụ "Tắt để Mila và hiệu ứng trang trí đứng yên.", công tắc trượt (design-system §9.5) | Luôn có, kể cả khi Mila tắt (v1.4); công tắc chuyển động duy nhất của app (v1.3) | Conditional (Could, MVP-Scope §3.6) | `role="switch"`, `aria-checked`, tên "Hiệu ứng chuyển động", vùng chạm cả hàng ≥ 44px; tắt: Mila và hiệu ứng trang trí (design-system §4.3 T3) đứng yên trên mọi màn, chữ hiện ngay, không rung, Mila vẫn hiện; khởi đầu tắt khi giảm chuyển động; không lưu qua lần mở app (Spec Mascot BR-MAS-21). Không phải nút ẩn Mila |
-| 24 | E-SCR-M01-004-24 | Công tắc "Nhạc nền" (CHG-MUSIC-2026-12-07-01) | Một hàng ngay dưới công tắc chuyển động, cùng kiểu: nhãn, câu phụ "Phát nhạc nhẹ khi dùng ứng dụng.", công tắc trượt (design-system §9.5) | Luôn có | Required (FR-M01-016) | `role="switch"`, `aria-checked`, tên "Nhạc nền", vùng chạm cả hàng ≥ 44px; mặc định bật; tắt: nhạc dừng ngay; bật: nhạc phát ngay; lựa chọn được ghi nhớ trên máy (BR-M01-018) |
+| 24 | E-SCR-M01-004-24 | Công tắc "Âm thanh" (CHG-MUSIC-2026-12-07-01; trước là "Nhạc nền", đổi tên CHG-AUDIO-2026-12-07-02) | Một hàng ngay dưới công tắc chuyển động, cùng kiểu: nhãn, câu phụ "Nhạc nền và tiếng phản hồi khi thao tác.", công tắc trượt (design-system §9.5) | Luôn có | Required (FR-M01-016) | `role="switch"`, `aria-checked`, tên "Âm thanh", vùng chạm cả hàng ≥ 44px; mặc định bật; tắt: nhạc dừng ngay và không có hiệu ứng âm thanh (BR-M01-019); bật: nhạc phát ngay; lựa chọn được ghi nhớ trên máy (BR-M01-018) |
 
 **Copy cố định (i18n vi/en).** Chuỗi hiển thị cho du khách là tài nguyên i18n đóng gói sẵn cùng ứng dụng (dùng được khi không có mạng), chọn theo `LanguagePreference`. Spec M01/M02 chỉ cố định một số câu; các câu còn lại dưới đây là chữ chốt ở mức screen spec, không thêm hành vi mới.
 
@@ -89,8 +89,8 @@ Chưa có mockup cho màn này. Không suy ngược business rule từ bất k�
 | Mila khi bị chạm liên tục (MSG-MAS-085) | Ui, chóng mặt quá! | Whoa, I'm dizzy! |
 | Nhãn công tắc chuyển động (v1.3; v1.4) | Hiệu ứng chuyển động | Motion effects |
 | Câu phụ dưới nhãn công tắc (v1.3; v1.4) | Tắt để Mila và hiệu ứng trang trí đứng yên. | Turn off to keep Mila and decorations still. |
-| Nhãn công tắc nhạc nền (CHG-MUSIC) | Nhạc nền | Background music |
-| Câu phụ dưới nhãn công tắc nhạc nền (CHG-MUSIC) | Phát nhạc nhẹ khi dùng ứng dụng. | Play soft music while using the app. |
+| Nhãn công tắc âm thanh (CHG-MUSIC; đổi tên CHG-AUDIO) | Âm thanh | Sound |
+| Câu phụ dưới nhãn công tắc âm thanh (CHG-AUDIO) | Nhạc nền và tiếng phản hồi khi thao tác. | Background music and feedback sounds. |
 
 ## 4. States
 
@@ -117,7 +117,7 @@ Chưa có mockup cho màn này. Không suy ngược business rule từ bất k�
 | 5 | Hủy xác nhận | Tap | Đóng dialog, không đổi gì | Previous state |
 | 6 | Language control | Đổi VI/EN | Cập nhật preference | State update |
 | 7 | Thanh tab | Tap Tuyến / Quét QR / Cài đặt | Mở màn tương ứng; Quét QR bật camera ngay | `SCR-M01-001` / `SCR-M02-005` / `SCR-M01-004` |
-| 8 | Công tắc "Nhạc nền" | Tap | Bật/tắt nhạc nền ngay, ghi nhớ lựa chọn trên máy | Không đổi màn |
+| 8 | Công tắc "Âm thanh" | Tap | Bật/tắt nhạc nền và hiệu ứng âm thanh ngay, ghi nhớ lựa chọn trên máy | Không đổi màn |
 
 ## 6. Screen-level rules
 
@@ -140,7 +140,7 @@ Chưa có mockup cho màn này. Không suy ngược business rule từ bất k�
 | FR-M01-009 | Xem/tải/xóa, xác nhận xóa, tuần tự hóa thao tác |
 | FR-M01-010 | Cập nhật, giữ bản cũ khi lỗi |
 | FR-M01-014 | Hiển thị thời điểm lưu chữ cốt lõi |
-| FR-M01-016 | Công tắc "Nhạc nền" (BR-M01-018) |
+| FR-M01-016, FR-M01-017 | Công tắc "Âm thanh" (BR-M01-018, BR-M01-019) |
 | FR-MAS-001, FR-MAS-002, FR-MAS-003, FR-MAS-009 | Mascot Mila: slot, phản ứng theo sự kiện, lời thoại theo ngôn ngữ, không đổi hành vi của màn (Spec Mascot) |
 
 ## 8. Responsive and accessibility notes

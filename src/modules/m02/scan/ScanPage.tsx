@@ -5,6 +5,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { PATHS } from '../../../app/paths';
+import { playSound } from '../../../shared/music/index';
 import { ScanNotice, type ScanNoticeKind } from '../content/ScanNotice';
 import { useM02Messages } from '../i18n/useM02Messages';
 import { FieldLayout, FieldNotice } from '../layout/FieldLayout';
@@ -13,6 +14,7 @@ import { autoEndForgottenSession } from '../session/autoEnd';
 import type { ContentRouteState } from '../session/TripPage';
 import { processScannedText } from './processScan';
 import { setScanHandler } from './scanBridge';
+import { playScanSound } from './scanSound';
 import styles from './ScanPage.module.css';
 
 const QrScanner = lazy(async () => ({ default: (await import('../scanner/QrScanner')).QrScanner }));
@@ -53,6 +55,7 @@ export function ScanPage() {
       try {
         await autoEnded;
         const result = await processScannedText(text);
+        playScanSound(result);
         if (result.display.kind === 'LIVE' || result.display.kind === 'PACKAGE') {
           // Thay màn Quét bằng nội dung: Back từ nội dung về màn trước đó, không mở lại camera
           const state: ContentRouteState = { scan: result, ...(returnTo && { returnTo }) };
@@ -94,6 +97,7 @@ export function ScanPage() {
           type="button"
           className={styles.scan}
           onClick={() => {
+            playSound('tap');
             setStayNotice(null);
             setScanning(true);
           }}

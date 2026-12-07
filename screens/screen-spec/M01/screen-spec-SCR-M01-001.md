@@ -137,6 +137,7 @@ Chưa có mockup cho màn này. Không suy ngược business rule từ bất k�
 | SR-SCR-M01-001-005 | Trường tùy chọn vắng không thay bằng placeholder văn bản; chỉ ảnh lỗi dùng placeholder trung tính | FR-M01-002, FR-M01-003 |
 | SR-SCR-M01-001-006 | Màn hình không ghi dữ liệu M03 và không đụng session M02 | BR-M01-010 |
 | SR-SCR-M01-001-007 | Mila chỉ hiện trong slot của màn và không che nút, vùng thông báo, toast, dialog hay nội dung; câu cố định của màn giữ nguyên; Mila không đổi hành vi hay dữ liệu của màn và không có nút ẩn | BR-MAS-01, BR-MAS-02, BR-MAS-03, BR-MAS-08, BR-MAS-11 |
+| SR-SCR-M01-001-008 | Nút "Gợi ý tuyến" ở đầu màn có vệt sáng quét chéo (T3, design-system §4.3.1a, CHG-AUDIO-2026-12-07-02); chỉ khi có trang trí; không đổi hình, cỡ, bố cục hay hành vi | design-system §4.3.1a |
 
 ## 7. Linked requirements
 

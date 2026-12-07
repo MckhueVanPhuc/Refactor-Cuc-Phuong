@@ -100,6 +100,7 @@ Chưa có mockup cho màn này. Không dùng ảnh mockup về sau để suy ng�
 | SR-SCR-M02-003-006 | Record đồng bộ không chứa tên, tài khoản, định danh thiết bị, GPS hay PII khác | SC-M02-007 |
 | SR-SCR-M02-003-007 | Retry chỉ khi ứng dụng đang mở hoặc quay lại; không đồng bộ nền sau khi đóng trình duyệt | Constitution VI |
 | SR-SCR-M02-003-008 | Mila chỉ hiện trong slot của màn và không che nút, vùng thông báo, toast, dialog hay nội dung; câu cố định của màn giữ nguyên; Mila không đổi hành vi hay dữ liệu của màn và không có nút ẩn; không có nút thử lại gửi cho bản ghi CONFLICT | BR-MAS-01, BR-MAS-02, BR-MAS-03, BR-MAS-08, BR-MAS-11 |
+| SR-SCR-M02-003-009 | Ăn mừng (chuyến hoàn tất vừa kết thúc ở đây) phát đoạn nhạc ngắn cùng lá rơi, nhạc nền nhỏ xuống trong lúc đó; nút "Gợi ý tuyến tiếp theo" lơ lửng và có vệt sáng sau khi ăn mừng xong (T3, design-system §4.3.1a; CHG-AUDIO-2026-12-07-02) | BR-M02-028 |
 
 ## 7. Linked requirements
 

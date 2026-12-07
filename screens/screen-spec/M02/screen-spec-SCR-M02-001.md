@@ -170,6 +170,7 @@ Mockup HTML tĩnh: [mockup-SCR-M02-001.html](../../html/mockup-SCR-M02-001.html)
 | SR-SCR-M02-001-011 | Hết hạn handoff chỉ chặn tạo phiên, không bao giờ kết thúc phiên đã tạo | BR-M02-017, SC-M02-010 |
 | SR-SCR-M02-001-012 | M02 không ghi dữ liệu M01/M03 | FR-M02-020 |
 | SR-SCR-M02-001-013 | Mila chỉ hiện trong slot của màn và không che nút, vùng thông báo, toast, dialog hay nội dung; câu cố định của màn giữ nguyên; Mila không đổi hành vi hay dữ liệu của màn và không có nút ẩn; có thông báo tạm đóng thì Mila rời màn; nhắc khi không hoạt động chỉ chạy trong scanner | BR-MAS-01, BR-MAS-02, BR-MAS-03, BR-MAS-08, BR-MAS-11 |
+| SR-SCR-M02-001-014 | Nút "Quét QR" lơ lửng nhẹ khi chưa quét đủ (T3, design-system §4.3.1a); bấm phát tiếng "tách"; quét mở được nội dung hoặc ghi lượt ghé phát "ting", mã không hợp lệ phát "bụp"; thông báo trên màn giữ nguyên (CHG-AUDIO-2026-12-07-02) | BR-M02-028 |
 
 ## 7. Linked requirements
 

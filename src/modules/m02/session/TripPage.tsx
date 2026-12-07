@@ -7,6 +7,8 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router';
 import { PATHS } from '../../../app/paths';
 import { emitMascotEvent, MascotFigure, MascotSlot, type BilingualName } from '../../../shared/mascot/index';
+import { buttonFx } from '../../../shared/motion/index';
+import { playSound } from '../../../shared/music/index';
 import { ScanNotice, type ScanNoticeKind } from '../content/ScanNotice';
 import { FinalPrompt } from '../end/FinalPrompt';
 import { takeFinalPrompt } from '../end/finalPromptSignal';
@@ -22,6 +24,7 @@ import { useBusyWhile } from '../pwa/registerBusy';
 import { processScannedText, type ScanResult } from '../scan/processScan';
 import type { ScannerTarget } from '../scanner/QrScanner';
 import { setScanHandler } from '../scan/scanBridge';
+import { playScanSound } from '../scan/scanSound';
 import type { CheckpointVisitRow } from '../storage/rows';
 import { useRunningSession, useSessionVisits } from '../storage/readers';
 import { finalCheckpointId } from '../sync/buildSyncRecord';
@@ -124,6 +127,11 @@ export function TripPage() {
   const previousTripSyncError = usePreviousTripSyncError();
 
   const [scanning, setScanning] = useState(false);
+  // Mở camera quét: tiếng "tách" (BR-M02-028; CHG-AUDIO-2026-12-07-02)
+  const openScanner = () => {
+    playSound('tap');
+    setScanning(true);
+  };
   const [lookingUp, setLookingUp] = useState(false);
   const [stayNotice, setStayNotice] = useState<StayNotice | null>(null);
   const [confirmingFinish, setConfirmingFinish] = useState(false);
@@ -156,6 +164,7 @@ export function TripPage() {
       setLookingUp(true);
       try {
         const result = await processScannedText(text);
+        playScanSound(result);
         if (result.display.kind === 'LIVE' || result.display.kind === 'PACKAGE') {
           navigate(contentPath(result.qrIdentifier), { state: { scan: result } satisfies ContentRouteState });
           return;
@@ -244,14 +253,15 @@ export function TripPage() {
               <button type="button" className={styles.scan} onClick={() => setConfirmingFinish(true)}>
                 {messages.trip.finish}
               </button>
-              <button type="button" className={styles.finish} onClick={() => setScanning(true)} disabled={lookingUp}>
+              <button type="button" className={styles.finish} onClick={openScanner} disabled={lookingUp}>
                 <span className={styles.scanIcon} aria-hidden="true" />
                 {messages.trip.scan}
               </button>
             </div>
           ) : (
             <>
-              <button type="button" className={styles.scan} onClick={() => setScanning(true)} disabled={lookingUp}>
+              {/* Việc chính khi chưa quét đủ: lơ lửng (T3, design-system §4.3.1a; CHG-AUDIO-2026-12-07-02) */}
+              <button type="button" className={`${styles.scan} ${buttonFx.float}`} onClick={openScanner} disabled={lookingUp}>
                 <span className={styles.scanIcon} aria-hidden="true" />
                 {messages.trip.scan}
               </button>

@@ -2,7 +2,7 @@ import { Suspense, useEffect, useState, useSyncExternalStore } from 'react';
 import { RouterProvider } from 'react-router';
 import { registerM02BusyCheck } from '../modules/m02/pwa/registerBusy';
 import { useMotionAttributes } from '../shared/motion/index';
-import { setMusicActive, startBackgroundMusic } from '../shared/music/index';
+import { setMusicActive, startBackgroundMusic, startSoundEffects } from '../shared/music/index';
 import { loadMascotHost } from './mascot/loadHost';
 import { UpdatePrompt } from './pwa/UpdatePrompt';
 import { createAppRouter } from './router';
@@ -17,6 +17,8 @@ export function App() {
   useEffect(() => {
     // Nhạc nền (CHG-MUSIC-2026-12-07-01): nghe tương tác đầu tiên, trang ẩn/hiện, lý do tạm dừng
     startBackgroundMusic();
+    // Hiệu ứng âm thanh (CHG-AUDIO-2026-12-07-02): đánh thức AudioContext trong lần tương tác
+    startSoundEffects();
     // M02: không áp bản mới khi có phiên đang chạy hoặc đang quét/đồng bộ (research M02 R-15). Đồng bộ, trước mọi import()
     // động, để điều kiện bận có mặt trước khi người dùng kịp bấm Cập nhật.
     registerM02BusyCheck();

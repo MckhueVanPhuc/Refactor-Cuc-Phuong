@@ -2,6 +2,7 @@
 // `downloadStarted` trước `await`, `resolved` sau `await`. Chỉ phát sự kiện; kết quả thao tác trả về nguyên vẹn.
 // Cập nhật lười khi mở chi tiết tuyến không đi qua đây (du khách không bấm, Mila không chen vào).
 import { emitMascotEvent } from '../../../shared/mascot/index';
+import { playSound } from '../../../shared/music/index';
 import type { PackageOpResult } from './packageOps';
 
 export async function downloadWithMascot(
@@ -11,6 +12,8 @@ export async function downloadWithMascot(
 ): Promise<PackageOpResult> {
   emitMascotEvent({ type: 'm01.package.downloadStarted', routeRef: routeId, update });
   const result = await download();
+  // Tải xong do du khách bấm → tiếng "pop" (BR-M01-019; CHG-AUDIO-2026-12-07-02)
+  if (result.kind === 'ready') playSound('ready');
   emitMascotEvent({
     type: 'm01.package.resolved',
     routeRef: routeId,

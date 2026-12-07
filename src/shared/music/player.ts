@@ -1,11 +1,15 @@
 // Bộ phát nhạc nền (CHG-MUSIC-2026-12-07-01; spec-M01 BR-M01-018). Một phần tử <audio> cho cả app, chỉ tạo khi lần đầu
-// cần phát (du khách đã tắt nhạc thì không tải file). Phát lặp, âm lượng 0.3, tăng/giảm dần khoảng 1 giây. Lỗi tải hoặc
+// cần phát (du khách đã tắt nhạc thì không tải file). Phát lặp, âm lượng 0.85 (CHG-AUDIO-2026-12-07-02; file gốc đã nhỏ),
+// tăng/giảm dần khoảng 1 giây; nhỏ xuống tạm thời khi phát âm ăn mừng (`duckMusic`). Lỗi tải hoặc
 // trình duyệt chặn → im lặng, không báo lỗi; lần tương tác sau thử lại. File không nằm trong precache (vite.config.ts).
 import musicUrl from '../../../assets/audio/background-music.mp3';
 import { isMusicAllowed, setMusicPageHidden, subscribeMusic, unlockMusic } from './store';
 
-export const MUSIC_VOLUME = 0.3;
+export const MUSIC_VOLUME = 0.85;
 export const MUSIC_FADE_MS = 1000;
+/** Mức nhạc khi nhường chỗ cho âm ăn mừng, so với MUSIC_VOLUME. */
+export const MUSIC_DUCK_RATIO = 0.3;
+const DUCK_FADE_MS = 300;
 const FADE_STEP_MS = 50;
 
 /** Sự kiện được trình duyệt tính là kích hoạt của người dùng (cho phép phát âm thanh). */
@@ -19,6 +23,12 @@ let fadeTimer: ReturnType<typeof setInterval> | undefined;
 let playing = false;
 let active = false;
 let started = false;
+let ducked = false;
+let duckTimer: ReturnType<typeof setTimeout> | undefined;
+
+function targetVolume(): number {
+  return ducked ? MUSIC_VOLUME * MUSIC_DUCK_RATIO : MUSIC_VOLUME;
+}
 
 function ensureAudio(): HTMLAudioElement {
   if (!audio) {
@@ -36,9 +46,9 @@ function stopFade(): void {
   fadeTimer = undefined;
 }
 
-function fadeTo(element: HTMLAudioElement, target: number, done?: () => void): void {
+function fadeTo(element: HTMLAudioElement, target: number, done?: () => void, fadeMs = MUSIC_FADE_MS): void {
   stopFade();
-  const step = (MUSIC_VOLUME * FADE_STEP_MS) / MUSIC_FADE_MS;
+  const step = (MUSIC_VOLUME * FADE_STEP_MS) / fadeMs;
   fadeTimer = setInterval(() => {
     const current = element.volume;
     const next = target > current ? Math.min(target, current + step) : Math.max(target, current - step);
@@ -65,7 +75,7 @@ function sync(): void {
     }
     Promise.resolve(attempt).then(
       () => {
-        if (playing && audio === element) fadeTo(element, MUSIC_VOLUME);
+        if (playing && audio === element) fadeTo(element, targetVolume());
         else element.pause();
       },
       () => {
@@ -110,6 +120,18 @@ export function startBackgroundMusic(): () => void {
   };
 }
 
+/** Nhạc nhỏ xuống trong `ms` rồi trở lại (âm ăn mừng, BR-M02-028). Nhạc không phát thì không làm gì. */
+export function duckMusic(ms: number): void {
+  if (duckTimer !== undefined) clearTimeout(duckTimer);
+  ducked = true;
+  if (playing && audio) fadeTo(audio, targetVolume(), undefined, DUCK_FADE_MS);
+  duckTimer = setTimeout(() => {
+    duckTimer = undefined;
+    ducked = false;
+    if (playing && audio) fadeTo(audio, targetVolume());
+  }, ms);
+}
+
 /** Màn hiện tại có phải màn du khách (M01/M02) không; màn quản trị → dừng nhạc. */
 export function setMusicActive(value: boolean): void {
   if (active === value) return;
@@ -120,6 +142,9 @@ export function setMusicActive(value: boolean): void {
 /** Chỉ test dùng. */
 export function resetMusicPlayerForTest(factory?: CreateAudio): void {
   stopFade();
+  if (duckTimer !== undefined) clearTimeout(duckTimer);
+  duckTimer = undefined;
+  ducked = false;
   audio?.pause();
   audio = null;
   playing = false;

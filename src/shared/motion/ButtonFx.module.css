@@ -1,0 +1,62 @@
+/*
+ * Hiệu ứng nút T3 (design-system §4.3.1a; CHG-AUDIO-2026-12-07-02). Chỉ cho bốn nút đã chốt, mỗi màn tối đa một nút.
+ * Chỉ chạy khi `data-decor="on"` (giảm chuyển động, công tắc "Hiệu ứng chuyển động" tắt, tiết kiệm dữ liệu, máy yếu → không
+ * có) và khi nút không bị khóa. Chỉ animate `translate`/`scale` riêng và `opacity`: không đè `transform` của phản hồi nhấn,
+ * không đổi bố cục, không animate bóng (§4.3.2).
+ */
+
+/* Lơ lửng: lên xuống theo trục Y, phóng rất nhẹ */
+:root[data-decor='on'] .float:not(:disabled) {
+  animation: btn-float var(--duration-btn-float) var(--ease-in-out) infinite;
+}
+
+@keyframes btn-float {
+  0%,
+  100% {
+    translate: 0 0;
+    scale: 1;
+  }
+
+  50% {
+    translate: 0 calc(var(--btn-float-distance) * -1);
+    scale: var(--btn-float-scale);
+  }
+}
+
+/* Vệt sáng: dải sáng chéo quét trái → phải ở 23% đầu chu kỳ (~1,2 s) rồi nghỉ; nằm trong bo góc nhờ overflow */
+.shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.shine::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, var(--btn-shine-color) 50%, transparent 70%);
+  opacity: 0;
+  translate: -100% 0;
+}
+
+:root[data-decor='on'] .shine:not(:disabled)::after {
+  animation: btn-shine var(--duration-btn-shine-cycle) var(--ease-in-out) infinite;
+}
+
+@keyframes btn-shine {
+  0% {
+    opacity: 1;
+    translate: -100% 0;
+  }
+
+  23% {
+    opacity: 1;
+    translate: 100% 0;
+  }
+
+  23.5%,
+  100% {
+    opacity: 0;
+    translate: 100% 0;
+  }
+}
