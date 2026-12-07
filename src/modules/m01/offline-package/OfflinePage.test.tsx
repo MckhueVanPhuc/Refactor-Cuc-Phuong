@@ -29,8 +29,13 @@ describe('OfflinePage', () => {
     const section = screen.getByRole('region', { name: 'Tuyến đã tải về' });
     expect(within(section).queryByText('Tải tuyến về máy để xem nội dung khi mất sóng.')).toBeNull();
     expect(await within(section).findByText('Bạn chưa tải tuyến nào.')).toBeTruthy();
-    const motion = screen.getByRole('switch');
+    const motion = screen.getByRole('switch', { name: /Hiệu ứng chuyển động/ });
     expect(motion.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Công tắc nhạc nền ngay sau công tắc chuyển động, trước mục Tuyến đã tải về (CHG-MUSIC-2026-12-07-01)
+    const music = screen.getByRole('switch', { name: /Nhạc nền/ });
+    expect(music.getAttribute('aria-checked')).toBe('true');
+    expect(motion.nextElementSibling).toBe(music);
+    expect(music.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('mở bằng #downloads (từ M02 "Mở Cài đặt") → cuộn tới mục Tuyến đã tải về', async () => {

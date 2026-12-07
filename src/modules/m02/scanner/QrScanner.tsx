@@ -9,6 +9,7 @@
 import { BrowserQRCodeReader, type IScannerControls } from '@zxing/browser';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { emitMascotEvent, MascotSlot, type CtaId } from '../../../shared/mascot/index';
+import { holdMusicPause } from '../../../shared/music/index';
 import { TintIcon } from '../../../shared/ui/Icon';
 import { SCANNER_DUPLICATE_IGNORE_MS } from '../config/limits';
 import { useM02DisplayLanguage, useM02Messages } from '../i18n/useM02Messages';
@@ -74,6 +75,9 @@ export function QrScanner({
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, []);
+
+  // Nhạc nền tạm dừng suốt lúc lớp quét mở (BR-M02-027)
+  useEffect(() => holdMusicPause('scanner'), []);
 
   useEffect(() => {
     const video = videoRef.current;

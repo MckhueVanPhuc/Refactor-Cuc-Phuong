@@ -520,6 +520,7 @@ Một công tắc duy nhất cho cả app, ở màn **Cài đặt** SCR-M01-004 
 - Hình: hàng nền trắng bo `--radius-lg`, viền `m01-line`; trái là chữ "Hiệu ứng chuyển động" 16px đậm và câu phụ "Tắt để Mila và hiệu ứng trang trí đứng yên." 14px `m01-secondary`; phải là công tắc trượt (`role="switch"`, `aria-checked`), rãnh `m01-forest` khi bật, `m01-secondary` khi tắt, núm trắng.
 - Vùng chạm cả hàng ≥ 44px; focus ring như §6.
 - Trạng thái tắt: Mila đứng yên ở tư thế ngữ cảnh trên mọi màn; T3 không chạy; T1, T2 như giảm chuyển động (§4.3.1).
+- **Công tắc "Nhạc nền"** (CHG-MUSIC-2026-12-07-01; spec-M01 FR-M01-016): hàng thứ hai, ngay dưới công tắc chuyển động, cùng hình, cùng vùng chạm. Câu phụ "Phát nhạc nhẹ khi dùng ứng dụng." Hai hàng cách nhau `--space-4` như khoảng dưới mỗi hàng.
 
 ### 9.6 Tư thế mới (v1.4, ảnh đợt 4)
 

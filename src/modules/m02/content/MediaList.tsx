@@ -3,6 +3,7 @@
 // đổi VI/EN được gỡ khỏi DOM và dừng phát. Tệp không ký được hoặc không phát được → thông báo lỗi tệp.
 import { useEffect, useRef, useState } from 'react';
 import { holdMascotSignal } from '../../../shared/mascot/index';
+import { holdMusicPause } from '../../../shared/music/index';
 import { TintIcon } from '../../../shared/ui/Icon';
 import { useM02Messages } from '../i18n/useM02Messages';
 import type { MediaItem } from './mediaFilter';
@@ -15,13 +16,20 @@ function MediaEntry({ item, url }: { item: MediaItem; url: string | undefined })
   const Player = item.resource.type === 'AUDIO' ? 'audio' : 'video';
   // Mila im lặng khi đang phát (spec-Mascot BR-MAS-08; specs/005 T029). Đếm theo số tệp đang phát: dừng một tệp khi
   // tệp khác còn phát thì Mila vẫn im. Tệp bị gỡ khi đang phát (đổi VI/EN) cũng nhả, để Mila không im mãi.
+  // Nhạc nền cũng tạm dừng theo cùng cách đếm (BR-M02-027)
   const release = useRef<(() => void) | null>(null);
   const onPlay = () => {
-    release.current ??= holdMascotSignal(
+    if (release.current) return;
+    const releaseMascot = holdMascotSignal(
       'media',
       { type: 'm02.media.playing', mediaType: item.resource.type },
       { type: 'm02.media.stopped' },
     );
+    const releaseMusic = holdMusicPause('media');
+    release.current = () => {
+      releaseMascot();
+      releaseMusic();
+    };
   };
   const onStop = () => {
     release.current?.();
