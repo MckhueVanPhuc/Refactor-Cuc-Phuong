@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Module | M02 — Field Quest Experience |
-| Version | 3.6 |
+| Version | 3.7 |
 | Status | MVP implementation baseline — aligned to M03 v3.7 and M01 v3.2 |
-| Supersedes | 3.5 |
-| Last updated | 2026-11-28 |
+| Supersedes | 3.6 |
+| Last updated | 2026-12-07 |
 | Inputs | M01 handoff/language/package; M03 live QR lookup |
 | Output | Terminal anonymous `SessionSyncRecord` to M03 |
 
@@ -440,6 +440,7 @@ These texts are fixed by M02 (the closure notice is not supplied by M03).
 | BR-M02-024 | **QR link page.** Opening `/q/{qrIdentifier}` first applies BR-M02-022, then: when an in-progress session exists in the same browser, the scan is handled exactly like an in-app scan; otherwise the page is in free-visitor mode (no `routeId` sent, nothing recorded) with the free-visitor hint. It never creates a session and never asks for a route or a language first. Language is the stored `LanguagePreference`, or, when none exists, Vietnamese if the device language is Vietnamese and English otherwise; the VI/EN switch on the page is the M01 language control, so M01 stays the only writer of `LanguagePreference`. A session in another browser or in an installed app that the camera does not open is not visible; this limit is accepted. |
 | BR-M02-025 | **QR link offline.** The link page opens without network only when this browser opened the app before, so that the M01 app shell is cached; it then behaves like an offline in-app scan (frozen journey and package for a session, connection-needed message otherwise). When the browser never opened the app, it shows its own offline page; the app cannot change this. Only the in-app scanner is guaranteed offline. |
 | BR-M02-026 | **Language of audio/video.** Among the `mediaResources` of the content shown, M02 lists only the files whose `spokenLanguage` equals the current `LanguagePreference`, plus the files with `NONE`, in the order received. Switching VI/EN changes the listed files at once and stops a file that is no longer listed. When no file matches, no media control is shown. Images are the same in both languages. |
+| BR-M02-027 | **Background music on trip screens** (CHG-MUSIC-2026-12-07-01; spec-M01 FR-M01-016, BR-M01-018). The M01 background music also plays on M02 screens. It pauses while any audio or video of the content shown is playing (counted per file, so stopping one file while another plays keeps it paused) and while the scanner camera is open, and resumes from the same point when neither holds. M02 never changes the music setting; the switch is on the M01 Settings screen. |
 
 ## 6. Key entities
 
@@ -552,6 +553,7 @@ Free-visitor QR entry may reuse QR result/content screens without session contro
 | SC-M02-017 | A printed code scanned with a phone's own camera while online always opens the visit point, with no language or route step first (except where the phone cannot open the link in the browser, for example an app installed on the iPhone home screen; BR-M02-024, §9). |
 | SC-M02-018 | Opening a QR link never creates a session; it records a visit only when an in-progress session exists in the same browser and the scan is accepted. |
 | SC-M02-019 | Switching VI/EN changes the text and the audio/video shown at once; images and files without speech stay. |
+| SC-M02-020 | Background music is never heard while an audio or video file plays or while the scanner camera is open. |
 
 ## 9. Assumptions
 
@@ -629,6 +631,7 @@ Free-visitor QR entry may reuse QR result/content screens without session contro
 
 | Version | Date | Changes |
 |---|---|---|
+| 3.7 | 2026-12-07 | CHG-MUSIC-2026-12-07-01: the M01 background music (spec-M01 v3.7 FR-M01-016) also plays on M02 screens and pauses while audio/video plays or the scanner camera is open (BR-M02-027, SC-M02-020). Frontend only; no contract or data change. |
 | 3.6 | 2026-11-28 | Owner review of the trip result screen (change brief CHG-MASCOT-2026-11-28-10, approved 2026-11-28): on the trip result screen M02 may read `routeEssentials.name` and an image from any QR object of each checkpoint (from the active ready package of the session's route first, or from the live QR lookup while online), for display only (§5.1 "Content inputs", §7, §11); SC-M02-013 names the result-screen words approved by the owner; the visit summary lists every journey checkpoint, not visited ones included, and the screen offers route recommendation besides the route catalog (§7). No entity, contract shape, rule, state or sync change. |
 | 3.5 | 2026-11-27 | Tester review of the trip screen (change brief CHG-MASCOT-2026-11-27-07, approved 2026-11-27): M02 may read `routeEssentials.name` of the active ready package of the session's route to show the route name on the trip screen (§5.1 "Content inputs", §7, §11); without such a package no name is shown. The journey map may mark the first checkpoint not yet scanned as the suggested next one, as a hint only (§7; BR-M02-006 unchanged). No entity, contract shape, rule or sync change. |
 | 3.4 | 2026-11-25 | Owner review of production (change brief CHG-MASCOT-2026-11-25-06, approved 2026-11-25): Finish is available at any time during a session behind a confirmation whose wording depends on the scanned checkpoints (US-M02-05 items 1-2, FR-M02-015, §5.1: two new prompt texts replace "Bạn đã quét điểm cuối. Kết thúc chuyến đi?"); confirming before the final checkpoint was visited ends the session as `BO_DO` (BR-M02-007, FR-M02-016, state diagram, §10) — completion keeps its meaning, so M03 reports are unchanged; the end-of-trip prompt moves from the content screen to the next opening of the trip screen, and the final checkpoint gets the usual check-in feedback (US-M02-05 item 4, FR-M02-023, BR-M02-021, §7, §8). No entity, contract or write-order change. |

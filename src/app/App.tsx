@@ -2,6 +2,7 @@ import { Suspense, useEffect, useState, useSyncExternalStore } from 'react';
 import { RouterProvider } from 'react-router';
 import { registerM02BusyCheck } from '../modules/m02/pwa/registerBusy';
 import { useMotionAttributes } from '../shared/motion/index';
+import { setMusicActive, startBackgroundMusic } from '../shared/music/index';
 import { loadMascotHost } from './mascot/loadHost';
 import { UpdatePrompt } from './pwa/UpdatePrompt';
 import { createAppRouter } from './router';
@@ -14,6 +15,8 @@ export function App() {
   useMotionAttributes();
 
   useEffect(() => {
+    // Nhạc nền (CHG-MUSIC-2026-12-07-01): nghe tương tác đầu tiên, trang ẩn/hiện, lý do tạm dừng
+    startBackgroundMusic();
     // M02: không áp bản mới khi có phiên đang chạy hoặc đang quét/đồng bộ (research M02 R-15). Đồng bộ, trước mọi import()
     // động, để điều kiện bận có mặt trước khi người dùng kịp bấm Cập nhật.
     registerM02BusyCheck();
@@ -38,6 +41,8 @@ export function App() {
 
   // Lời nhắc cập nhật chỉ trên route du khách: theo dõi đường dẫn của router (tasks M01 T093)
   const pathname = useSyncExternalStore(router.subscribe, () => router.state.location.pathname);
+  // Nhạc nền chỉ trên màn du khách M01/M02, không trên màn quản trị M03 (BR-M01-018)
+  useEffect(() => setMusicActive(!isAdminPath(pathname)), [pathname]);
 
   return (
     <>
@@ -50,4 +55,8 @@ export function App() {
       )}
     </>
   );
+}
+
+function isAdminPath(pathname: string): boolean {
+  return pathname === '/admin' || pathname.startsWith('/admin/');
 }

@@ -5,6 +5,7 @@ import { Link, useLocation } from 'react-router';
 import { OFFLINE_DOWNLOADS_ANCHOR, PATHS } from '../../../app/paths';
 import { MascotFigure, MascotSlot } from '../../../shared/mascot/index';
 import { MotionSwitch } from '../../../shared/motion/index';
+import { MusicSwitch } from '../../../shared/music/index';
 import { Dialog } from '../../../shared/ui/Dialog';
 import { TintIcon } from '../../../shared/ui/Icon';
 import { ForestCritters } from '../layout/ForestCritters';
@@ -159,6 +160,8 @@ export function OfflinePage() {
       </div>
       {/* Công tắc chuyển động duy nhất của Mila (spec-Mascot v1.3 BR-MAS-21; design-system §9.5) */}
       <MotionSwitch language={language} />
+      {/* Công tắc nhạc nền ngay dưới công tắc chuyển động (CHG-MUSIC-2026-12-07-01; FR-M01-016) */}
+      <MusicSwitch language={language} />
       {/* Mục Tuyến đã tải về (2026-11-29): tiêu đề mục rồi danh sách gói; bỏ câu giải thích và dòng hướng dẫn quét (chủ dự án
           2026-11-30, cho đỡ rối) — dòng hướng dẫn quét vẫn có ở ô gói của Chi tiết tuyến */}
       <section
