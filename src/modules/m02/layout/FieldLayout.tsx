@@ -4,7 +4,8 @@
 // thông báo một lần mà màn đặt vào bằng <FieldNotice>.
 import { createContext, useContext, useEffect, useState, ViewTransition, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import logoUrl from '../../../../assets/icons/logo-emblem.png';
+// Logo WebP đúng cỡ thanh app (CHG-PERF-2026-12-08-01)
+import logoUrl from '../../../../assets/icons/logo-emblem-header.webp';
 import { emitMascotEvent } from '../../../shared/mascot/index';
 import { useM02DisplayLanguage, useM02Messages } from '../i18n/useM02Messages';
 import { LanguageControl } from '../m01Port';
@@ -59,7 +60,7 @@ export function FieldLayout({ surface, title, children }: { surface: FieldSurfac
       <header className={styles.appBar}>
         <div className={styles.brand}>
           {/* Nội dung một mã QR và màn kết quả: logo vườn trên thanh app deep như M01; chỉ trang trí, không phải liên kết */}
-          {BRANDED.has(surface) && <img className={styles.logo} src={logoUrl} alt="" />}
+          {BRANDED.has(surface) && <img className={styles.logo} src={logoUrl} alt="" width={140} height={120} />}
           {title && <h1 className={styles.title}>{title}</h1>}
         </div>
         {/* Công tắc "Chuyển động" của Mila (spec-Mascot BR-MAS-21; chỉ có khi Mila bật) */}
