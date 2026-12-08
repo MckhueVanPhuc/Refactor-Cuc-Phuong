@@ -13,6 +13,7 @@ import { emitMascotEvent, isMascotEnabled, MascotSlot } from '../../../shared/ma
 import { buttonFx, LeafConfetti } from '../../../shared/motion/index';
 import { playSound } from '../../../shared/music/index';
 import { TintIcon } from '../../../shared/ui/Icon';
+import { useFitSingleLine } from '../../../shared/ui/useFitSingleLine';
 import { usePackageImage } from '../content/usePackageImage';
 import { useM02DisplayLanguage, useM02Messages } from '../i18n/useM02Messages';
 import { FieldLayout } from '../layout/FieldLayout';
@@ -133,6 +134,9 @@ export function EndPage() {
   const k = checkpoints.filter((c) => visitOf.has(c.checkpointId)).length;
   const n = checkpoints.length;
   const complete = n > 0 && k >= n;
+  const endRouteTitle = packageView ? packageView.routeName[language] : '';
+  const routeNameRef = useRef<HTMLParagraphElement>(null);
+  useFitSingleLine(routeNameRef, endRouteTitle);
 
   // Ăn mừng của màn (specs/006 US7, R-12; M02-48): chip, lời cảm ơn, vòng tiến độ, danh sách hiện lần lượt, confetti lá;
   // một lần, ≤ 2,4 s, chạm bất kỳ đâu thì về trạng thái cuối. Mở lại màn: tĩnh. Không thêm chữ hay số mới (FR-MOT-016)
@@ -182,7 +186,9 @@ export function EndPage() {
               {packageView && (
                 <>
                   <p className={styles.eyebrow}>{complete ? messages.end.routeComplete : messages.end.routeYours}</p>
-                  <p className={styles.routeName}>{packageView.routeName[language]}</p>
+                  <p className={styles.routeName} ref={routeNameRef}>
+                    {endRouteTitle}
+                  </p>
                 </>
               )}
               <p className={styles.count}>

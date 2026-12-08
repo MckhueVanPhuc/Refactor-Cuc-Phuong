@@ -1,0 +1,131 @@
+/*
+ * Khối Cảnh báo an toàn SCR-M01-003 (mẫu chủ dự án duyệt 2026-12-07): nền kem ấm, viền vàng dày,
+ * huy hiệu tam giác tia sáng cạnh viên thuốc tiêu đề, lá góc và đồi cây mờ phía sau chữ.
+ * Văn bản bên trong giữ nguyên nội dung từ DB, không tạo thẻ con hay tự chèn icon.
+ */
+.card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  color: var(--color-m01-ink);
+  background: var(--color-m01-safety-bg);
+  border: var(--border-width-thick) solid var(--color-m01-safety-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.decorHills,
+.decorLeafTop,
+.decorLeafBottom {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.decorHills {
+  right: 0;
+  bottom: 0;
+  width: var(--safety-decor-hills-width);
+  height: var(--safety-decor-hills-height);
+  background: url('../../../../assets/icons/safety-hills.svg') right bottom / contain no-repeat;
+}
+
+.decorLeafTop {
+  top: 0;
+  right: 0;
+  width: var(--safety-decor-leaf);
+  height: var(--safety-decor-leaf);
+  background: url('../../../../assets/icons/safety-leaf-top.svg') right top / contain no-repeat;
+}
+
+.decorLeafBottom {
+  bottom: 0;
+  left: 0;
+  width: var(--safety-decor-leaf);
+  height: var(--safety-decor-leaf);
+  background: url('../../../../assets/icons/safety-leaf-bottom.svg') left bottom / contain no-repeat;
+}
+
+.header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-right: var(--space-6);
+}
+
+.badgeIcon {
+  flex: none;
+  width: var(--safety-badge-width);
+  height: var(--safety-badge-height);
+  margin-left: calc(var(--space-1) * -1);
+  background: url('../../../../assets/icons/safety-badge.svg') center / contain no-repeat;
+}
+
+.title {
+  margin: 0;
+  padding: var(--space-1) var(--space-4);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-section-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-heading);
+  color: var(--color-m01-safety-title);
+  background: var(--color-m01-safety-pill);
+  border-radius: var(--touch-target);
+}
+
+.plainText {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  color: var(--color-m01-ink);
+  white-space: pre-line;
+}
+
+.textFlow {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: var(--space-2);
+  padding-left: var(--space-2);
+}
+
+.hangingLine {
+  display: grid;
+  grid-template-columns: calc(var(--space-6) + var(--space-1)) minmax(0, 1fr);
+  column-gap: var(--space-3);
+  align-items: baseline;
+  margin: 0;
+}
+
+.leadingEmoji {
+  display: inline-block;
+  text-align: center;
+  font-size: var(--font-size-safety-emoji);
+  line-height: var(--line-height-heading);
+  white-space: pre;
+}
+
+.lineBody,
+.plainLine {
+  margin: 0;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  color: var(--color-m01-ink);
+}
+
+@media (max-width: 22.4375em) {
+  .card {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
+
+  .textFlow {
+    padding-left: var(--space-1);
+  }
+}

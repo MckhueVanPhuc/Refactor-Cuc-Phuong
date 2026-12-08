@@ -3,8 +3,10 @@
 // tiên — nghĩa là mã đã được quét, không phải xác nhận có mặt. Chạm điểm đã quét → xem lại nội dung của mã đó.
 // CHG-MASCOT-2026-11-27-07 (spec-M02 v3.5 §7): thẻ tuyến ở đầu (E-SCR-M02-001-26) với thanh chia đoạn (E-25); điểm đã
 // quét có vòng ✓ và mũi tên ›; điểm chưa quét đầu tiên theo thứ tự hiển thị là "Tiếp theo" — chỉ gợi ý, không khóa điểm.
+import { useRef } from 'react';
 import type { ManifestCheckpoint } from '../../../shared/contracts/journeyManifest';
 import { TintIcon } from '../../../shared/ui/Icon';
+import { useFitSingleLine } from '../../../shared/ui/useFitSingleLine';
 import { useM02DisplayLanguage, useM02Messages } from '../i18n/useM02Messages';
 import type { RouteName } from '../session/useRouteName';
 import type { CheckpointVisitRow } from '../storage/rows';
@@ -44,6 +46,9 @@ export function RouteJourneyMap({
 }) {
   const messages = useM02Messages();
   const language = useM02DisplayLanguage();
+  const routeTitle = routeName ? routeName[language] : '';
+  const routeNameRef = useRef<HTMLParagraphElement>(null);
+  useFitSingleLine(routeNameRef, routeTitle);
   const ordered = [...checkpoints].sort((a, b) => a.sequence - b.sequence);
   const visitOf = new Map(visits.map((visit) => [visit.checkpointId, visit]));
   const scanned = ordered.filter((c) => visitOf.has(c.checkpointId)).length;
@@ -59,7 +64,11 @@ export function RouteJourneyMap({
       {/* Thẻ tuyến (E-SCR-M02-001-26): giữ ngữ cảnh tuyến/phiên phía trên hành trình (design-system §5 "M02") */}
       <div className={styles.summary} data-route-summary="">
         <p className={styles.eyebrow}>{messages.journey.currentRoute}</p>
-        {routeName && <p className={styles.routeName}>{routeName[language]}</p>}
+        {routeName && (
+          <p className={styles.routeName} ref={routeNameRef}>
+            {routeTitle}
+          </p>
+        )}
         {/* Thanh k/n chia đoạn (E-25, design-system §5.3): mỗi điểm một đoạn; câu tiến độ dưới là thông tin chính */}
         <div
           className={styles.segments}

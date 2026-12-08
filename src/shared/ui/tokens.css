@@ -17,6 +17,11 @@
   --color-m01-secondary: #596457;
   --color-m01-line: #dbdfd4;
   --color-m01-amber: #e8c97a;
+  /* Thẻ Cảnh báo an toàn SCR-M01-003 (mẫu người dùng duyệt 2026-12-07) */
+  --color-m01-safety-bg: #fdf8e4;
+  --color-m01-safety-border: #e5cb68;
+  --color-m01-safety-pill: #fbe074;
+  --color-m01-safety-title: #243b18;
 
   /* §2.2 — M02 scanner */
   --color-m02-scanner-bg: #0f1a0a;
@@ -64,12 +69,15 @@
   --font-serif: "Times New Roman", Georgia, serif;
   --font-weight-regular: 400;
   --font-weight-semibold: 600;
+  --font-weight-bold: 700;
   --line-height-body: 1.5;
   --line-height-heading: 1.25;
   /* Cỡ chữ theo vai trò (§3 chưa đặt tên token; tên do triển khai đặt, giá trị giữ nguyên) */
+  --font-size-route-fit-min: 13px;
   --font-size-meta: 14px;
   --font-size-body: 16px;
   --font-size-row-title: 16px;
+  --font-size-safety-emoji: 20px;
   --font-size-m01-route-title: 22px;
   /* Tiêu đề mục trên màn du khách (§3 "Section title") */
   --font-size-section-title: 18px;
@@ -108,6 +116,12 @@
   --tab-scan-size: 60px;
   /* §5.1 — sidebar M03 khoảng 200–220px */
   --m03-sidebar-width: 212px;
+  /* Kích thước icon và họa tiết trang trí thẻ Cảnh báo an toàn SCR-M01-003 */
+  --safety-badge-width: 44px;
+  --safety-badge-height: 34px;
+  --safety-decor-leaf: 58px;
+  --safety-decor-hills-width: 200px;
+  --safety-decor-hills-height: 88px;
 
   /* §4.3 — chuyển động */
   --duration-page: 250ms;

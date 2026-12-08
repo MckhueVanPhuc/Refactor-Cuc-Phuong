@@ -1,7 +1,7 @@
 // SCR-M01-003 Chi tiết tuyến & Chuẩn bị (FR-M01-003, 014; US-M01-06; visitor-ui-flow §2). Online: đủ trường bắt
 // buộc, ẩn trường tùy chọn vắng; offline có gói: chữ cốt lõi đã lưu kèm thời điểm lưu, ảnh không lưu → placeholder.
 // Nút "Bắt đầu" (US4); vùng trạng thái gói, dialog quyết định offline và cập nhật lười (US6).
-import { useCallback, useEffect, useId, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { PATHS } from '../../../app/paths';
 import { useM01Services } from '../api/services';
@@ -14,6 +14,7 @@ import { useSignedUrls } from '../media/useSignedUrls';
 import { onlineDetailView, savedDetailView, type DetailView } from './detailView';
 import type { JourneySnapshot } from '../../../shared/contracts/journeySnapshot';
 import { TintIcon } from '../../../shared/ui/Icon';
+import { useFitSingleLine } from '../../../shared/ui/useFitSingleLine';
 import { DifficultyBars } from '../layout/DifficultyBars';
 import { maybeUpdatePackage } from '../offline-package/lazyUpdate';
 import { downloadWithMascot } from '../offline-package/mascotSignals';
@@ -24,6 +25,7 @@ import { packageOpsFor, usePackageEntries } from '../offline-package/usePackages
 import { OfflineDecisionDialog } from './OfflineDecisionDialog';
 import type { OfflineDecision } from './offlineDecision';
 import { PackagePanel, type OfflineHint } from './PackagePanel';
+import { SafetyWarningCard } from './SafetyWarningCard';
 import { StartPanel } from './StartPanel';
 import styles from './RouteDetailPage.module.css';
 import { useRouteDetail } from './useRouteDetail';
@@ -96,10 +98,7 @@ function DetailBody({ view, showSafety }: { view: DetailView; showSafety: boolea
       )}
 
       {showSafety && view.safetyWarning && (
-        <div className={styles.safety} role="note" aria-label={sections.safetyWarning}>
-          <h2 className={styles.sectionTitle}>{sections.safetyWarning}</h2>
-          <p className={styles.text}>{view.safetyWarning}</p>
-        </div>
+        <SafetyWarningCard title={sections.safetyWarning} warning={view.safetyWarning} />
       )}
 
       {view.description && (
@@ -198,6 +197,8 @@ export function RouteDetailPage() {
       ? (data.route?.name[language] ?? data.pkg?.routeEssentials.name[language])
       : undefined;
   const title = view?.name ?? unavailableName ?? messages.screenTitle.routeDetail;
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  useFitSingleLine(titleRef, title);
   const activeStatus = activeStatusOf(entry);
   const hasReadyPackage = activeStatus === 'readyCurrent' || activeStatus === 'readyOutdated';
   const routeNeedsPackage = Boolean(view?.needsPackage);
@@ -253,7 +254,9 @@ export function RouteDetailPage() {
           <TintIcon name="chevron-left" />
           {messages.nav.catalog}
         </Link>
-        <h1 className={styles.title}>{title}</h1>
+        <h1 className={styles.title} ref={titleRef}>
+          {title}
+        </h1>
         {/* Bỏ chip "Cần tải trước" (chủ dự án 2026-11-29): ô Gói tải trước tự giải thích vùng không có sóng */}
       </div>
 
