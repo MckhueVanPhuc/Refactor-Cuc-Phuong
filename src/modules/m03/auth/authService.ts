@@ -1,5 +1,6 @@
 // Giao diện tới auth provider (Supabase Auth) — auth-account-contract §2; research R-15.
 // Provider chỉ giữ danh tính và mật khẩu; quyền M03 lấy từ Q-01 `get_current_admin`, không từ token.
+import { logClientEvent } from '../../../shared/observability/clientLogger';
 
 export type AuthFailure = 'INVALID_CREDENTIALS' | 'PASSWORD_REJECTED' | 'LINK_INVALID' | 'NETWORK' | 'UNKNOWN';
 
@@ -36,6 +37,6 @@ export interface AuthService {
 
 export function toAuthError(error: unknown): AuthError {
   if (error instanceof AuthError) return error;
-  console.error('[m03/auth]', error);
+  logClientEvent('ERROR', 'm03/auth', 'UNKNOWN', { error });
   return new AuthError('UNKNOWN');
 }

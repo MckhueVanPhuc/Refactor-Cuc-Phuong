@@ -39,6 +39,7 @@ async function call(req: Request, d: Deps) {
 Deno.test('OPTIONS preflight → 204', async () => {
   const response = await handle(new Request('http://localhost', { method: 'OPTIONS' }), deps().deps);
   assert.equal(response.status, 204);
+  assert.match(response.headers.get('access-control-expose-headers') ?? '', /x-request-id, traceparent/);
 });
 
 Deno.test('GET → 405 INVALID', async () => {

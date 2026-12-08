@@ -10,6 +10,7 @@ export type AppEnv = {
   supabasePublishableKey: string;
   appVersion: string;
   qrPublicBaseUrl: string;
+  sentryDsn?: string;
 };
 
 // Stack Supabase local in ra 127.0.0.1, nên cả hai tên máy local đều được nhận ở build không phải Production
@@ -57,6 +58,8 @@ function envSchema(isProductionBuild: boolean) {
     // Công tắc phát hành mascot Mila (spec-Mascot OD-MAS-15; environment.md). Tùy chọn, thiếu = tắt; đọc ở
     // src/shared/mascot/flag.ts. Kiểm ở đây để giá trị sai báo lỗi khởi động như các biến khác.
     VITE_FEATURE_MASCOT: z.enum(['on', 'off']).optional(),
+    // Sentry DSN (tùy chọn): chỉ dùng ở build Production để thu thập stack trace (CHG-OBS-2026-12-08-01).
+    VITE_SENTRY_DSN: z.string().optional(),
   });
 }
 
@@ -68,11 +71,13 @@ export function parseEnv(raw: Record<string, unknown>, isProductionBuild: boolea
     throw new Error(`Cấu hình ứng dụng không hợp lệ:\n${lines.join('\n')}`);
   }
   const data = result.data;
+  const sentryDsn = data.VITE_SENTRY_DSN?.trim();
   return {
     supabaseUrl: data.VITE_SUPABASE_URL,
     supabasePublishableKey: data.VITE_SUPABASE_PUBLISHABLE_KEY,
     appVersion: data.VITE_APP_VERSION,
     qrPublicBaseUrl: data.VITE_QR_PUBLIC_BASE_URL,
+    ...(sentryDsn ? { sentryDsn } : {}),
   };
 }
 

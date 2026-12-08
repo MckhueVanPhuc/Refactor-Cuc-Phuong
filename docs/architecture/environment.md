@@ -50,6 +50,10 @@ Browser data bị scope theo origin và device. Build/deployment record không t
 | `SUPABASE_URL` | Edge runtime | Platform configuration | URL của Supabase project đang chạy function |
 | `GEMINI_API_KEY` | Edge Function dịch only (spec-AI_integration BR-AI-08) | Secret | Chỉ trong secret của Edge runtime (local: secret local của stack Supabase; cloud: Supabase Edge secret settings, theo CHG-M03-2026-11-05-01). Không có prefix `VITE_`, không trong repo, `.env` được commit, response hay log. Thiếu biến thì function trả tín hiệu lỗi và editor báo MSG-AI-FAILED. |
 | `VITE_FEATURE_MASCOT` | Frontend | Public, build-time configuration | Công tắc phát hành mascot Mila (spec-Mascot OD-MAS-15): bật thì Mila hiện theo spec, tắt thì không có phần tử mascot nào và không tải chunk mascot. Không phải lựa chọn của du khách; bật ở Production sau khi pilot đạt và có ảnh production. Giá trị cụ thể chốt trong plan của gói 005 |
+| `VITE_SENTRY_DSN` | Frontend (build Production, tùy chọn) | Public client configuration | DSN Sentry công khai cho Error Tracker trình duyệt (`@sentry/react`). Không phải secret; khi trống thì tắt báo lỗi từ trình duyệt |
+| `SENTRY_DSN` | Edge runtime (tùy chọn) | Server configuration / secret store | DSN Sentry dùng trong `supabase/functions/_shared/telemetry.ts` để gửi exception kèm `request_id`/`trace_id` |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Edge runtime (tùy chọn) | Server configuration | Endpoint OTLP/HTTP Collector để đẩy trace/metric; giữ tùy chọn để tránh vendor lock-in |
+| `LOG_LEVEL` / `APP_ENV` | Edge runtime (tùy chọn) | Server configuration | Mức log (`INFO` mặc định ở Production) và tên môi trường trong structured JSON log |
 
 **Ánh xạ thuật ngữ trong spec:** "Production" trong Spec M03 BR-M03-B04/B05 là **Single Cloud Application Environment**; "non-Production" là **Local Development Workstation**. Mã QR tạo trên máy local mang dấu "BẢN THỬ — KHÔNG DÁN RA THỰC ĐỊA" và không bao giờ được dán ra thực địa. Khi build, frontend chỉ coi là Production khi biến nền tảng `VERCEL_ENV` bằng `production`; mọi build khác (local, preview) luôn mang dấu bản thử. Nút Quét trong app chỉ nhận link có base đúng `QR_PUBLIC_BASE_URL` của môi trường đang chạy (Spec M02 BR-M02-023).
 
@@ -84,6 +88,7 @@ Auth redirect/callback URL sử dụng active HTTPS website origin. Local callba
 | Nút dịch M03 (AI Integration) | `dev:fake` dùng adapter dịch giả, không gọi Gemini; stack local gọi Gemini thật bằng key trong secret local | Gọi Gemini qua Edge Function dịch của Shared Backend |
 | Reports | Fixture/local assertions | Chỉ phản ánh `SessionRecord` đã ingest thành công |
 | Vercel Web Analytics, Speed Insights | Không nạp | Chỉ build Production nạp; không gửi `/admin/*`, gộp `/q/{qrIdentifier}` thành `/q/[id]`, bỏ query và hash (CHG-M03-2026-11-05-01 §6) |
+| Error Tracker (Sentry) & Structured Logs | Không gửi Sentry khi thiếu `VITE_SENTRY_DSN` | Chỉ build Production nạp `@sentry/react` lazy; xóa query/hash trên `/admin/*`, gộp `/q/[id]`; chính sách SLI/SLO & Log Retention xem [Observability & SLO](observability-slo.md) |
 | Timezone | `Asia/Ho_Chi_Minh` | `Asia/Ho_Chi_Minh` |
 
 Environment không được override business behavior, canonical contract, report timezone hoặc module ownership.

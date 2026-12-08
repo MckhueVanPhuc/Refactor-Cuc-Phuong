@@ -2,9 +2,20 @@
 // `verify_jwt = false` trong supabase/config.toml: du khách gọi bằng publishable key, không phải JWT.
 // APP_BACKEND_SECRET_KEY chỉ có trong secret của Edge (environment.md §4); không bao giờ trả về hay ghi log.
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
+import { createLogger } from '../_shared/logger.ts';
 import { type Deps, handle } from './handler.ts';
 
-const service = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('APP_BACKEND_SECRET_KEY') ?? '', {
+const url = Deno.env.get('SUPABASE_URL') ?? '';
+const secretKey = Deno.env.get('APP_BACKEND_SECRET_KEY') ?? '';
+
+if (!url || !secretKey) {
+  createLogger('session-intake', { requestId: 'startup', traceId: '00000000000000000000000000000000' }).fatal(
+    'Missing required environment configuration at startup',
+    { route: '/session-intake', reason: 'MISSING_ENV' },
+  );
+}
+
+const service = createClient(url, secretKey, {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   db: { schema: 'api' },
 });

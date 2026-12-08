@@ -2,11 +2,19 @@
 // `verify_jwt = false` trong supabase/config.toml: function tự xác minh JWT người gọi như `admin-accounts`.
 // GEMINI_API_KEY chỉ có trong secret của Edge (environment.md §4); gửi qua header, không bao giờ trả về hay ghi log.
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
+import { createLogger } from '../_shared/logger.ts';
 import { publishableKeyFromEnv } from '../_shared/publishableKey.ts';
 import { type Deps, handle } from './handler.ts';
 
 const url = Deno.env.get('SUPABASE_URL') ?? '';
 const publishableKey = publishableKeyFromEnv();
+
+if (!url || !publishableKey) {
+  createLogger('translate', { requestId: 'startup', traceId: '00000000000000000000000000000000' }).fatal(
+    'Missing required environment configuration at startup',
+    { route: '/translate', reason: 'MISSING_ENV' },
+  );
+}
 
 /**
  * Model stable cho tác vụ ngắn, độ trễ thấp. Kiểm trên tài liệu Gemini API ngày 2026-11-03: gemini-2.5-flash đã
@@ -48,10 +56,10 @@ const deps: Deps = {
     if (error) throw new Error('get_current_admin failed');
     return data;
   },
-  async translate({ text, lineBreaks }) {
+  async translate({ text, lineBreaks }, logger) {
     const apiKey = Deno.env.get('GEMINI_API_KEY');
     if (!apiKey) {
-      console.error('[translate]', 'MISSING_KEY');
+      logger?.error('Missing translation provider API key', { route: '/translate', reason: 'MISSING_KEY' });
       return null;
     }
     const response = await fetch(GEMINI_ENDPOINT, {
@@ -69,7 +77,11 @@ const deps: Deps = {
     });
     if (!response.ok) {
       // Chỉ mã HTTP của dịch vụ; không bao giờ log body (có thể chứa text nguồn)
-      console.error('[translate]', 'GEMINI_HTTP', response.status);
+      logger?.error('Translation provider returned non-2xx response', {
+        route: '/translate',
+        reason: 'GEMINI_HTTP',
+        upstream_status: response.status,
+      });
       return null;
     }
     const body = (await response.json()) as GeminiResponse;

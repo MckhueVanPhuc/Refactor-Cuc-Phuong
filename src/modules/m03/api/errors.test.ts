@@ -31,11 +31,17 @@ describe('ánh xạ lỗi transport (research R-06; BR-M03-L10)', () => {
     expect(toTransportMessageKey(error)).toBe('MSG-NO-PERMISSION');
   });
 
-  it('còn lại → MSG-GENERIC; chi tiết kỹ thuật chỉ vào console', () => {
+  it('còn lại → MSG-GENERIC; chi tiết kỹ thuật an toàn dạng JSON vào console, không rò rỉ message thô', () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(toTransportMessageKey({ code: 'P0001', message: 'raise exception at line 12' })).toBe('MSG-GENERIC');
     expect(toTransportMessageKey('lạ')).toBe('MSG-GENERIC');
-    expect(log).toHaveBeenCalled();
+    expect(log).toHaveBeenCalledTimes(2);
+    const firstLog = String(log.mock.calls[0]?.[0]);
+    const parsed = JSON.parse(firstLog) as Record<string, unknown>;
+    expect(parsed['timestamp']).toMatch(/Z$/);
+    expect(parsed['level']).toBe('ERROR');
+    expect(parsed['message']).toBe('MSG-GENERIC');
+    expect(firstLog).not.toContain('raise exception at line 12');
   });
 
   it('AdminApiError mang messageKey, message không chứa chi tiết kỹ thuật', () => {
