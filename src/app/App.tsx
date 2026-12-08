@@ -23,16 +23,17 @@ export function App() {
     // động, để điều kiện bận có mặt trước khi người dùng kịp bấm Cập nhật.
     registerM02BusyCheck();
     // Cầu nối test E2E chỉ ở MODE e2e/fake; import() động trong nhánh này để không vào bundle production
+    // Playwright chỉ bấm khi phần tử đứng yên; nút lơ lửng (T3, design-system §4.3.1a) không bao giờ đứng yên. Chỉ khi
+    // trình duyệt do Playwright điều khiển và không phải build Production: dừng lơ lửng (vệt sáng không làm nút di chuyển
+    // nên giữ). Gồm cả `npm run dev` của các project *-local-stack, không chỉ MODE e2e/fake. Xem bằng mắt vẫn có lơ lửng
+    // (CHG-AUDIO-2026-12-07-02).
+    if (!__IS_PRODUCTION_BUILD__ && navigator.webdriver) {
+      const still = document.createElement('style');
+      still.dataset['e2eStillButtons'] = '';
+      still.textContent = `.${buttonFx.float} { animation: none !important; }`;
+      document.head.append(still);
+    }
     if (import.meta.env.MODE === 'e2e' || import.meta.env.MODE === 'fake') {
-      // Playwright chỉ bấm khi phần tử đứng yên; nút lơ lửng (T3, design-system §4.3.1a) không bao giờ đứng yên. Chỉ khi
-      // trình duyệt do Playwright điều khiển: dừng lơ lửng (vệt sáng không làm nút di chuyển nên giữ). Xem bằng mắt ở
-      // dev:fake vẫn có lơ lửng; nhánh này không vào bundle production (CHG-AUDIO-2026-12-07-02).
-      if (navigator.webdriver) {
-        const still = document.createElement('style');
-        still.dataset['e2eStillButtons'] = '';
-        still.textContent = `.${buttonFx.float} { animation: none !important; }`;
-        document.head.append(still);
-      }
       void import('../shared/testing/e2eHooks').then((hooks) => hooks.installTestHooks());
       void import('../modules/m01/testing/e2eHooks').then((hooks) => hooks.registerM01TestHooks());
       void import('../modules/m02/testing/e2eHooks').then((hooks) => hooks.registerM02TestHooks());
