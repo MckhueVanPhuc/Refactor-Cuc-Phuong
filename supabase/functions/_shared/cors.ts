@@ -1,17 +1,40 @@
-// CORS cho Edge Function gọi từ trình duyệt (tasks M03 T178, T195). Preflight `OPTIONS` được trả trước mọi kiểm tra.
+// CORS + Correlation headers (`x-request-id`, `traceparent`) cho Edge Functions
+// (tasks M03 T178, T195; DBIZ3 Slide 14; performance-observability-plan.md §1.2).
+import type { CorrelationContext } from './logger.ts';
+
 export const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-request-id, traceparent',
+  'Access-Control-Expose-Headers': 'x-request-id, traceparent',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
 };
 
-export function preflight(): Response {
-  return new Response(null, { status: 204, headers: CORS_HEADERS });
+function correlationHeaders(correlation?: Pick<CorrelationContext, 'requestId' | 'traceparent'>): Record<string, string> {
+  if (!correlation) return {};
+  return {
+    'x-request-id': correlation.requestId,
+    traceparent: correlation.traceparent,
+  };
 }
 
-export function json(status: number, body: unknown): Response {
+export function preflight(correlation?: Pick<CorrelationContext, 'requestId' | 'traceparent'>): Response {
+  return new Response(null, {
+    status: 204,
+    headers: { ...CORS_HEADERS, ...correlationHeaders(correlation) },
+  });
+}
+
+export function json(
+  status: number,
+  body: unknown,
+  correlation?: Pick<CorrelationContext, 'requestId' | 'traceparent'>,
+): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...CORS_HEADERS, 'content-type': 'application/json' },
+    headers: {
+      ...CORS_HEADERS,
+      ...correlationHeaders(correlation),
+      'content-type': 'application/json',
+    },
   });
 }

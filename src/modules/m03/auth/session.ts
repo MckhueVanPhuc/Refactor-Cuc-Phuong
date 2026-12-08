@@ -2,6 +2,7 @@
 // Link mời/khôi phục: supabase-js (`detectSessionInUrl`) tự tạo phiên từ URL lúc khởi tạo client;
 // lỗi của link nằm trong tham số `error`/`error_code`. Chạy thật ở giai đoạn B trên stack local.
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { logClientEvent } from '../../../shared/observability/clientLogger';
 import { ADMIN_PATHS } from '../paths';
 import { AuthError, toAuthError, type AuthService } from './authService';
 
@@ -9,7 +10,7 @@ type ProviderError = { name?: string | undefined; status?: number | undefined; c
 
 function classify(error: ProviderError, fallback: AuthError['kind']): AuthError {
   if (error.name === 'AuthRetryableFetchError' || error.status === 0) return new AuthError('NETWORK');
-  console.error('[m03/auth]', error);
+  logClientEvent('ERROR', 'm03/auth', fallback, { error });
   return new AuthError(fallback);
 }
 
@@ -33,10 +34,12 @@ export function createSupabaseAuthService(
       try {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (error) {
+          logClientEvent('WARN', 'm03/auth', 'Admin sign-in failed', { outcome: 'FAILURE', error });
           throw error.status === 400 || error.code === 'invalid_credentials'
             ? new AuthError('INVALID_CREDENTIALS')
             : classify(error, 'UNKNOWN');
         }
+        logClientEvent('INFO', 'm03/auth', 'Admin sign-in succeeded', { outcome: 'SUCCESS' });
       } catch (error) {
         throw toAuthError(error);
       }

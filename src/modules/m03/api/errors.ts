@@ -1,5 +1,6 @@
 // Lỗi transport của adapter → khóa danh mục (research R-06; admin-command §8).
-// Chi tiết kỹ thuật chỉ vào console; UI chỉ nhận messageKey (BR-M03-L10).
+// Chi tiết kỹ thuật an toàn (không chứa raw object/token/body) vào structured log; UI chỉ nhận messageKey (BR-M03-L10).
+import { logClientEvent } from '../../../shared/observability/clientLogger';
 
 export type TransportMessageKey = 'MSG-NETWORK-FAILED' | 'MSG-SESSION-EXPIRED' | 'MSG-NO-PERMISSION' | 'MSG-GENERIC';
 
@@ -26,7 +27,7 @@ function classify(error: unknown): TransportMessageKey {
 
 export function toTransportMessageKey(error: unknown): TransportMessageKey {
   const key = classify(error);
-  console.error('[m03/api]', key, error);
+  logClientEvent('ERROR', 'm03/api', key, { error });
   return key;
 }
 

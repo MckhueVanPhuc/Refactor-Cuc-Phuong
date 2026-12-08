@@ -1,4 +1,7 @@
+import { useEffect } from 'react';
 import { useRouteError } from 'react-router';
+import { logClientEvent } from '../../../shared/observability/clientLogger';
+import { reportAppError } from '../../../shared/observability/errorReporter';
 import { Banner } from '../../../shared/ui/Banner';
 import { formatMessage } from '../messages/catalog';
 
@@ -11,14 +14,23 @@ export function isChunkLoadError(error: unknown): boolean {
 
 /**
  * `errorElement` của cây `/admin/*` (T046): màn không tải được vì mất mạng → MSG-NETWORK-FAILED
- * (M03 chỉ chạy online); lỗi khác → MSG-GENERIC. Chi tiết kỹ thuật chỉ vào console (BR-M03-L10).
+ * (M03 chỉ chạy online); lỗi khác → MSG-GENERIC. Chi tiết an toàn vào structured log và Error Tracker (BR-M03-L10).
  */
 export function RouteErrorPage() {
   const error = useRouteError();
-  console.error('[m03/routes]', error);
+  const messageKey = isChunkLoadError(error) ? 'MSG-NETWORK-FAILED' : 'MSG-GENERIC';
+
+  useEffect(() => {
+    logClientEvent('ERROR', 'm03/routes', messageKey, { error });
+    reportAppError(error, {
+      route: typeof window !== 'undefined' ? window.location.pathname : '/admin',
+      messageKey,
+    });
+  }, [error, messageKey]);
+
   return (
     <main>
-      <Banner tone="error">{formatMessage(isChunkLoadError(error) ? 'MSG-NETWORK-FAILED' : 'MSG-GENERIC')}</Banner>
+      <Banner tone="error">{formatMessage(messageKey)}</Banner>
     </main>
   );
 }

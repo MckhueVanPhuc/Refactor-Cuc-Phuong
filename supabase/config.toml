@@ -61,3 +61,7 @@ import_map = "./functions/deno.json"
 # secret GEMINI_API_KEY của Edge (local: supabase/functions/.env, không commit).
 [functions.translate]
 verify_jwt = false
+
+# Health checks (/livez, /readyz) theo chuẩn HTTP status (DBIZ3 Slide 16; CHG-OBS-2026-12-08-01).
+[functions.health]
+verify_jwt = false

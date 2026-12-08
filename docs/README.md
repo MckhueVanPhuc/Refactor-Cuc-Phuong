@@ -1,4 +1,4 @@
-﻿# Documentation Index — Cúc Phương Quest V2
+# Documentation Index — Cúc Phương Quest V2
 
 Chỉ mục toàn bộ tài liệu của Cúc Phương Quest V2. Bộ tài liệu V2 đã hoàn tất đợt rebaseline theo [M03 Documentation Refactor Runbook v2](../M03_Documentation_Refactor_Runbook_v2.md) (2026-10-28); từ đó repo đã có code cho M01, M02 và M03 (xem [README gốc](../README.md) §1 về trạng thái và cách chạy).
 
@@ -26,6 +26,7 @@ Spec M01, M02, M03, Spec AI Integration và Spec Mascot là behavioral/contract 
 - [System Configuration](architecture/system-configuration.md)
 - [Tech Stack](architecture/tech-stack.md)
 - [Environment Configuration](architecture/environment.md)
+- [Observability, SLI/SLO & Log Retention](architecture/observability-slo.md) ([Dashboard & Alerts](operations/))
 
 ---
 

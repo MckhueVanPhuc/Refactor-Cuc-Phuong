@@ -8,6 +8,7 @@
 | [System configuration](system-configuration.md) | Runtime components, ownership, data flow, offline architecture và integration contracts | Constraint đã xác nhận trong spec M01–M03 |
 | [Tech stack](tech-stack.md) | Canonical technology choices, responsibility, tooling và MVP non-goals | Approved technical decisions và repository inventory |
 | [Environment configuration](environment.md) | Single Cloud Application Environment, Local Development Workstation, configuration variables, migration controls và public/secret boundary | Approved architecture decision, Spec M01–M03 và repository inventory |
+| [Observability & SLO](observability-slo.md) | SLI/SLO, Error Budget 30 ngày, Log Retention, chuẩn JSON log, correlation, Prometheus RED/USE và kiểm định hiệu năng | [performance-observability-plan.md](performance-observability-plan.md), [CHG-OBS-2026-12-08-01](../operations/change-brief-CHG-OBS-2026-12-08-01.md) |
 
 ## Quy ước bảo trì
 

@@ -1,0 +1,53 @@
+# Symptom-based Alerting Rules (DBIZ3 Slide 17; performance-observability-plan.md Giai đoạn 3.3)
+# Nguyên tắc: chỉ cảnh báo theo triệu chứng người dùng cảm nhận (errors, p95, /readyz),
+# không cảnh báo theo nguyên nhân thô (như CPU 80%). Mỗi cảnh báo có `for:`, `severity` (`page` | `ticket`), và `runbook_url`.
+
+groups:
+  - name: cuc_phuong_symptom_alerts
+    rules:
+      - alert: HighErrorRate5xx
+        expr: |
+          (
+            sum(rate(http_requests_total{status=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(http_requests_total[5m])), 1e-9)
+          ) > 0.02
+        for: 10m
+        labels:
+          severity: page
+          service: cuc-phuong-quest
+        annotations:
+          summary: "Tỷ lệ lỗi 5xx vượt 2% trong 10 phút liên tục"
+          description: "Tỷ lệ HTTP 5xx trên API / Edge Functions hiện là {{ $value | humanizePercentage }}."
+          runbook_url: "https://github.com/MckhueVanPhuc/Refactor-Cuc-Phuong/blob/main/docs/operations/runbooks.md#higherrorrate5xx"
+
+      - alert: HighLatencyP95
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (route, le) (
+              rate(http_request_duration_seconds_bucket{route=~"/published_routes|/active_journey_snapshots|/session-intake"}[5m])
+            )
+          ) > 1.0
+        for: 15m
+        labels:
+          severity: ticket
+          service: cuc-phuong-quest
+        annotations:
+          summary: "Độ trễ p95 vượt 1.0 giây trên luồng du khách chính"
+          description: "Route {{ $labels.route }} có độ trễ p95 là {{ $value | humanizeDuration }} trong 15 phút."
+          runbook_url: "https://github.com/MckhueVanPhuc/Refactor-Cuc-Phuong/blob/main/docs/operations/runbooks.md#highlatencyp95"
+
+      - alert: ReadinessProbeFailed
+        expr: |
+          probe_success{job="cuc-phuong-readyz"} == 0
+          or
+          sum(increase(http_requests_total{route="/health/readyz",status!="200"}[3m])) > 0
+        for: 3m
+        labels:
+          severity: page
+          service: cuc-phuong-quest
+        annotations:
+          summary: "Readiness probe /health/readyz thất bại (khác 200 OK)"
+          description: "Endpoint /functions/v1/health/readyz trả trạng thái khác 200 trong 3 phút."
+          runbook_url: "https://github.com/MckhueVanPhuc/Refactor-Cuc-Phuong/blob/main/docs/operations/runbooks.md#readinessprobefailed"

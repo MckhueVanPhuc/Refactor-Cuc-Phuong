@@ -40,7 +40,8 @@ Deno.test('OPTIONS preflight → 204 with CORS headers, before any check', async
   const { deps } = fakeDeps();
   const response = await handle(new Request('http://localhost', { method: 'OPTIONS' }), deps);
   assert.equal(response.status, 204);
-  assert.match(response.headers.get('access-control-allow-headers') ?? '', /authorization, x-client-info, apikey, content-type/);
+  assert.match(response.headers.get('access-control-allow-headers') ?? '', /authorization, x-client-info, apikey, content-type, x-request-id, traceparent/);
+  assert.match(response.headers.get('access-control-expose-headers') ?? '', /x-request-id, traceparent/);
 });
 
 Deno.test('missing JWT → 401', async () => {

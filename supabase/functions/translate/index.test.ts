@@ -42,7 +42,7 @@ Deno.test('OPTIONS preflight → 204 với header CORS, trước mọi kiểm tr
   const { deps } = fakeDeps();
   const response = await handle(new Request('http://localhost', { method: 'OPTIONS' }), deps);
   assert.equal(response.status, 204);
-  assert.match(response.headers.get('access-control-allow-headers') ?? '', /authorization/);
+  assert.match(response.headers.get('access-control-allow-headers') ?? '', /authorization.*x-request-id, traceparent/);
 });
 
 Deno.test('phương thức khác POST → 405', async () => {

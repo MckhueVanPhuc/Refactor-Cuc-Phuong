@@ -105,6 +105,7 @@ Database constraints và server-side authorization vẫn phải enforce invarian
 | Backend/data | Single Supabase Cloud Project | Shared PostgreSQL, Auth, RLS, Storage, Edge Functions, RPC và Data API | Selected — not implemented |
 | Browser runtime | Standards-based browser/PWA platform | UI, Cache Storage, IndexedDB, camera/QR interaction và network access | Selected runtime |
 | Traffic and performance measurement | Vercel Web Analytics (`@vercel/analytics`), Speed Insights (`@vercel/speed-insights`) | Số liệu vận hành cho người vận hành, chỉ build Production; không thay RPT-01, RPT-02 | Implemented; chỉ bật Web Analytics, Speed Insights không bật trên dashboard vì yêu cầu trả phí (CHG-M03-2026-11-05-01; tasks M03 T210; validation-report M03 D-144) |
+| Observability, Health Checks & Error Tracking | `@sentry/react`, Edge Function `health` (`/livez`, `/readyz`), JSON Lines Logger + OTLP/Prometheus RED/USE | Thu thập stack trace đã lọc PII/token (build Production), kiểm tra sẵn sàng DB (`200`/`503`), correlation `X-Request-Id`/`traceparent`, metric chuẩn Prometheus (xem [Observability & SLO](observability-slo.md)) | Implemented — local (CHG-OBS-2026-12-08-01; cloud deployment theo quy trình người vận hành) |
 
 ## 8. Development Tooling
 
@@ -160,7 +161,7 @@ Ba module dùng chung stack và codebase; bảng này mô tả responsibility kh
 | Message broker or backend job queue | Snapshot/publication are synchronous transactional operations; terminal retry is client-owned | [System Configuration](system-configuration.md), Runtime components |
 | Cron/scheduler and report pre-aggregation | Reports query on demand; MVP defines no scheduled backend processing | [System Configuration](system-configuration.md), Runtime components; [Spec M03](../spec/spec-M03.md) §5.1 |
 | Offline administration/draft synchronization | M03 is online-only | [MVP Scope](../../MVP-Scope.md) §5 |
-| Dedicated observability vendor | No separate vendor is selected in the current architecture baseline; Vercel Web Analytics and Speed Insights (§7) belong to the hosting platform | Approved architecture decision scope; CHG-M03-2026-11-05-01 |
+| Dedicated observability vendor lock-in | Hệ thống giữ chuẩn mở không phụ thuộc nhà cung cấp (JSON Lines, Prometheus/OTLP, Grafana/Loki); Sentry (`@sentry/react`) kích hoạt tùy chọn qua `VITE_SENTRY_DSN`/`SENTRY_DSN` mà không dựng thêm server trung gian | Approved architecture decision scope; CHG-M03-2026-11-05-01; [CHG-OBS-2026-12-08-01](../operations/change-brief-CHG-OBS-2026-12-08-01.md) |
 | Additional hosted application environments | MVP uses one Single Cloud Application Environment; local machine is a development workstation | Approved architecture decision; [Environment Configuration](environment.md) §2 |
 | Additional Supabase or Vercel project for test isolation | Target topology fixes one project of each; isolation must be local or an explicit limitation | [Environment Configuration](environment.md) §§9–12 |
 
