@@ -5,6 +5,7 @@
 // quét có vòng ✓ và mũi tên ›; điểm chưa quét đầu tiên theo thứ tự hiển thị là "Tiếp theo" — chỉ gợi ý, không khóa điểm.
 import { useRef } from 'react';
 import type { ManifestCheckpoint } from '../../../shared/contracts/journeyManifest';
+import { buttonFx } from '../../../shared/motion/index';
 import { TintIcon } from '../../../shared/ui/Icon';
 import { useFitSingleLine } from '../../../shared/ui/useFitSingleLine';
 import { useM02DisplayLanguage, useM02Messages } from '../i18n/useM02Messages';
@@ -80,7 +81,8 @@ export function RouteJourneyMap({
         >
           {ordered.map((checkpoint) => (
             <span
-              className={styles.segment}
+              // Vạch vàng (điểm tiếp theo) có vệt sáng quét (T3, design-system §4.3.1a; CHG-UI-2026-12-08-01)
+              className={stateOf(checkpoint.checkpointId) === 'next' ? `${styles.segment} ${buttonFx.shine}` : styles.segment}
               key={checkpoint.checkpointId}
               data-state={stateOf(checkpoint.checkpointId)}
               data-unlock={checkpoint.checkpointId === unlocked ? '' : undefined}

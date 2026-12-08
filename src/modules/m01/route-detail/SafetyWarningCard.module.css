@@ -2,14 +2,15 @@
  * Khối Cảnh báo an toàn SCR-M01-003 (mẫu chủ dự án duyệt 2026-12-07): nền kem ấm, viền vàng dày,
  * huy hiệu tam giác tia sáng cạnh viên thuốc tiêu đề, lá góc và đồi cây mờ phía sau chữ.
  * Văn bản bên trong giữ nguyên nội dung từ DB, không tạo thẻ con hay tự chèn icon.
+ * CHG-UI-2026-12-08-01: gọn hơn — chữ các ý 15 px, khoảng dòng 1.35, các ý cách nhau 4 px, emoji 18 px.
  */
 .card {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   display: grid;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-5) var(--space-5);
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
   color: var(--color-m01-ink);
   background: var(--color-m01-safety-bg);
   border: var(--border-width-thick) solid var(--color-m01-safety-border);
@@ -82,8 +83,8 @@
   position: relative;
   z-index: 1;
   margin: 0;
-  font-size: var(--font-size-body);
-  line-height: var(--line-height-body);
+  font-size: var(--font-size-safety-line);
+  line-height: var(--line-height-safety);
   color: var(--color-m01-ink);
   white-space: pre-line;
 }
@@ -92,14 +93,14 @@
   position: relative;
   z-index: 1;
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-1);
   padding-left: var(--space-2);
 }
 
 .hangingLine {
   display: grid;
-  grid-template-columns: calc(var(--space-6) + var(--space-1)) minmax(0, 1fr);
-  column-gap: var(--space-3);
+  grid-template-columns: var(--space-6) minmax(0, 1fr);
+  column-gap: var(--space-2);
   align-items: baseline;
   margin: 0;
 }
@@ -115,8 +116,8 @@
 .lineBody,
 .plainLine {
   margin: 0;
-  font-size: var(--font-size-body);
-  line-height: var(--line-height-body);
+  font-size: var(--font-size-safety-line);
+  line-height: var(--line-height-safety);
   color: var(--color-m01-ink);
 }
 

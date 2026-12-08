@@ -55,8 +55,8 @@ export function CatalogPage() {
           <TintIcon name="leaf" className={styles.leaf} />
           {messages.screenTitle.catalog}
         </h1>
-        {/* Vệt sáng (T3, design-system §4.3.1a) và tiếng "tách" khi bấm (BR-M01-019; CHG-AUDIO-2026-12-07-02) */}
-        <Link className={`${styles.recommendLink} ${buttonFx.shine}`} to={PATHS.recommend} onClick={() => playSound('tap')}>
+        {/* Lơ lửng (CHG-UI-2026-12-08-01) + vệt sáng (T3, design-system §4.3.1a) và tiếng "tách" khi bấm (BR-M01-019; CHG-AUDIO-2026-12-07-02) */}
+        <Link className={`${styles.recommendLink} ${buttonFx.float} ${buttonFx.shine}`} to={PATHS.recommend} onClick={() => playSound('tap')}>
           <TintIcon name="compass" />
           {messages.nav.recommend}
           <TintIcon name="chevron-right" className={styles.chevron} />
