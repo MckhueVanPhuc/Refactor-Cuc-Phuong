@@ -77,7 +77,10 @@
   --font-size-meta: 14px;
   --font-size-body: 16px;
   --font-size-row-title: 16px;
-  --font-size-safety-emoji: 20px;
+  --font-size-safety-emoji: 18px;
+  /* Ô Cảnh báo an toàn gọn (CHG-UI-2026-12-08-01): chữ các ý và khoảng dòng */
+  --font-size-safety-line: 15px;
+  --line-height-safety: 1.35;
   --font-size-m01-route-title: 22px;
   /* Tiêu đề mục trên màn du khách (§3 "Section title") */
   --font-size-section-title: 18px;

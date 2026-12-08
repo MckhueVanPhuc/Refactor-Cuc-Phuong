@@ -103,6 +103,14 @@
   gap: var(--space-2);
 }
 
+/* Dòng tiêu đề nhóm: nhãn bên trái, nút ("Bỏ chọn tất cả" ở nhóm đầu) bên phải (CHG-UI-2026-12-08-01) */
+.groupHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
 /* Nhãn nhóm chỉ để đọc (không phải nút): chữ 14 px đậm kèm icon, không khung */
 .groupTitle {
   --icon-size: var(--space-5);
@@ -188,8 +196,11 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  justify-self: center;
+  flex: none;
   min-height: var(--touch-target);
+  /* Vùng chạm vẫn 44 px nhưng không làm dòng tiêu đề cao thêm khi nút hiện: không xô các nhóm bên dưới */
+  margin-block: calc((var(--touch-target) - var(--space-5)) / -2);
+  margin-right: calc(var(--space-3) * -1);
   padding: 0 var(--space-3);
   font: var(--font-weight-semibold) var(--font-size-meta) var(--font-sans);
   color: var(--color-m01-amber);

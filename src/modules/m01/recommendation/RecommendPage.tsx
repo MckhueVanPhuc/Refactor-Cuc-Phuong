@@ -2,7 +2,7 @@
 // nhóm ô chọn nhiều dùng được bằng bàn phím (OQ-SCR-M01-002-002): chạm để chọn, chạm lại để bỏ; "Bỏ chọn tất cả" bỏ mọi
 // ý. Không chọn gì vẫn lọc được (trả mọi tuyến). Bấm lọc thì mở trang kết quả riêng (RecommendResultsPage). Nguồn không
 // đọc được thì báo nguồn. Tiêu chí chỉ ở React state của layout (HC-007).
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useNavigate, useNavigationType } from 'react-router';
 import { PATHS } from '../../../app/paths';
 import { emitMascotEvent, MascotSlot } from '../../../shared/mascot/index';
@@ -41,18 +41,24 @@ function ChoiceGroup({
   group,
   values,
   onToggle,
+  action,
 }: {
   group: CriteriaGroup;
   values: readonly string[];
   onToggle: (value: string) => void;
+  /** Nút đặt ở cuối dòng tiêu đề nhóm, căn phải ("Bỏ chọn tất cả" ở nhóm đầu; CHG-UI-2026-12-08-01) */
+  action?: ReactNode;
 }) {
   const titleId = useId();
   return (
     <div className={styles.group} role="group" aria-labelledby={titleId}>
-      <p className={styles.groupTitle} id={titleId}>
-        <TintIcon name={group.icon} />
-        {group.title}
-      </p>
+      <div className={styles.groupHead}>
+        <p className={styles.groupTitle} id={titleId}>
+          <TintIcon name={group.icon} />
+          {group.title}
+        </p>
+        {action}
+      </div>
       <div className={styles.options}>
         {group.options.map((option) => (
           <label className={styles.option} key={option.value}>
@@ -137,20 +143,23 @@ export function RecommendPage() {
           void navigate(PATHS.recommendResults, { state });
         }}
       >
-        {groups.map((group) => (
+        {groups.map((group, index) => (
           <ChoiceGroup
             key={group.key}
             group={group}
             values={criteria[group.key] ?? []}
             onToggle={(value) => toggle(group.key, value)}
+            action={
+              // "Bỏ chọn tất cả" ngang dòng "Thời gian", căn phải (CHG-UI-2026-12-08-01; trước ở trên "Xem tuyến phù hợp")
+              index === 0 && anyChoice ? (
+                <button type="button" className={styles.clearAll} onClick={clearAll}>
+                  <TintIcon name="close" />
+                  {messages.recommend.clearAll}
+                </button>
+              ) : undefined
+            }
           />
         ))}
-        {anyChoice && (
-          <button type="button" className={styles.clearAll} onClick={clearAll}>
-            <TintIcon name="close" />
-            {messages.recommend.clearAll}
-          </button>
-        )}
         {/* Vệt sáng (T3, design-system §4.3.1a; CHG-AUDIO-2026-12-07-02) */}
         <button type="submit" className={`${styles.submit} ${buttonFx.shine}`} disabled={catalog.status !== 'ready'}>
           <TintIcon name="send" />

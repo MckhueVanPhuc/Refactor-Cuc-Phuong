@@ -1,7 +1,7 @@
 // Hộp thoại xác nhận kết thúc chuyến (spec-M02 v3.4 BR-M02-021, FR-M02-015; E-SCR-M02-001-19; CHG-MASCOT-2026-11-25-06
 // D7–D9). Dùng cho nút "Kết thúc chuyến" (có ở mọi lúc trong chuyến) và cho câu hỏi tự mở khi du khách về màn chuyến đi
 // sau lượt quét đầu tiên ở điểm cuối. Câu hỏi theo số điểm đã quét: đủ mọi điểm, hoặc còn {r} điểm chưa quét mã.
-// Bảng nền đặc ở đáy màn trên lớp phủ tối, gắn vào <body> để không bị bề mặt kính hay transform của trang ảnh hưởng.
+// Bảng nền đặc ở giữa màn (CHG-UI-2026-12-08-01; trước ở đáy màn) trên lớp phủ tối, gắn vào <body> để không bị bề mặt kính hay transform của trang ảnh hưởng.
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { emitMascotEvent, MascotFigure } from '../../../shared/mascot/index';

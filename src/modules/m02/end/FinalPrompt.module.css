@@ -1,6 +1,6 @@
 /*
- * Hộp thoại kết thúc chuyến (CHG-MASCOT-2026-11-25-06 D9): bảng nền đặc ở đáy màn, trong tầm với ngón cái, trên lớp phủ
- * tối che hành trình. Một bảng sáng như nhau ở mọi bề mặt (không kính mờ) để chữ luôn đọc rõ. [Kết thúc] là hành động
+ * Hộp thoại kết thúc chuyến (CHG-MASCOT-2026-11-25-06 D9; CHG-UI-2026-12-08-01): bảng nền đặc ở **giữa màn** (trước ở đáy
+ * màn), trên lớp phủ tối che hành trình. Một bảng sáng như nhau ở mọi bề mặt (không kính mờ) để chữ luôn đọc rõ. [Kết thúc] là hành động
  * chính, [Đi tiếp] là hành động phụ. Xuất hiện theo "Dialog overlay" của design-system §4.3 (T2; giảm chuyển động: tức thì).
  */
 .backdrop {
@@ -8,7 +8,7 @@
   inset: 0;
   z-index: 40;
   display: grid;
-  align-items: end;
+  align-items: center;
   padding: var(--space-4);
   padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
   background: var(--overlay-scrim);
