@@ -24,7 +24,7 @@
       color-mix(in srgb, var(--color-m01-deep) 18%, transparent) 50%,
       var(--m02-bg) 100%
     ),
-    url('../../../../assets/background_mobile.jpg') center 30% / cover no-repeat,
+    url('../../../../assets/background_mobile.webp') center 30% / cover no-repeat,
     var(--color-m01-deep);
 }
 

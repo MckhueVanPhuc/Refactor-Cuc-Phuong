@@ -198,7 +198,7 @@ Chỉ chạy khi `data-decor="on"` (§4.3.1: tắt khi giảm chuyển động, 
 - Không vòng `requestAnimationFrame` hay timer khi màn đứng yên; mọi chuyển động dừng khi trang ẩn (`visibilitychange`).
 - Tối đa 3 chuyển động T3 cùng lúc trên màn; confetti ≤ 40 hạt.
 - T3 tự tắt khi `navigator.connection.saveData` bật hoặc `navigator.deviceMemory` ≤ 2 (máy không báo thì coi như đủ mạnh).
-- Không ẩn phần tử của màn đầu để chờ animation (không làm chậm LCP); thẻ hiện dần chỉ áp cho phần tử nằm dưới màn đầu và chỉ một lần mỗi lần tải trang. Không gây dịch bố cục (CLS 0): chỗ của phần tử hiện dần được giữ sẵn.
+- Không ẩn phần tử của màn đầu để chờ animation (không làm chậm LCP); thẻ hiện dần chỉ áp cho phần tử nằm dưới màn đầu và chỉ một lần mỗi lần tải trang. Không gây dịch bố cục (CLS 0): chỗ của phần tử hiện dần được giữ sẵn. **Ngoại lệ có chủ đích (CHG-PERF-2026-12-08-01, chủ dự án chọn 2026-12-08):** bong bóng lời thoại của Mila ở các ô trong luồng (đầu Danh mục, đầu Gợi ý tuyến, panel Bắt đầu của Chi tiết tuyến) chèn vào và tự đóng theo §9.3, nên đẩy nội dung bên dưới; đo 2026-12-08: CLS 0,077–0,275. Hành vi bong bóng giữ nguyên; ảnh và phần tử khác vẫn phải CLS 0 (ảnh có `width`/`height`).
 - Không nhấp nháy quá 3 lần mỗi giây (WCAG 2.3.1). Chuyển động không bao giờ là cách duy nhất truyền thông tin: mọi phản hồi T1 có chữ hoặc trạng thái tĩnh tương ứng.
 - Không thư viện animation: CSS, Web Animations API và View Transitions API (trình duyệt không hỗ trợ thì đổi màn tức thì). Mã motion thêm vào ≤ 15 KB gzip; mọi tài nguyên nằm trong bundle hoặc precache để chạy offline.
 
@@ -403,6 +403,7 @@ Hệ quả cho thiết kế: các cặp trên 4.5:1 dùng được cho chữ th�
 - Từ 2026-11-10 người dùng cho phép agent vẽ icon SVG mới trong assets/icons/: nét đơn sắc trên lưới 24×24, dùng làm mask để màu lấy từ token. Không lấy icon từ thư viện khác khi chưa được phê duyệt.
 - Icon đi kèm chữ ở nơi truyền đạt trạng thái (Status chip, thông báo lỗi); không dùng icon hay màu làm tín hiệu duy nhất.
 - Màu icon lấy từ token màu của mục 2, không hard-code.
+- Ảnh dùng trên giao diện là bản **WebP đúng cỡ hiển thị** dựng từ ảnh gốc người dùng cung cấp (CHG-PERF-2026-12-08-01, chủ dự án duyệt 2026-12-08); ảnh gốc giữ nguyên trong assets/ làm nguồn: logo `logo-emblem-gate.webp` (432 px rộng, màn chọn ngôn ngữ) và `logo-emblem-header.webp` (120 px cao, thanh app); favicon `favicon-48.png` dựng từ `pwa-192.png`; ảnh nền `background_mobile.webp` (900 px rộng), `background_recommend.webp`, `back_ground_2.webp`, `background_route_finished.webp` (chất lượng 0,6, nằm dưới lớp phủ deep). Thẻ `<img>` luôn có `width`/`height` để giữ chỗ.
 - Nút dịch "→" của M03 dùng ký tự chữ, không phải icon, nên không cần file trong assets/icons/ (quyết định người dùng 2026-11-03, Spec AI Integration OD-AI-18).
 - Ngoại lệ do người dùng duyệt 2026-11-08 cho bước chọn ngôn ngữ của SCR-M01-001: agent vẽ `flag-vi.svg`, `flag-en.svg` và `divider-mountain.svg` trong assets/icons/. Hai cờ giữ màu của chính lá cờ; hình núi chỉ dùng làm mask, màu lấy từ token. Cờ chỉ để trang trí, không thay chữ "Tiếng Việt"/"English".
 - Ngoại lệ do người dùng duyệt 2026-11-10 cho nút Quét của SCR-M02-001: agent vẽ `qr-scan.svg` (camera trong khung quét) trong assets/icons/. Chỉ dùng làm mask, màu theo chữ của nút; icon đứng trước chữ "Quét QR", không thay chữ.

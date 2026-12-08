@@ -29,7 +29,7 @@
       color-mix(in srgb, var(--color-m01-deep) 82%, transparent),
       color-mix(in srgb, var(--color-m01-deep) 92%, transparent)
     ),
-    url('../../../../assets/background_route_finished.jpg') center 30% / cover no-repeat,
+    url('../../../../assets/background_route_finished.webp') center 30% / cover no-repeat,
     var(--color-m01-deep);
 }
 

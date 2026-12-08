@@ -21,7 +21,7 @@
   background:
     radial-gradient(ellipse 96% 50% at 50% 46%, var(--scrim-strong) 0%, var(--scrim-soft) 70%, transparent 100%),
     linear-gradient(var(--scrim-edge), var(--scrim-soft) 65%, var(--scrim-edge)),
-    url('../../../../assets/background_mobile.jpg') center / cover no-repeat,
+    url('../../../../assets/background_mobile.webp') center / cover no-repeat,
     var(--color-m01-deep);
 }
 

@@ -90,11 +90,13 @@ export default defineConfig(({ mode }) => {
         },
         workbox: {
           // App shell offline: mọi JS/CSS/HTML/font/icon của build, gồm chunk lazy của M01 và M02 (research M01 R-14)
+          // Logo WebP (CHG-PERF-2026-12-08-01) vào precache để thanh app vẫn có logo khi offline (bản PNG cũ được precache qua `png`)
           // Ảnh Mila: cỡ nhỏ vào precache (240; avatar 96), cỡ lớn 480/192 nạp khi cần (specs/005 research R-09; MAS-NFR-01)
-          globPatterns: ['**/*.{js,css,html,woff,woff2,png,svg,ico,webmanifest}', 'assets/ma-*-240-*.webp', 'assets/ma-11-avatar-96-*.webp'],
+          globPatterns: ['**/*.{js,css,html,woff,woff2,png,svg,ico,webmanifest}', 'assets/ma-*-240-*.webp', 'assets/ma-11-avatar-96-*.webp', 'assets/logo-emblem-*.webp'],
           // M03 chỉ online: không precache màn quản trị và thư viện in QR (M03 R-24)
           // Icon cài đặt trong `pwa/` do trình duyệt tự tải lúc cài, không cần nằm trong app shell offline
-          globIgnores: ['**/node_modules/**/*', 'assets/m03-*', 'assets/qrcode-*', 'pwa/**'],
+          // Ảnh logo gốc cỡ lớn (icon.png 568 KB, logo-emblem.png 226 KB) không màn nào dùng: không precache (CHG-PERF-2026-12-08-01)
+          globIgnores: ['**/node_modules/**/*', 'assets/m03-*', 'assets/qrcode-*', 'pwa/**', 'assets/icon-*.png', 'assets/logo-emblem-*.png'],
           // `/q/{qrIdentifier}` và mọi route SPA mở từ app shell khi offline (spec-M01 §9.3; BR-M02-025)
           navigateFallback: '/index.html',
           // Service worker đầu tiên điều khiển trang ngay, để chunk chưa nạp vẫn lấy được từ precache nếu mất mạng

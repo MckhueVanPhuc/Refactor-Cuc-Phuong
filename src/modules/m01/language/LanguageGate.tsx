@@ -4,7 +4,8 @@ import type { ReactNode } from 'react';
 import flagEnUrl from '../../../../assets/icons/flag-en.svg';
 import flagViUrl from '../../../../assets/icons/flag-vi.svg';
 // Logo dùng chung của app: bản sạch của icon.png (validation-report DV-64)
-import logoUrl from '../../../../assets/icons/logo-emblem.png';
+// Logo WebP đúng cỡ hiển thị (CHG-PERF-2026-12-08-01; bản gốc assets/icons/logo-emblem.png 226 KB giữ nguyên)
+import logoUrl from '../../../../assets/icons/logo-emblem-gate.webp';
 import type { LanguageCode } from '../../../shared/contracts/languagePreference';
 import { emitMascotEvent } from '../../../shared/mascot/index';
 import { messagesFor } from '../i18n';
@@ -29,7 +30,7 @@ export function LanguageGate({ children }: { children: ReactNode }) {
   return (
     <main className={styles.panel} aria-labelledby="language-gate-title">
       <div className={styles.emblem}>
-        <img className={styles.logo} src={logoUrl} alt="" />
+        <img className={styles.logo} src={logoUrl} alt="" width={432} height={371} />
       </div>
       <h1 id="language-gate-title" className={styles.title}>
         {vi.chooseTitle}
