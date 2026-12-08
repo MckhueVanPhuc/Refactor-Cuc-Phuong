@@ -1,0 +1,269 @@
+# Báo cáo Kiểm định Hiệu năng & Observability — Cúc Phương Quest
+
+| Trường | Nội dung |
+|---|---|
+| Ngày chạy | 2026-12-08 |
+| Phiên bản mã | `main` @ `0d36e8a` (sau PR #108, CHG-OBS-2026-12-08-01) |
+| Kế hoạch | [performance-observability-plan.md](../architecture/performance-observability-plan.md) — Giai đoạn 5 và mục 5.3 Bước A |
+| Môi trường | **Chỉ stack Supabase local** (Docker Desktop trên Windows 11, Intel Core Ultra 7 155H 16 nhân / 22 luồng, RAM 16 GB, Docker cấp 22 CPU / 7,5 GB). Không chạm Supabase Cloud hay Vercel (AGENTS.md §2) |
+| Người chạy | Agent (Claude Code), theo yêu cầu của chủ dự án |
+
+---
+
+## 1. Tóm tắt
+
+| Hạng mục | Kết quả | Mục tiêu | Đánh giá |
+|---|---|---|---|
+| Unit/contract/DB test (pgTAP, Deno, contract M03) | 676 + 41 + 114 passed, 0 failed | Không lỗi | ✅ Đạt |
+| Benchmark M03 T199 — `lookup_qr` p95 | **13,7 ms** | ≤ 300 ms | ✅ Đạt |
+| Benchmark M03 T199 — `publish` / `close` / `reopen` p95 | **1.097 / 1.201 / 1.155 ms** | ≤ 5.000 ms | ✅ Đạt |
+| Load test 20 → 50 VU, 3 phút, ~80.000 request | **0% lỗi**, p95 136–286 ms toàn kỳ | Không lỗi, không tràn DB pool | ✅ Đạt (DB pool 21/100) |
+| SLO độ trễ "≥ 99,5% request < 500 ms" dưới tải | 96–99,5% tùy endpoint và mức VU | ≥ 99,5% | ⚠️ Chưa đạt **trên máy local** — đuôi ~1,2 s nằm ngoài code ứng dụng (§4.3), cần đo lại trên cloud |
+| Health checks `/livez`, `/readyz` | 200 khi khỏe; **503** khi DB dừng (timeout 2 s); `/livez` vẫn 200 | Trung thực, không `200` kèm lỗi | ✅ Đạt |
+| Correlation ID + JSON log | 33.986/33.986 dòng log có `request_id` + `trace_id` + `duration_ms` | 100% | ✅ Đạt |
+| PWA — LCP (Mobile, Fast 3G, CPU 4×, tải lần đầu) | **6,0–9,3 s** | < 2,5 s | ❌ Chưa đạt |
+| PWA — CLS | **0,077–0,275** | 0 (design-system §4.3.2) | ❌ Chưa đạt — nguyên nhân chính: bong bóng Mila chèn vào luồng (§5.3) |
+| PWA — TBT (thay INP trong phòng lab) | 0–236 ms | INP < 200 ms | ✅ Chấp nhận được (INP cần đo trên người dùng thật) |
+| Offline: tải gói + mở lại khi mất mạng | Tải gói 3,2 s (Fast 3G); mở lại offline OK, CLS 0 | Không lỗi, CLS 0 | ✅ Đạt |
+| E2E `*-local-stack` | **2 test lỗi** do hiệu ứng nút lơ lửng (CI `local-stack` của `main` đỏ từ PR #105) | Xanh | ✅ Đã sửa trong cùng PR với báo cáo này (§6) |
+| Kiểm định cloud (Giai đoạn 5.2) | Chưa chạy | — | ⏸ Cần người vận hành cloud / URL Production (§7) |
+
+**Kết luận ngắn:** phía backend (Postgres, PostgREST, Edge Functions) **khỏe và còn rất nhiều dư địa** ở quy mô dữ liệu lớn: 0 lỗi, độ trễ trung vị vài chục ms, DB pool dùng 21%. Điểm yếu thật nằm ở **frontend lần tải đầu**: ảnh nặng (logo PNG 226 KB hiển thị cao 40 px, ảnh nền 259–286 KB) và **dịch bố cục do bong bóng Mila**. Cả hai đều sửa được bằng thay đổi nhỏ.
+
+---
+
+## 2. Công cụ và cách đo
+
+Máy không có k6, Autocannon và Lighthouse. Để **không cài thêm phụ thuộc** khi chưa được duyệt (AGENTS.md §6), các bước tương ứng được thay như sau:
+
+| Kế hoạch ghi | Đã dùng | Ghi chú |
+|---|---|---|
+| k6 / Autocannon | Script Node (`fetch` có sẵn), cùng kịch bản 20 → 35 → 50 VU, mỗi bậc 60 s | Trộn tải: `published_routes` 30%, `active_journey_snapshots` 20%, `lookup_qr` 30%, `session-intake` 10%, `health/readyz` 10% |
+| Lighthouse / DevTools | Playwright + Chrome DevTools Protocol: Pixel 7 (412×915), **CPU chậm 4×**, mạng **Fast 3G** (562 ms RTT, ~1,44 Mbps) và **Slow 3G** (2 s RTT, ~400 kbps) | Đo FCP, LCP (kèm phần tử LCP), CLS (kèm nguồn dịch), TBT, byte tải. **Không có điểm Lighthouse 0–100** |
+| `docker stats` + `pg_stat_activity` | Lấy mẫu mỗi 5 s trong load test | USE: CPU, RAM, kết nối Postgres |
+
+Bản build để đo PWA: `vite build` (production, `VITE_FEATURE_MASCOT=on`), phục vụ bằng `vite preview` (có gzip), trỏ vào stack local.
+
+Dữ liệu:
+- **API/DB:** `test_support.perf_world()` — 10 tuyến × 30 điểm dừng × 20 điểm tham quan (cùng bộ dữ liệu với T199). Mỗi snapshot hành trình ~**309 KB**.
+- **PWA:** 2 tuyến được xuất bản qua đúng luồng M03 bằng E2E `m01-local-stack` (V4, V10), có ảnh thật trong Storage. Bộ `perf_world` không dùng được cho PWA vì không khớp contract M01 (app báo "Hiện chưa có tuyến nào để chọn").
+
+Dữ liệu thử đã được dọn bằng `test_support.reset_m03()` sau khi đo.
+
+---
+
+## 3. Kiểm thử chức năng nền (mục 5.3, Bước A)
+
+| Lệnh | Kết quả |
+|---|---|
+| `supabase db reset` | OK |
+| `supabase test db` (pgTAP) | **15 file, 676 test — PASS** |
+| `deno test supabase/functions` | **41 passed, 0 failed** (gồm `health`) |
+| `M03_LOCAL_STACK=1 npx vitest run …supabaseAdminApi.contract.local.test.ts` | **114 passed, 19 skipped** |
+| `PW_LOCAL_STACK=1 npx playwright test --project=m03-local-stack` | **68 passed, 15 skipped** |
+| `--project=m01-local-stack` | 3 passed, **1 failed** (V17), 1 không chạy → **5/5 passed** sau bản sửa §6 |
+| `--project=m02-local-stack` | 1 passed, **1 failed** (V5), 7 không chạy → **9/9 passed** sau bản sửa §6 |
+
+---
+
+## 4. Backend
+
+### 4.1 Benchmark M03 — T199 (`test-results/m03-perf.json`)
+
+Bộ dữ liệu 10 tuyến × 30 điểm dừng × 20 điểm tham quan, 10 lần mỗi thao tác, 100 lần `lookup_qr`:
+
+| Thao tác | p95 | Mục tiêu | Kết quả |
+|---|---|---|---|
+| `lookup_qr` (du khách quét mã) | **13,7 ms** | ≤ 300 ms | ✅ (nhanh hơn mục tiêu ~22 lần) |
+| `open_publication_review` | 758 ms | — | — |
+| `publish_unit` (dựng lại 10 hành trình) | **1.097 ms** | ≤ 5.000 ms | ✅ |
+| `close_checkpoint` | **1.201 ms** | ≤ 5.000 ms | ✅ |
+| `reopen_checkpoint` | **1.155 ms** | ≤ 5.000 ms | ✅ |
+
+Sau benchmark có 310 snapshot hành trình.
+
+### 4.2 Load test 20 → 35 → 50 VU (3 phút)
+
+Chạy với Edge Runtime ở chế độ `per_worker` (xem §4.4). Tổng hợp cả kỳ:
+
+| Endpoint | Request | Req/s | Lỗi | p50 | p95 | p99 | Max |
+|---|---|---|---|---|---|---|---|
+| `GET published_routes` (10 tuyến) | 24.301 | 135,0 | **0%** | 40 ms | 175 ms | 1.412 ms | 2.242 ms |
+| `GET active_journey_snapshots` (309 KB) | 15.936 | 88,5 | **0%** | 30 ms | 159 ms | 1.396 ms | 2.229 ms |
+| `POST rpc/lookup_qr` | 23.914 | 132,8 | **0%** | 26 ms | 152 ms | 1.378 ms | 2.224 ms |
+| `POST functions/v1/session-intake` | 8.049 | 44,7 | **0%** | 62 ms | 241 ms | 1.530 ms | 4.354 ms |
+| `GET functions/v1/health/readyz` | 7.944 | 44,1 | **0%** | 64 ms | 286 ms | 1.489 ms | 2.255 ms |
+
+Theo từng bậc tải:
+
+| VU | Throughput | `published_routes` p95 / <500 ms | `lookup_qr` p95 / <300 ms | `session-intake` p95 / <500 ms |
+|---|---|---|---|---|
+| 20 | **490 req/s** | 47 ms / 99,33% | 29 ms / 99,44% | 110 ms / 98,44% |
+| 35 | **487 req/s** | 92 ms / 98,75% | 70 ms / 99,13% | 173 ms / 95,98% |
+| 50 | **357 req/s** | 296 ms / 97,01% | 264 ms / 96,15% | 351 ms / 96,09% |
+
+**USE (Postgres):** kết nối tối đa **21/100** (pool PostgREST), không có kết nối chờ; RAM ~250 MB. Không tràn pool.
+
+Ảnh chụp `docker stats` ở 50 VU:
+
+| Container | CPU | RAM |
+|---|---|---|
+| PostgREST | 371% | 154 MB |
+| Postgres | 325% | 249 MB |
+| Edge Runtime | 117% | **2,0 GB** |
+| Kong | 51% | 194 MB |
+
+Toàn bộ stack cùng chương trình tạo tải chạy chung một laptop, nên ở 50 VU **CPU của máy bão hòa**. Throughput giảm từ 490 xuống 357 req/s là do giới hạn của máy đo, không phải của ứng dụng.
+
+### 4.3 Vì sao p99 cao (~1,4 s) mà p95 thấp?
+
+- Phân bố độ trễ có **hai cụm**: tỷ lệ request dưới 300 ms gần bằng tỷ lệ dưới 500 ms. Request hoặc nhanh (vài chục ms), hoặc bị treo **~1,2–1,5 s**. Hiện tượng có ở mọi endpoint, kể cả GET thuần qua PostgREST, và đã xuất hiện từ 20 VU khi CPU còn thấp.
+- `duration_ms` do chính Edge Function ghi trong log JSON (33.986 dòng): `health` p99 **238 ms** (max 470 ms), `session-intake` p99 **248 ms** (max 609 ms, chỉ 5 request > 500 ms). Phía client cùng lúc thấy p99 1,4–1,5 s.
+- ⇒ Khoảng ~1,2 s thêm vào **nằm ngoài code ứng dụng**, ở chặng Kong / chuyển tiếp cổng của Docker Desktop trên Windows (giống thời gian chờ thử lại kết nối TCP). Đây là **giả thuyết có bằng chứng**, chưa chứng minh trọn vẹn.
+- **Hệ quả cho SLO:** trên máy local, SLO "≥ 99,5% request < 500 ms" chưa đạt (96–99,5%). Không thể kết luận cho Production. **Cần đo lại đuôi độ trễ trên Supabase Cloud** (§7), nơi không có tầng Docker Desktop.
+
+### 4.4 Edge Runtime local dùng chính sách `oneshot`
+
+`supabase/config.toml` không khai báo `[edge_runtime]`, nên CLI dùng mặc định `policy = "oneshot"`: mỗi request tạo một worker mới, tiện cho hot reload. Lần chạy đầu ở chế độ này, Edge Runtime **117% CPU, 2,1 GB RAM**, throughput 438 → 378 req/s.
+
+Khi tạm đổi sang `per_worker` (đúng khuyến nghị cho load test trong mẫu config của Supabase), throughput ở 20–35 VU tăng lên **576 / 555 req/s**. Thay đổi `config.toml` này **đã được hoàn nguyên**, không commit.
+
+**Đề xuất:** ghi vào kế hoạch §5.1 rằng load test local phải đặt `[edge_runtime] policy = "per_worker"`.
+
+---
+
+## 5. Frontend PWA
+
+Thiết bị giả lập Pixel 7, CPU chậm 4×. "Lần đầu" = không cache, không service worker. "Lần sau" = service worker và cache đã có.
+
+### 5.1 Lần đầu vào app (màn chọn ngôn ngữ)
+
+| Mạng | FCP | LCP | Phần tử LCP | CLS | TBT | Byte tải (JS / ảnh) |
+|---|---|---|---|---|---|---|
+| Fast 3G | 3,6 s | **7,6 s** | ảnh `logo-emblem.png` | 0,043 | 0 ms | 805 KB (280 / 513) |
+| Slow 3G | 11,5 s | **26,4 s** | ảnh `logo-emblem.png` | 0,043 | 0 ms | 805 KB |
+
+Hai tài nguyên lớn nhất: `background_mobile.jpg` **286 KB** và `logo-emblem.png` **226 KB**. Logo là PNG **480 × 412 px**, nhưng chỉ hiển thị cao **40 px** (`.logo` = `--space-8 + --space-2`).
+
+### 5.2 Từng màn, đã chọn ngôn ngữ, không cache (kiểu Lighthouse)
+
+| Mạng | Màn | FCP | LCP | Phần tử LCP | CLS | TBT | KB (JS / ảnh) |
+|---|---|---|---|---|---|---|---|
+| Fast 3G | Danh mục | 3,4 s | **9,3 s** | chữ bong bóng Mila | **0,275** | 106 ms | 627 (292 / 313) |
+| Fast 3G | Chi tiết tuyến | 3,7 s | **6,0 s** | tiêu đề `h1` | **0,149** | 236 ms | 843 (296 / 525) |
+| Fast 3G | Gợi ý tuyến | 3,5 s | **6,1 s** | tiêu đề `h1` | 0,077 | 52 ms | 846 (288 / 541) |
+| Slow 3G | Danh mục | 11,1 s | 25,7 s | chữ bong bóng Mila | 0,275 | 33 ms | 627 |
+| Slow 3G | Chi tiết tuyến | 11,4 s | 19,9 s | tiêu đề `h1` | 0,149 | 118 ms | 843 |
+| Slow 3G | Gợi ý tuyến | 11,2 s | 19,3 s | tiêu đề `h1` | 0,077 | 4 ms | 846 |
+
+Lần sau (service worker, Fast 3G):
+
+| Màn | FCP | LCP | CLS | KB tải qua mạng |
+|---|---|---|---|---|
+| Danh mục | 0,44 s | 4,2 s (chữ bong bóng Mila) | 0,274 | 8 |
+| Chi tiết tuyến | 0,51 s | **0,70 s** | 0,149 | 17 |
+| Gợi ý tuyến | 0,60 s | **1,24 s** | 0,076 | 263 (ảnh nền chưa precache) |
+
+Dung lượng JS:
+- JS + CSS khởi động (tham chiếu trực tiếp trong `index.html`): **648 KB thô, 201 KB gzip, 177 KB brotli**.
+- Toàn bộ chunk JS: 1.644 KB thô, 506 KB gzip.
+- Precache service worker: 126 file, 3,0 MB.
+
+Không có lỗi console ở bất kỳ màn nào khi online.
+
+### 5.3 Nguồn gây CLS
+
+| Màn | Thời điểm | Dịch chuyển | Nguyên nhân |
+|---|---|---|---|
+| Danh mục | ~1,2 s | Ô tìm kiếm và danh sách tuyến bị đẩy xuống ~105 px | Bong bóng lời thoại của Mila chèn vào đầu màn, không giữ chỗ trước |
+| Chi tiết tuyến | ~1,0 s | Ô Cảnh báo an toàn, khu nút "Bắt đầu" bị đẩy xuống ~153 px | Bong bóng Mila "Trước khi đi, bạn đọc kỹ phần Cảnh báo an toàn…" chèn vào |
+| Gợi ý tuyến | ~0,8 s | Cả form bị đẩy xuống ~105 px | Bong bóng Mila dưới tiêu đề |
+
+Ở Danh mục, **phần tử LCP là chữ trong bong bóng Mila** (`._text_1hvfl`, thuộc CSS `mascot`). Chữ hiện dần 30 ký tự/giây, nên LCP bị đẩy muộn theo, kể cả khi đã có cache (4,2 s).
+
+Trên mạng chậm, CLS Danh mục cộng dồn tới 0,275 vì còn thêm các lần dịch khác khi danh sách và ô tìm kiếm hiện sau khi dữ liệu về.
+
+### 5.4 Offline
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Tải gói offline tuyến "Bản Mường" (Fast 3G) | ✅ Xong trong **3,2 s**, 15 KB (gói thử nhỏ; gói thật nhiều ảnh sẽ lâu hơn theo dung lượng) |
+| Mất mạng → mở lại Chi tiết tuyến và Danh mục | ✅ App shell mở từ service worker, không trắng trang, hiện thông báo "Chưa tải được danh sách tuyến. Hãy kiểm tra kết nối và thử lại.", **CLS 0**. Chưa kiểm riêng phần dữ liệu đã lưu hiển thị kèm |
+| Lỗi console khi offline | 2 dòng `net::ERR_INTERNET_DISCONNECTED`: do trình duyệt tự ghi khi request mạng thất bại, không phải lỗi JavaScript; không có `pageerror` |
+
+---
+
+## 6. Observability: xác nhận khi chạy thật
+
+| Tiêu chí | Kiểm tra | Kết quả |
+|---|---|---|
+| #1 JSON Logs | Log `supabase functions serve` trong load test và `deno test` | ✅ 33.986/33.986 dòng là JSON một dòng, `timestamp` UTC `Z`, đủ `level`, `service`, `env`, `version`, `message`, `route`, `status`, `duration_ms` |
+| #2 Log Security | Đọc mẫu log lỗi `translate` (400/502) | ✅ Chỉ có `reason`, `error.type`, `error.message`; không có body, token, key |
+| #3 Correlation | Gửi `X-Request-Id: perf-check-…` và `traceparent` tới `/health/readyz` | ✅ Header trả về giữ nguyên `x-request-id`, `traceparent` mang cùng trace-id; dòng log có đúng `request_id` và `trace_id` đó |
+| #6 Health Checks | Gọi khi khỏe; tạm dừng container Postgres (`docker pause`) rồi gọi lại | ✅ Khỏe: `/livez` và `/readyz` → `200 {"status":"pass"}`. DB dừng: `/readyz` → **`503 {"status":"fail","checks":{"database":"timeout"}}`** sau 2,06 s, `/livez` vẫn `200`. DB chạy lại → `/readyz` về `200` |
+| #4, #5, #8, #9 | Metrics OTLP, Grafana, Alert, Sentry | ⏸ Cần endpoint/DSN trên cloud — chưa kiểm được ở local |
+
+### Lỗi phát hiện thêm: CI `local-stack` của `main` đỏ từ PR #105
+
+- **Triệu chứng:** V17 (m01) và V5 (m02) hết giờ ở `locator.click` nút "Bắt đầu" (`waiting for element to be visible, enabled and stable`). Lịch sử CI: job `local-stack` **thất bại ở mọi lần push lên `main` từ PR #105 tới PR #108**. Job này chỉ chạy khi push lên `main`, nên PR không phát hiện được.
+- **Nguyên nhân:** hiệu ứng lơ lửng của nút (CHG-AUDIO-2026-12-07-02) khiến nút không bao giờ "đứng yên". Bản sửa trước chỉ tắt hiệu ứng cho build `MODE e2e/fake`, trong khi các project `*-local-stack` chạy `npm run dev`.
+- **Bản sửa:** nhánh `fix/e2e-still-buttons-local-stack`, commit `2d06672`, cùng PR với báo cáo này. Điều kiện mới: `!__IS_PRODUCTION_BUILD__ && navigator.webdriver`. Production và người xem bằng mắt không bị ảnh hưởng.
+- **Đã kiểm:** `m01-local-stack` 5/5, `m02-local-stack` 9/9, `tsc` PASS, unit test `src/app` 73/73.
+
+---
+
+## 7. Chưa chạy được và việc cần làm tiếp
+
+### 7.1 Kiểm định cloud (Giai đoạn 5.2) — chưa chạy
+
+Theo AGENTS.md §2, deploy Edge Function, đặt secret và cấu hình Vercel/Supabase Cloud chỉ do người vận hành cloud hoặc chủ dự án thực hiện. Repo cũng không ghi địa chỉ Production cụ thể.
+
+| Việc | Ai làm |
+|---|---|
+| Deploy Edge Function `health` và các function đã cập nhật lên Supabase Cloud | Người vận hành cloud |
+| Đặt `SENTRY_DSN`, `APP_ENV=production`, `OTEL_EXPORTER_OTLP_ENDPOINT`; `VITE_SENTRY_DSN` trên Vercel | Người vận hành cloud / chủ dự án |
+| PageSpeed Insights / Lighthouse trên URL Vercel thật: `/`, `/routes/:id`, `/recommend` | Agent chạy được (chỉ đọc) nếu có URL và được đồng ý |
+| 20–30 request đọc tuần tự tới `published_routes` và `/health/readyz` từ mạng Việt Nam, so p99 với §4.3 | Agent chạy được (chỉ đọc) sau khi `health` được deploy |
+| Tra `request_id` trong Supabase Edge Logs; thử lỗi an toàn với Sentry; import dashboard và alert | Người vận hành cloud |
+
+### 7.2 Đề xuất cải thiện (theo ưu tiên)
+
+| # | Việc | Lý do / tác động dự kiến | Công sức |
+|---|---|---|---|
+| 1 | Merge bản sửa CI `local-stack` (§6), cùng PR với báo cáo này | `main` đang đỏ; mất lưới an toàn tích hợp thật | Rất nhỏ (đã có commit) |
+| 2 | **Giữ chỗ cho bong bóng Mila** (đặt chiều cao cố định cho slot, hoặc đặt bong bóng nổi bằng `position: absolute`) | CLS 0,077–0,275 → ~0. Đáp ứng design-system §4.3.2 ("CLS 0") và SLO; LCP Danh mục không còn phụ thuộc chữ hiện dần | Nhỏ–vừa; cần sửa design-system §9 và spec-Mascot nếu đổi vị trí |
+| 3 | **Thu nhỏ logo**: 480×412 PNG 226 KB → bản 2× (~96 px cao) WebP/PNG tối ưu (ước tính ~10–20 KB) | Phần tử LCP của lần đầu vào app; dự kiến cắt ~200 KB, LCP Fast 3G giảm vài giây | Nhỏ (agent được phép nén/đổi cỡ asset có sẵn — cần chủ dự án xác nhận vì logo không thuộc `assets/mascot/`) |
+| 4 | Nén ảnh nền `background_mobile.jpg` (286 KB), `background_recommend.jpg` (259 KB) sang WebP/AVIF, cỡ theo màn điện thoại | ~-400 KB ở lần đầu; ảnh nền Gợi ý tuyến hiện tải lại ở lần sau (263 KB) vì chưa vào precache | Nhỏ |
+| 5 | Ghi vào kế hoạch: load test local phải dùng `[edge_runtime] policy = "per_worker"` | Số đo Edge ở chế độ `oneshot` xấu hơn thực tế | Rất nhỏ |
+| 6 | Cân nhắc cài k6 và Lighthouse CI (hoặc chạy `npx lighthouse`) | Có điểm Lighthouse chuẩn và kịch bản tải chuẩn để so giữa các lần đo | Cần chủ dự án duyệt cài công cụ |
+| 7 | Chạy lại toàn bộ load test trên máy hoặc runner tách biệt khỏi stack (hoặc trên cloud) | Loại bỏ hiện tượng tranh CPU và đuôi ~1,2 s của Docker Desktop | Vừa |
+
+### 7.3 Cập nhật checklist của kế hoạch
+
+Mục **"Performance Targets"** ở §4 của kế hoạch nay có số liệu:
+- **T199 đạt.**
+- **Load test local không tràn DB pool.**
+- **Mobile Lighthouse chưa đạt:** LCP và CLS cần xử lý các mục 2–4 ở trên, rồi đo lại, kể cả trên URL Production.
+
+Tài liệu kế hoạch chưa được sửa trong lần chạy này.
+
+---
+
+## Phụ lục A — Lệnh đã chạy
+
+```powershell
+git checkout main; git pull                       # 0d36e8a
+npm ci                                            # đồng bộ node_modules với lockfile (thiếu @sentry/react sau PR #108)
+supabase start; supabase db reset; supabase test db
+deno test supabase/functions
+supabase functions serve --env-file supabase/functions/.env
+$env:M03_LOCAL_STACK='1'; npx vitest run src/modules/m03/api/supabaseAdminApi.contract.local.test.ts
+$env:PW_LOCAL_STACK='1'; npx playwright test --project=m03-local-stack --workers=1
+$env:PW_LOCAL_STACK='1'; npx playwright test --project=m01-local-stack --workers=1
+$env:PW_LOCAL_STACK='1'; npx playwright test --project=m02-local-stack --workers=1
+# Dữ liệu tải: select test_support.perf_world();  — dọn: select test_support.reset_m03();
+# Load test: node load.mjs (STAGE_S=60, 20→35→50 VU)
+# PWA: vite build --outDir dist-perf (VITE_FEATURE_MASCOT=on); vite preview --port 4180; node vitals.cjs
+```
+
+Script đo (`load.mjs`, `vitals.cjs`, `cls.cjs`) nằm trong thư mục tạm của phiên làm việc, không đưa vào repo. Có thể đưa vào `scripts/perf/` nếu muốn chạy lại định kỳ.
