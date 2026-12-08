@@ -14,6 +14,7 @@
   --journey-amber: var(--color-m01-amber);
 
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   padding: var(--space-4);
   background: var(--m02-surface);
@@ -29,13 +30,23 @@
   color: var(--journey-amber);
 }
 
-/* Tên tuyến: serif như tiêu đề màn, nhỏ hơn một bậc */
+/* Tên tuyến: serif như tiêu đề màn, tự co trên 1 dòng */
 .routeName {
+  --fit-max-size: var(--font-size-m01-route-title);
+  --fit-min-size: var(--font-size-route-fit-min);
+
   margin: 0;
+  min-width: 0;
+  overflow: hidden;
   font-family: var(--font-serif);
-  font-size: var(--font-size-m01-route-title);
+  font-size: max(var(--fit-min-size), calc(var(--fit-max-size) * var(--fit-scale, 1)));
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-heading);
+  white-space: nowrap;
+}
+
+.routeName[data-fit-wrap='true'] {
+  white-space: normal;
   overflow-wrap: anywhere;
 }
 

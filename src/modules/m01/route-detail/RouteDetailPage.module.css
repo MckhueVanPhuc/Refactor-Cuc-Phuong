@@ -5,6 +5,7 @@
  */
 .hero {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   justify-items: start;
   margin-bottom: var(--space-5);
@@ -28,19 +29,32 @@
   text-decoration: underline;
 }
 
-/* Tên tuyến: tiêu đề trang 28 px trên điện thoại, tối đa 36 px màn rộng (design-system §3) */
+/* Tên tuyến: tiêu đề trang tối đa 28 px trên điện thoại (36 px màn rộng), tự co để nằm gọn trên 1 dòng cho cả VI/EN */
 .title {
+  --fit-max-size: var(--font-size-page-heading);
+  --fit-min-size: var(--font-size-meta);
+
+  justify-self: stretch;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
   font-family: var(--font-serif);
-  font-size: var(--font-size-page-heading);
+  font-size: max(var(--fit-min-size), calc(var(--fit-max-size) * var(--fit-scale, 1)));
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-heading);
+  white-space: nowrap;
   color: var(--color-paper);
   text-shadow: 0 var(--space-1) var(--space-5) var(--color-m01-deep);
 }
 
+.title[data-fit-wrap='true'] {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
 @media (min-width: 48em) {
   .title {
-    font-size: calc(var(--font-size-page-heading) + var(--space-2));
+    --fit-max-size: calc(var(--font-size-page-heading) + var(--space-2));
   }
 }
 
@@ -146,20 +160,6 @@
 
 .fact .difficultyValue {
   color: var(--color-m01-amber);
-}
-
-/* Cảnh báo an toàn: hổ phách làm nền với chữ ink (§5.3), nổi bật nhất trang */
-.safety {
-  display: grid;
-  gap: var(--space-2);
-  padding: var(--space-4) var(--space-5);
-  color: var(--color-m01-ink);
-  background: var(--color-m01-amber);
-  border-radius: var(--radius-lg);
-}
-
-.safety .sectionTitle {
-  color: var(--color-m01-ink);
 }
 
 .section {
