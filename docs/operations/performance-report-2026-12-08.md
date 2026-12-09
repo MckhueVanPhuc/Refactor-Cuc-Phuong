@@ -26,7 +26,7 @@
 | PWA — TBT (thay INP trong phòng lab) | 0–236 ms | INP < 200 ms | ✅ Chấp nhận được (INP cần đo trên người dùng thật) |
 | Offline: tải gói + mở lại khi mất mạng | Tải gói 3,2 s (Fast 3G); mở lại offline OK, CLS 0 | Không lỗi, CLS 0 | ✅ Đạt |
 | E2E `*-local-stack` | **2 test lỗi** do hiệu ứng nút lơ lửng (CI `local-stack` của `main` đỏ từ PR #105) | Xanh | ✅ Đã sửa (PR #109); CI `main` xanh cả `local-stack` sau merge |
-| Kiểm định cloud (Giai đoạn 5.2, chạy 2026-12-09) | Health, correlation, log JSON trên cloud ✅; server p95 48–120 ms ✅; Sentry web chưa nhận do DSN sai; ảnh nội dung nguyên cỡ làm Danh mục tải 4,5 MB | — | ⚠️ Xem **§8** |
+| Kiểm định cloud (Giai đoạn 5.2, chạy 2026-12-09) | Health, correlation, log JSON trên cloud ✅; server p95 48–120 ms ✅; Sentry web nhận lỗi thử ✅ (sau khi sửa DSN); ảnh nội dung nguyên cỡ làm Danh mục tải 4,5 MB ❌ | — | ⚠️ Xem **§8** |
 
 **Kết luận ngắn:** phía backend (Postgres, PostgREST, Edge Functions) **khỏe và còn rất nhiều dư địa** ở quy mô dữ liệu lớn: 0 lỗi, độ trễ trung vị vài chục ms, DB pool dùng 21%. Điểm yếu thật nằm ở **frontend lần tải đầu**: ảnh nặng (logo PNG 226 KB hiển thị cao 40 px, ảnh nền 259–286 KB) và **dịch bố cục do bong bóng Mila**. Cả hai đều sửa được bằng thay đổi nhỏ.
 
@@ -265,7 +265,7 @@ Không ghi Project Ref, khóa hay URL có token vào báo cáo.
 | #3 Correlation | Gửi `X-Request-Id: verify-2026-12-09-01` | ✅ Phản hồi trả lại đúng `x-request-id` và có `traceparent` (do gateway Supabase sinh) |
 | #1 JSON Logs | Supabase Dashboard → Edge Functions → health → Logs | ✅ Dòng log JSON có `"env":"production"`, `request_id`, `trace_id`, `duration_ms` |
 | Cache header Vercel | `curl -I` | ✅ `/assets/*`: `public, max-age=31536000, immutable`, nén **Brotli**; HTML: `no-cache` |
-| #9 Error Tracker (web) | Console trang Production | ❌ **`VITE_SENTRY_DSN` trên Vercel đang là chuỗi `DSN 1`** (nhãn, không phải DSN); console báo `Invalid Sentry Dsn`. Sentry web chưa nhận lỗi nào |
+| #9 Error Tracker (web) | Lỗi thử `setTimeout(() => { throw new Error('sentry-verify-2026-12-09') })` trên trang Production | ✅ Sau khi sửa DSN (lúc đầu `VITE_SENTRY_DSN` là chuỗi `DSN 1`): Sentry nhận issue, `environment: production`, release `0.1.0`, có stack trace và Trace ID, URL không có query/token, **Users: 0** (không định danh người dùng). Console trang chủ không còn lỗi. Stack trace trỏ vào file đã nén vì chưa có source map (P7) |
 | #9 Error Tracker (Edge) | — | ⏸ Đã đặt `SENTRY_DSN`; chưa có cách gây lỗi thử an toàn |
 
 ### 8.2 Độ trễ API (30 request tuần tự, mỗi request mở kết nối TLS mới)
@@ -308,10 +308,11 @@ Lần sau (service worker, Fast 3G): Danh mục LCP 6,1 s; Chi tiết tuyến **
 | # | Phát hiện | Tác động | Đề xuất |
 |---|---|---|---|
 | P1 | **Ảnh nội dung dùng nguyên cỡ gốc.** Ảnh đại diện thẻ tuyến tới **1,88 MB** (thêm 874, 416, 313 KB…), trong khi chỉ hiển thị nhỏ trên thẻ. M03 cho tải ảnh tới 2 MB và không đổi cỡ (`IMAGE_MAX_MB = 2`) | Danh mục Slow 3G tải 4,5 MB, LCP 45,8 s. Gói offline 4,6 MB. Tốn dữ liệu di động của du khách | **Nén và đổi cỡ ảnh ngay khi quản trị viên tải lên ở M03** (ví dụ WebP, cạnh dài ≤ 1600 px, kèm bản nhỏ cho thẻ tuyến), rồi xử lý lại ảnh đã có. Là thay đổi hành vi M03 (FR-M03-004) → cần change brief. Image Transformations của Supabase cần gói trả phí |
-| P2 | **`VITE_SENTRY_DSN` trên Vercel là `DSN 1`** | Sentry web không nhận lỗi; console mọi trang có `Invalid Sentry Dsn` | Chủ dự án sửa giá trị thành DSN thật của project web, rồi Redeploy |
-| P3 | **Bundle công khai chứa giá trị `VITE_VERCEL_*`**: tài khoản và tên người commit, commit message, chủ repo, Vercel project ID, cấu hình observability | Lộ thông tin nội bộ (không phải secret) | (a) Tắt "Automatically expose System Environment Variables" trong Vercel; (b) `src/shared/config/env.ts` chỉ đọc từng biến cần dùng thay vì truyền nguyên `import.meta.env`, để Vite không đóng gói các biến còn lại |
+| P2 | ~~`VITE_SENTRY_DSN` trên Vercel là `DSN 1`~~ | — | ✅ **Đã sửa 2026-12-09**, đã xác nhận bằng lỗi thử |
+| P3 | **Bundle công khai chứa giá trị `VITE_VERCEL_*`** (kiểm lại sau khi redeploy: vẫn còn 19 biến): tài khoản và tên người commit, commit message, chủ repo, Vercel project ID, cấu hình observability | Lộ thông tin nội bộ (không phải secret) | (a) Tắt "Automatically expose System Environment Variables" trong Vercel; (b) `src/shared/config/env.ts` chỉ đọc từng biến cần dùng thay vì truyền nguyên `import.meta.env`, để Vite không đóng gói các biến còn lại |
 | P4 | TBT trên Production cao hơn local (658–842 ms ở Danh mục, Chi tiết tuyến) | Trang phản hồi chạm chậm hơn trên máy yếu | Theo dõi sau khi sửa P2; xem lại thời điểm nạp `errorTracker` (33 KB) và script analytics |
 | P5 | Cảnh báo khi deploy `session-intake`: *"Specifying import_map through flags is no longer supported"* | Không ảnh hưởng hiện tại; có thể lỗi ở CLI sau này | Bỏ `import_map` trong `[functions.session-intake]` của `supabase/config.toml`, dùng `deno.json` |
+| P7 | Stack trace trên Sentry trỏ vào JS đã nén (`errorTracker-*.js:2:73854`) | Khó đọc vị trí lỗi trong mã nguồn | Tải source map lên Sentry lúc build Production (không phục vụ source map công khai) |
 | P6 | Dashboard Grafana truy vấn `http_requests_total`, nhưng Edge chỉ đẩy trace OTLP (`/v1/traces`), không có endpoint `/metrics` | Các ô RED của Edge trên dashboard sẽ trống | Thêm đẩy metric qua OTLP (`/v1/metrics`), hoặc đổi dashboard sang span-metrics |
 
 Khoảng 15 lượt tải trang của bot đo lường (2026-12-09) có thể xuất hiện trong Vercel Speed Insights hôm đó.
