@@ -99,3 +99,39 @@ Deno.test('runInBackground: dùng EdgeRuntime.waitUntil khi có; tác vụ lỗi
   // Không có runtime: vẫn chạy, không ném
   runInBackground(Promise.resolve('ok'), undefined);
 });
+
+Deno.test('exportOtlpTrace: span gốc (không parentSpanId), span cha ghi vào app.parent_span_id', async () => {
+  const { exportOtlpTrace } = await import('./telemetry.ts');
+  const bodies: string[] = [];
+  const fakeFetch = ((url: string, init: RequestInit) => {
+    bodies.push(`${url} ${String(init.body)}`);
+    return Promise.resolve(new Response(null, { status: 200 }));
+  }) as unknown as typeof fetch;
+  await exportOtlpTrace(
+    {
+      service: 'health',
+      method: 'GET',
+      route: '/health/readyz',
+      status: 200,
+      startTimeMs: 1_800_000_000_000,
+      endTimeMs: 1_800_000_000_050,
+      correlation: {
+        requestId: 'req-1',
+        traceId: '0af7651916cd43dd8448eb211c80319c',
+        parentSpanId: 'b7ad6b7169203331',
+        spanId: '1683a1f975214f60',
+        traceparent: '00-0af7651916cd43dd8448eb211c80319c-1683a1f975214f60-01',
+      },
+    },
+    fakeFetch,
+    env({ OTEL_EXPORTER_OTLP_ENDPOINT: 'https://otlp.example/otlp' }),
+  );
+  assertEquals(bodies.length, 1);
+  assert(bodies[0]!.startsWith('https://otlp.example/otlp/v1/traces '));
+  const payload = JSON.parse(bodies[0]!.slice(bodies[0]!.indexOf(' ') + 1));
+  const span = payload.resourceSpans[0].scopeSpans[0].spans[0];
+  assertEquals(span.parentSpanId, undefined);
+  assertEquals(span.traceId, '0af7651916cd43dd8448eb211c80319c');
+  assertEquals(span.name, 'GET /health/readyz');
+  assert(span.attributes.some((a: { key: string; value: { stringValue?: string } }) => a.key === 'app.parent_span_id' && a.value.stringValue === 'b7ad6b7169203331'));
+});

@@ -140,14 +140,15 @@ export async function exportOtlpTrace(
     correlation: CorrelationContext;
   },
   fetchFn: typeof fetch = fetch,
+  env: EnvReader = readEnv,
 ): Promise<void> {
-  const endpoint = readEnv('OTEL_EXPORTER_OTLP_ENDPOINT')?.replace(/\/+$/, '');
+  const endpoint = env('OTEL_EXPORTER_OTLP_ENDPOINT')?.replace(/\/+$/, '');
   if (!endpoint) return;
 
   const route = normalizeRouteLabel(input.route);
-  const env = readEnv('APP_ENV') ?? readEnv('ENVIRONMENT') ?? 'local';
-  const version = readEnv('APP_VERSION') ?? '0.1.0';
-  const headers = otlpHeaders(readEnv('OTEL_EXPORTER_OTLP_HEADERS'));
+  const environment = env('APP_ENV') ?? env('ENVIRONMENT') ?? 'local';
+  const version = env('APP_VERSION') ?? '0.1.0';
+  const headers = otlpHeaders(env('OTEL_EXPORTER_OTLP_HEADERS'));
 
   const payload = {
     resourceSpans: [
@@ -156,7 +157,7 @@ export async function exportOtlpTrace(
           attributes: [
             { key: 'service.name', value: { stringValue: input.service } },
             { key: 'service.version', value: { stringValue: version } },
-            { key: 'deployment.environment.name', value: { stringValue: env } },
+            { key: 'deployment.environment.name', value: { stringValue: environment } },
           ],
         },
         scopeSpans: [
@@ -166,7 +167,9 @@ export async function exportOtlpTrace(
               {
                 traceId: input.correlation.traceId,
                 spanId: input.correlation.spanId,
-                ...(input.correlation.parentSpanId ? { parentSpanId: input.correlation.parentSpanId } : {}),
+                // Không khai span cha: span cha thường do gateway Supabase sinh và không bao giờ được gửi tới Tempo, làm
+                // trace hiện "<root span not yet received>" (Grafana 2026-12-11). Giữ traceId để tra chéo log; span cha ghi
+                // vào thuộc tính `app.parent_span_id`.
                 name: `${input.method.toUpperCase()} ${route}`,
                 kind: 2,
                 startTimeUnixNano: msToUnixNano(input.startTimeMs),
@@ -176,6 +179,9 @@ export async function exportOtlpTrace(
                   { key: 'http.route', value: { stringValue: route } },
                   { key: 'http.response.status_code', value: { intValue: input.status } },
                   { key: 'app.request_id', value: { stringValue: input.correlation.requestId } },
+                  ...(input.correlation.parentSpanId
+                    ? [{ key: 'app.parent_span_id', value: { stringValue: input.correlation.parentSpanId } }]
+                    : []),
                 ],
                 status: { code: input.status >= 500 ? 2 : 1 },
               },
