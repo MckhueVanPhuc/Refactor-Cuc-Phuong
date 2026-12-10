@@ -81,4 +81,17 @@ export function parseEnv(raw: Record<string, unknown>, isProductionBuild: boolea
   };
 }
 
-export const env: AppEnv = parseEnv(import.meta.env, IS_PRODUCTION_BUILD);
+// Chỉ truyền đúng các biến schema dùng, KHÔNG truyền nguyên `import.meta.env`: Vite thay từng biến được gọi tên, còn
+// truyền cả object thì nhúng MỌI biến `VITE_*` vào bundle công khai — gồm `VITE_VERCEL_*` do Vercel tự thêm (tên và tài
+// khoản người commit, commit message, project ID). Báo cáo hiệu năng 2026-12-08 §8.4 P3.
+export const env: AppEnv = parseEnv(
+  {
+    VITE_SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL,
+    VITE_SUPABASE_PUBLISHABLE_KEY: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+    VITE_APP_VERSION: import.meta.env.VITE_APP_VERSION,
+    VITE_QR_PUBLIC_BASE_URL: import.meta.env.VITE_QR_PUBLIC_BASE_URL,
+    VITE_FEATURE_MASCOT: import.meta.env.VITE_FEATURE_MASCOT,
+    VITE_SENTRY_DSN: import.meta.env.VITE_SENTRY_DSN,
+  },
+  IS_PRODUCTION_BUILD,
+);

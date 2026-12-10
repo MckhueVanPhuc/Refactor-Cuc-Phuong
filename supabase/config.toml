@@ -51,10 +51,10 @@ enable_confirmations = false
 verify_jwt = false
 
 # Edge nhận phiên của du khách: gọi bằng publishable key, không phải JWT; bật verify sẽ làm mọi bản ghi bị 401
-# (tasks M03 T195; session-intake-contract §1). Import map ánh xạ `zod` cho bản sao schema ở functions/_shared
+# (tasks M03 T195; session-intake-contract §1). `zod` của bản sao schema ở functions/_shared được ánh xạ bằng
+# functions/session-intake/deno.json (Supabase CLI không còn nhận cờ import_map; báo cáo hiệu năng 2026-12-08 §8.4 P5)
 [functions.session-intake]
 verify_jwt = false
-import_map = "./functions/deno.json"
 
 # Edge dịch vi → en theo yêu cầu cho editor M03: function tự xác minh JWT và AdminAccount ACTIVE như admin-accounts
 # (spec-AI_integration BR-AI-08; specs/004-ai-translation contracts/translate-contract.md §1). Khóa Gemini đọc từ
