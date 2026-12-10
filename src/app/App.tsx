@@ -3,6 +3,7 @@ import { RouterProvider } from 'react-router';
 import { registerM02BusyCheck } from '../modules/m02/pwa/registerBusy';
 import { buttonFx, useMotionAttributes } from '../shared/motion/index';
 import { setMusicActive, startBackgroundMusic, startSoundEffects } from '../shared/music/index';
+import { whenIdle } from './analytics/whenIdle';
 import { loadMascotHost } from './mascot/loadHost';
 import { UpdatePrompt } from './pwa/UpdatePrompt';
 import { createAppRouter } from './router';
@@ -39,9 +40,12 @@ export function App() {
       void import('../modules/m02/testing/e2eHooks').then((hooks) => hooks.registerM02TestHooks());
     }
     // Số liệu vận hành và error tracker chỉ ở build Production; import() động để không vào bundle khác; lỗi nạp không ảnh hưởng app (T210; CHG-OBS-2026-12-08-01)
+    // Hoãn tới lúc trình duyệt rảnh (tối đa 3 s) để không tăng TBT lúc trang đang dựng (báo cáo hiệu năng §8.4 P4)
     if (__IS_PRODUCTION_BUILD__) {
-      void import('./analytics/startAnalytics').then((analytics) => analytics.startAnalytics()).catch(() => undefined);
-      void import('./analytics/errorTracker').then((tracker) => tracker.startErrorTracker()).catch(() => undefined);
+      whenIdle(() => {
+        void import('./analytics/startAnalytics').then((analytics) => analytics.startAnalytics()).catch(() => undefined);
+        void import('./analytics/errorTracker').then((tracker) => tracker.startErrorTracker()).catch(() => undefined);
+      });
     }
     void import('./pwa/registerServiceWorker').then((sw) => sw.registerServiceWorker());
     // M01: candidate gói mồ côi của tab đã đóng giữa lúc tải → thao tác lỗi (research M01 R-08)

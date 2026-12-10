@@ -2,11 +2,19 @@ import { readFileSync } from 'node:fs';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { sentryVitePlugin } from '@sentry/vite-plugin';
 import pkg from './package.json' with { type: 'json' };
 
 // Production chỉ khi Vercel build môi trường production; mọi build khác giữ dấu
 // "BẢN THỬ" trên ảnh QR (research R-13, fail-safe).
 const isProductionBuild = process.env.VERCEL_ENV === 'production';
+
+// Source map cho Sentry (báo cáo hiệu năng 2026-12-08 §8.4 P7): chỉ build Production có đủ SENTRY_AUTH_TOKEN,
+// SENTRY_ORG, SENTRY_PROJECT (biến build trên Vercel, không có tiền tố VITE_ nên không vào bundle). Source map `hidden`
+// (không chèn sourceMappingURL), tải lên Sentry kèm debug ID rồi xóa mọi `.map` khỏi dist trước khi deploy: mã nguồn
+// không công khai. Thiếu biến → không sinh source map, build như cũ.
+const sentryUpload =
+  isProductionBuild && Boolean(process.env.SENTRY_AUTH_TOKEN && process.env.SENTRY_ORG && process.env.SENTRY_PROJECT);
 
 // Tên chunk theo thư mục nguồn (`m01-catalog`, `m03-auth`…) để precache loại được phần chỉ online của M03
 // (research M01 R-14; M03 R-24) mà không phải liệt kê từng màn. Chunk màn lazy lấy tên theo module của màn
@@ -104,10 +112,26 @@ export default defineConfig(({ mode }) => {
           clientsClaim: true,
           // Không runtime-cache Supabase API, Auth, response quản trị hay media đã ký (constitution VI)
           runtimeCaching: [],
+          // Không sinh sw.js.map / workbox-*.js.map (chỉ có khi build bật source map cho Sentry; §8.4 P7)
+          sourcemap: false,
         },
       }),
+      // Phải đứng cuối danh sách plugin (hướng dẫn của Sentry)
+      ...(sentryUpload
+        ? sentryVitePlugin({
+            // sentryUpload chỉ true khi cả ba biến đều có
+            org: process.env.SENTRY_ORG!,
+            project: process.env.SENTRY_PROJECT!,
+            authToken: process.env.SENTRY_AUTH_TOKEN!,
+            telemetry: false,
+            // Debug ID ghép file JS với source map; không cần tạo release trên Sentry
+            release: { create: false, finalize: false, inject: false },
+            sourcemaps: { filesToDeleteAfterUpload: ['./dist/**/*.map'] },
+          })
+        : []),
     ],
     build: {
+      sourcemap: sentryUpload ? 'hidden' : false,
       rolldownOptions: {
         output: {
           chunkFileNames: (chunk) => {
