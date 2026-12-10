@@ -317,6 +317,39 @@ Lần sau (service worker, Fast 3G): Danh mục LCP 6,1 s; Chi tiết tuyến **
 
 Khoảng 15 lượt tải trang của bot đo lường (2026-12-09) có thể xuất hiện trong Vercel Speed Insights hôm đó.
 
+## 9. Cập nhật 2026-12-10: P3–P7 đã sửa và xác nhận trên Production
+
+Sửa ở PR #112 (P3–P7) và #113 (bỏ lỗi `Failed to create deploy: 404` của plugin Sentry trong log build Vercel); P1 tạm gác theo chủ dự án (tốc độ ảnh thẻ đã ổn hơn).
+
+**Deploy Edge Function lần này do agent chạy** theo chỉ định của chủ dự án trong chat 2026-12-10 (AGENTS.md §2: người vận hành cloud do chủ dự án chỉ định). Chỉ chạy `supabase functions deploy` cho `health`, `session-intake`, `admin-accounts`, `translate`; không đụng database, migration hay secret. Mọi kiểm tra sau deploy đều không ghi dữ liệu.
+
+| # | Sửa | Xác nhận trên Production |
+|---|---|---|
+| P3 | `env.ts` chỉ đọc 6 biến cần dùng | ✅ Bundle chứa **0** biến `VITE_VERCEL_*` (trước: 19), không còn tên người commit hay SHA |
+| P4 | Nạp Sentry và analytics khi trình duyệt rảnh (≤ 3 s) | ✅ Đo trước khi sửa: TBT trung vị 397 → 283 ms khi bỏ hai nhóm script khỏi lúc dựng trang. Sentry vẫn nhận lỗi sau khi nạp |
+| P5 | Bỏ `import_map`; `functions/session-intake/deno.json` | ✅ Deploy không còn cảnh báo; payload sai → `422 {"result":"INVALID"}` (zod nạp đúng) |
+| P6 | Edge đẩy metric OTLP `/v1/metrics`; telemetry chạy qua `EdgeRuntime.waitUntil` | ✅ Kiểm bằng bộ nhận OTLP giả ở local (5 request → 5 trace + 5 lần gửi metric). Trên cloud chưa đặt `OTEL_EXPORTER_OTLP_ENDPOINT` nên chưa gửi |
+| P7 | Source map tải lên Sentry khi build Production (debug ID), xóa `.map` trước deploy | ✅ Sentry có artifact bundle (196 file mỗi bản); `.map` trên Production trả **404**; lỗi thử có stack trace ghép về file gốc (`…/@sentry/browser/build/npm/esm/prod/helpers.js:70:14 in sentryWrapped`) |
+
+Sau deploy (2026-12-10): `/health/readyz` `200` có `x-request-id`; `/health/livez` `200`; `admin-accounts`, `translate` không token → `401`.
+
+### 9.1 Bảng chấm 10 tiêu chí (cập nhật)
+
+| # | Tiêu chí | Trạng thái |
+|---|---|---|
+| 1 | JSON Logs | ✅ |
+| 2 | Log Security | ✅ |
+| 3 | Correlation ID | ✅ |
+| 4 | RED/USE Metrics | ⚠️ Code đã đẩy metric; chờ đặt `OTEL_EXPORTER_OTLP_ENDPOINT` và nối Supabase Metrics API |
+| 5 | Golden Signals Dashboard | ⏸ Chờ import lên Grafana |
+| 6 | Health Checks | ✅ |
+| 7 | SLI/SLO | ✅ |
+| 8 | Symptom Alerts | ⏸ Chờ import lên Grafana |
+| 9 | Error Tracker | ✅ Web (có source map); Edge đã đặt DSN và gửi qua `waitUntil`, chưa có lỗi thật để quan sát |
+| 10 | Log Retention | ✅ |
+
+**7/10 đạt**; #4, #5, #8 chỉ còn phần cấu hình Grafana Cloud (người vận hành cloud), không còn việc code.
+
 ## Phụ lục A — Lệnh đã chạy
 
 ```powershell
