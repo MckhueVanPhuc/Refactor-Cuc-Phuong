@@ -124,8 +124,9 @@ export default defineConfig(({ mode }) => {
             project: process.env.SENTRY_PROJECT!,
             authToken: process.env.SENTRY_AUTH_TOKEN!,
             telemetry: false,
-            // Debug ID ghép file JS với source map; không cần tạo release trên Sentry
-            release: { create: false, finalize: false, inject: false },
+            // Debug ID ghép file JS với source map; không cần tạo release trên Sentry. Không tạo deploy/commit cho
+            // release: trên Vercel plugin tự tạo deploy cho release không tồn tại → log lỗi 404 (build 2026-12-10)
+            release: { create: false, finalize: false, inject: false, deploy: false, setCommits: false },
             sourcemaps: { filesToDeleteAfterUpload: ['./dist/**/*.map'] },
           })
         : []),
