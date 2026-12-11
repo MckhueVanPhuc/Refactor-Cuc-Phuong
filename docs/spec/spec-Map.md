@@ -1,0 +1,210 @@
+# Spec Document: Park Map — Bản đồ VQG Cúc Phương cho màn du khách M01 và M02
+
+| Field | Value |
+|---|---|
+| Module | Park Map (năng lực bản đồ tham khảo đồng hành trên màn du khách M01 và M02) |
+| Version | 1.0 |
+| Status | Behavioral baseline — Change Brief [CHG-MAP-2026-12-11-01](../../specs/015-park-map/change-brief-CHG-MAP-2026-12-11-01.md) APPROVED 2026-12-11 (còn chờ người thực hiện điền danh sách tọa độ 11 điểm ở §5.3 trước khi code) |
+| Last updated | 2026-12-11 |
+| Consumers | Visitor web app: màn du khách M01 và M02 (ẩn ở `/admin/*`, màn chọn ngôn ngữ lần đầu, `INTRO` overlay của Mila, lúc camera quét QR đang mở và lúc có hộp thoại) |
+| Depends on | spec-M01 v3.2 và spec-M02 v3.8 (đọc `LanguagePreference`, `PlaySession` `DANG_DIEN_RA`, `CheckpointVisit`) |
+| MVP priority | Could (quyết định 2026-12-11; ghi nhận trong `MVP-Scope.md` §3.8) |
+
+Tài liệu này đặc tả năng lực **Bản đồ VQG Cúc Phương (Park Map)**: một nút bong bóng bản đồ kéo thả, lấp ló ở mép màn hình trên các màn du khách M01 và M02. Khi mở, bản đồ hiển thị toàn khu vực Vườn Quốc gia Cúc Phương cùng ~11 điểm dừng cấu hình tĩnh, chạy **100% offline** sau lần mở app đầu tiên, đồng bộ trạng thái đã quét QR từ phiên M02 đang chạy, và cho phép du khách chủ động bật định vị GPS cục bộ trên thiết bị. Bản đồ chỉ mang tính tham khảo; nó không thay đổi luật, contract, entity, trạng thái hay quyền của `spec-M01`, `spec-M02` hoặc `spec-M03`, không lưu hay gửi tọa độ du khách ra khỏi thiết bị, và QR vẫn là cơ chế check-in duy nhất.
+
+Các quyết định nghiệp vụ do chủ dự án chốt được ghi tại §7.
+
+## 1. Purpose and scope
+
+Du khách đi rừng Cúc Phương cần một bản đồ trực quan để định hướng tổng thể vị trí các điểm dừng trong Vườn, biết mình đang ở đâu (nếu bật GPS) và nhìn thấy các điểm đã quét QR ngay cả khi vào sâu trong rừng mất hoàn toàn sóng di động.
+
+Trong phạm vi:
+
+- Một nút tròn (bong bóng bản đồ) nổi trên màn du khách M01/M02, kéo thả theo mép, tự thu lấp ló sau 3 giây, áp dụng quy tắc 2 chạm khi đang lấp ló, và hiển thị chấm báo nhỏ khi có điểm dừng mới được quét lần đầu trong phiên.
+- Màn bản đồ toàn màn hình phủ lên màn đang xem, đóng bằng nút Đóng hoặc nút Back của thiết bị mà vẫn giữ nguyên trạng thái màn cũ.
+- Bản đồ nền vector vùng VQG Cúc Phương (dữ liệu OpenStreetMap) đóng gói sẵn để chạy **100% offline** cho mọi du khách ngay từ lần mở đầu tiên, không gọi máy chủ bản đồ bên ngoài lúc chạy.
+- Hiển thị cố định toàn bộ ~11 điểm dừng từ danh sách tĩnh ở frontend; khớp trạng thái đã quét theo **tên tiếng Việt** của điểm dừng trong phiên M02 hiện tại.
+- Hiệu ứng sáng và sóng lan 2–3 nhịp **chỉ một lần duy nhất** cho mỗi điểm dừng ở mã QR bất kỳ đầu tiên tạo ra lượt ghé của điểm dừng đó.
+- Định vị GPS cục bộ theo yêu cầu (mặc định tắt), chỉ chạy khi bản đồ đang mở, thông báo ngắn nếu vị trí nằm ngoài vùng VQG Cúc Phương, không lưu trữ và không gửi đi đâu.
+
+Ngoài phạm vi:
+
+- Mọi thay đổi đối với luật, contract, entity, database, `JourneySnapshot` hay giao diện quản trị `spec-M03`.
+- Hiển thị trạng thái tạm đóng (`TEMPORARILY_CLOSED`) của điểm dừng trên bản đồ (bản đồ tĩnh không đọc dữ liệu live từ M03; thông báo tạm đóng vẫn hiển thị khi quét QR theo `spec-M02` §3 US-M02-08).
+- Vẽ đường đi theo tuyến, chỉ đường từng bước (turn-by-turn navigation), cảnh báo khi đến gần điểm (geofence), hoặc tự động check-in bằng GPS.
+- Lưu lịch sử vị trí GPS hoặc gửi tọa độ lên máy chủ / analytics / công cụ theo dõi lỗi.
+- Mở thẳng nội dung thuyết minh điểm tham quan từ thẻ điểm trên bản đồ.
+- Nút thu phóng `+/-` (du khách dùng thao tác tay hai ngón, chạm hai lần hoặc nút Toàn cảnh).
+- Mila xuất hiện bên trong màn bản đồ.
+
+## 2. Actors
+
+| Actor | Type | Responsibilities |
+|---|---|---|
+| Du khách (có phiên) | Primary | Kéo/mở bong bóng bản đồ, xem các điểm dừng và trạng thái đã quét QR của phiên đang chạy, bật/tắt GPS tùy chọn. |
+| Du khách tự do / chưa chọn tuyến | Primary | Xem bản đồ VQG Cúc Phương, vị trí các điểm dừng và GPS (không có điểm nào sáng vì không có phiên đang chạy). |
+| Hệ thống bản đồ | System | Quản lý bong bóng, tải nền bản đồ offline từ bộ nhớ app, đọc lượt ghé M02 (read-only), khớp tên điểm dừng và hiển thị GPS cục bộ. |
+| M01, M02 | Internal modules | Cung cấp `LanguagePreference`, `PlaySession` (`DANG_DIEN_RA`), `CheckpointVisit` và phát tín hiệu ẩn khi mở màn chọn ngôn ngữ, hộp thoại, camera quét QR hoặc overlay giới thiệu Mila. |
+
+## 3. User scenarios and acceptance criteria
+
+### US-MAP-01 — Bong bóng bản đồ kéo thả, lấp ló và 2 chạm
+
+1. Bong bóng bản đồ hiển thị dưới dạng nút tròn có biểu tượng bản đồ trên các màn du khách M01/M02.
+2. Du khách có thể kéo thả bong bóng bằng một ngón tay trong vùng an toàn giữa thanh app trên và thanh tab dưới; khi thả tay, bong bóng tự hút vào mép trái hoặc phải gần nhất và lưu vị trí trên trình duyệt.
+3. Không có thao tác kéo để tắt hẳn bong bóng.
+4. Sau 3 giây không tương tác, bong bóng tự thu vào mép để chỉ lộ khoảng một nửa (trạng thái lấp ló).
+5. Khi đang lấp ló:
+   - Chạm lần 1 (di chuyển dưới `8 px`) làm bong bóng hiện đầy đủ trở lại và đặt lại bộ đếm 3 giây (chưa mở bản đồ).
+   - Chạm lần 2 khi đang hiện đầy đủ sẽ mở màn bản đồ.
+   - Kéo trực tiếp từ trạng thái lấp ló sẽ làm bong bóng hiện đầy đủ và di chuyển theo tay ngay.
+6. Bong bóng tự động ẩn ở: `/admin/*`, màn chọn ngôn ngữ lần đầu (`LanguageGate`), màn giới thiệu Mila lần đầu (`INTRO` overlay), lúc camera quét QR đang mở (`/scan` hoặc scanner trên `/trip`), và lúc đang có hộp thoại mở.
+7. Bong bóng có nhãn truy cập ("Mở bản đồ" / "Open map") và mở được bằng bàn phím.
+
+### US-MAP-02 — Màn bản đồ VQG Cúc Phương
+
+1. Chạm mở bản đồ sẽ hiển thị bản đồ toàn màn hình phủ lên màn hiện tại.
+2. Bấm nút Đóng hoặc nút Back của điện thoại/trình duyệt sẽ đóng bản đồ và quay lại đúng màn cũ, giữ nguyên trạng thái trước đó.
+3. Bản đồ nền hiển thị khu vực VQG Cúc Phương, khóa khung kéo trong vùng Vườn (`maxBounds`) và vẽ đường viền Vườn nếu có dữ liệu.
+4. Hỗ trợ kéo 1 ngón, phóng to/thu nhỏ 2 ngón, chạm hai lần để phóng to, và xoay 2 ngón; không hiển thị nút `+/-`.
+5. Có 3 nút điều khiển: **La bàn** (chỉ hiện khi bản đồ đã xoay khỏi hướng Bắc; chạm để quay về hướng Bắc), **Vị trí của tôi**, và **Toàn cảnh** (thu về khung toàn Vườn).
+6. Nhãn điểm và giao diện bản đồ hiển thị theo `LanguagePreference` hiện hành (hoặc quy tắc ngôn ngữ thiết bị của `spec-M02` BR-M02-024 khi mở từ link QR chưa có preference).
+7. Hiển thị dòng ghi nguồn dữ liệu `"© OpenStreetMap"` cỡ nhỏ ở góc màn hình.
+
+### US-MAP-03 — Điểm dừng tĩnh & đồng bộ lượt quét QR một lần
+
+1. Bản đồ luôn hiển thị cố định toàn bộ ~11 điểm dừng từ danh sách tĩnh của Vườn dưới dạng chấm tròn có icon lá và nhãn tên ngắn bên dưới (không đánh số thứ tự).
+2. Khi có phiên `DANG_DIEN_RA`, bản đồ đọc danh sách lượt ghé `CheckpointVisit` (read-only) và khớp với danh sách tĩnh theo **tên tiếng Việt** đã chuẩn hóa (bỏ khoảng trắng thừa, chuẩn Unicode NFC, không phân biệt hoa/thường, giữ nguyên dấu tiếng Việt).
+3. Điểm dừng đã có lượt ghé được hiển thị nổi bật (đổi màu, dấu tích và quầng sáng nhẹ).
+4. **Hiệu ứng điểm mới (chỉ 1 lần cho mỗi điểm dừng):** Khi một điểm dừng lần đầu tiên được ghi nhận lượt ghé trong phiên hiện tại (tức là ở mã QR bất kỳ đầu tiên của điểm dừng đó):
+   - Bong bóng bản đồ hiện 1 chấm báo nhỏ (biến mất khi du khách mở bản đồ).
+   - Khi mở bản đồ, điểm dừng mới phát sóng lan 2–3 nhịp rồi dừng. Nếu du khách quét liên tiếp nhiều điểm dừng mới trước khi mở bản đồ, toàn bộ các điểm mới chưa xem đều phát sóng 1 lần cùng lúc rồi được đánh dấu đã xem.
+   - Quét thêm mã QR khác cùng điểm dừng đó (hoặc quét lại mã cũ) **không** bật lại chấm báo và **không** chạy lại sóng; điểm giữ nguyên trạng thái đã sáng.
+5. Nếu công tắc "Hiệu ứng chuyển động" tắt hoặc thiết bị bật giảm chuyển động, chấm chỉ đổi màu/sáng, không chạy hiệu ứng sóng.
+6. Chạm vào một điểm dừng trên bản đồ sẽ mở thẻ nhỏ ở đáy màn hình: tên điểm dừng (VI/EN), trạng thái `"Đã quét QR"` hoặc `"Chưa quét"` (không ghi "đã đến"), và khoảng cách đường chim bay ước tính nếu GPS đang bật. Không có nút mở nội dung thuyết minh.
+7. Khi không có phiên đang chạy (chưa bắt đầu, khách tự do, hoặc phiên vừa tự đóng sau 24 giờ theo `BR-M02-022`), mọi điểm ở trạng thái thường.
+8. Nếu thiết bị không hỗ trợ WebGL hoặc không nạp được dữ liệu bản đồ, overlay hiển thị thông báo lỗi ngắn song ngữ (`MSG-MAP-014`) kèm nút Đóng; các màn M01/M02 vẫn hoạt động bình thường.
+
+### US-MAP-04 — Định vị GPS cục bộ
+
+1. GPS mặc định tắt; thẻ trạng thái trên cùng hiển thị `"Vị trí đang tắt · Bật vị trí"`.
+2. Hệ thống chỉ xin quyền vị trí trình duyệt khi du khách chủ động bấm `"Bật vị trí"` hoặc nút **Vị trí của tôi**.
+3. Khi đã cấp quyền: hiển thị chấm xanh vị trí hiện tại kèm vòng bán kính sai số và cập nhật khi di chuyển (hoạt động cả khi mất sóng di động).
+4. Nếu vị trí GPS của du khách nằm ngoài khung vùng VQG Cúc Phương, bản đồ giữ nguyên khung Vườn và hiện thông báo ngắn *"Bạn đang ở ngoài khu vực Vườn Quốc gia Cúc Phương"* / *"You are outside Cuc Phuong National Park"*.
+5. Nếu bị từ chối quyền, hết thời gian chờ hoặc không lấy được tín hiệu, hiện thông báo ngắn và bản đồ vẫn sử dụng bình thường.
+6. Chỉ theo dõi vị trí khi bản đồ đang mở và trang đang hiển thị; đóng bản đồ hoặc ẩn trang phải dừng theo dõi ngay để tiết kiệm pin.
+7. Tọa độ GPS không được lưu vào IndexedDB, `localStorage`, log hay gửi về máy chủ/analytics.
+
+### US-MAP-05 — Hoạt động 100% offline & không ảnh hưởng tải trang đầu
+
+1. Dữ liệu vector bản đồ vùng Cúc Phương, bộ chữ tiếng Việt (glyphs), icon và mã thư viện bản đồ được tải sẵn vào bộ nhớ trình duyệt (precache) ở lần mở app đầu tiên cho mọi du khách.
+2. Không gọi bất kỳ máy chủ bản đồ bên ngoài nào trong lúc sử dụng; khi mất mạng hoàn toàn trong rừng, bản đồ, điểm dừng, trạng thái đã quét và GPS vẫn hoạt động bình thường.
+3. Thư viện bản đồ chỉ nạp lazy khi du khách mở bản đồ lần đầu, không làm chậm trang đầu và không làm giảm chỉ số Lighthouse / CLS hiện có.
+
+## 4. Flow
+
+```mermaid
+sequenceDiagram
+    actor Visitor as Du khách
+    participant M02 as M02 IndexedDB
+    participant Bubble as Bong bóng bản đồ
+    participant Overlay as Màn bản đồ (Lazy)
+    participant GPS as Geolocation API
+
+    Note over Visitor,M02: Sau khi quét QR bất kỳ đầu tiên của Checkpoint A
+    M02-->>Bubble: CheckpointVisit mới (Checkpoint A)
+    Bubble->>Bubble: So tên tiếng Việt -> chưa xem -> hiện chấm báo nhỏ
+
+    Visitor->>Bubble: Chạm lần 1 (nếu đang lấp ló)
+    Bubble->>Bubble: Hiện đầy đủ + reset timer 3s
+    Visitor->>Bubble: Chạm lần 2
+    Bubble->>Overlay: Mở bản đồ (lazy load chunk + đọc PMTiles từ precache)
+    Overlay->>Overlay: Xóa chấm báo + chạy sóng 2-3 nhịp tại Checkpoint A (1 lần)
+
+    opt Du khách chủ động bật GPS
+        Visitor->>Overlay: Bấm "Bật vị trí" / "Vị trí của tôi"
+        Overlay->>GPS: watchPosition()
+        alt Trong khung VQG Cúc Phương
+            GPS-->>Overlay: (lat, lng, accuracy) -> vẽ chấm xanh cục bộ
+        else Ngoài khung VQG Cúc Phương
+            GPS-->>Overlay: (lat, lng) -> giữ khung Vườn + báo ngoài khu vực
+        end
+    end
+
+    Visitor->>Overlay: Bấm Đóng hoặc nút Back
+    Overlay->>GPS: clearWatch()
+    Overlay-->>Visitor: Đóng bản đồ, giữ nguyên màn trước đó
+```
+
+## 5. Functional requirements & Business rules
+
+### 5.1 Functional Requirements
+
+| ID | Requirement | Baseline |
+|---|---|---|
+| FR-MAP-001 | Hiển thị bong bóng bản đồ nổi trên các màn du khách M01/M02 và tự ẩn theo ngữ cảnh (`R-01`, `R-07`). | Required |
+| FR-MAP-002 | Hỗ trợ kéo thả 1 ngón, tự hút vào mép trái/phải gần nhất trong vùng giữa thanh app và thanh tab dưới, lưu vị trí UI trên trình duyệt (`R-02`, `R-05`, `R-06`). | Required |
+| FR-MAP-003 | Thu lấp ló sau 3 giây không thao tác; phân biệt chạm và kéo (~8 px); áp dụng quy tắc 2 chạm khi đang lấp ló (`R-03`, `R-04`). | Required |
+| FR-MAP-004 | Hỗ trợ truy cập bàn phím và nhãn đọc cho bong bóng và toàn bộ điều khiển bản đồ (`R-08`). | Required |
+| FR-MAP-005 | Mở bản đồ toàn màn hình giữ trạng thái màn cũ; đóng bằng nút Đóng hoặc Back trình duyệt (`R-10`). | Required |
+| FR-MAP-006 | Hiển thị bản đồ nền VQG Cúc Phương với `maxBounds` vùng Vườn, cử chỉ tay (kéo, zoom 2 ngón, chạm 2 lần, xoay 2 ngón), không có nút `+/-`, có 3 nút La bàn / Vị trí của tôi / Toàn cảnh (`R-11`…`R-13`). | Required |
+| FR-MAP-007 | Hiển thị nhãn điểm và copy bản đồ theo ngôn ngữ VI/EN hiện hành; hiển thị ghi nguồn `"© OpenStreetMap"` (`R-14`, `R-15`). | Required |
+| FR-MAP-008 | Hiển thị ~11 điểm dừng tĩnh (icon lá + nhãn tên, không số thứ tự) và thẻ thông tin điểm khi chạm (`R-20`, `R-21`, `R-25`). | Required |
+| FR-MAP-009 | Đọc lượt ghé phiên M02 đang chạy (read-only), khớp tên tiếng Việt đã chuẩn hóa; đổi trạng thái sáng cho điểm đã quét (`R-22`, `R-26`…`R-28`). | Required |
+| FR-MAP-010 | Kích hoạt chấm báo trên bong bóng và hiệu ứng sóng 2–3 nhịp đúng 1 lần duy nhất cho mỗi điểm dừng ở QR đầu tiên; tôn trọng giảm chuyển động (`R-23`, `R-24`). | Required |
+| FR-MAP-011 | Quản lý GPS theo yêu cầu (mặc định tắt), vẽ chấm xanh + vòng sai số, dừng khi đóng/ẩn trang, thông báo lỗi & thông báo ngoài vùng Vườn (`R-30`…`R-34`). | Required |
+| FR-MAP-012 | Bảo đảm không lưu trữ, không ghi log và không gửi tọa độ GPS ra khỏi thiết bị (`R-35`). | Required |
+| FR-MAP-013 | Đóng gói bản đồ nền PMTiles, glyphs tiếng Việt và engine để chạy 100% offline ở lần mở đầu cho mọi khách và nạp lazy lúc mở bản đồ (`R-40`…`R-42`). | Required |
+
+### 5.2 Business Rules
+
+- **BR-MAP-01 (Read-only M02):** Bản đồ chỉ đọc `PlaySession` (`DANG_DIEN_RA`) và `CheckpointVisit`, tuyệt đối không ghi dữ liệu nghiệp vụ vào IndexedDB hay gửi về server.
+- **BR-MAP-02 (Không check-in GPS):** QR vẫn là cơ chế check-in duy nhất; vị trí GPS chỉ để tham khảo trên màn hình.
+- **BR-MAP-03 (Khớp tên tiếng Việt):** So sánh tên tiếng Việt sau khi chuẩn hóa `NFC`, `trim()`, gộp khoảng trắng liên tiếp, không phân biệt hoa/thường, **giữ nguyên dấu tiếng Việt**. Điểm không khớp vẫn hiện ở trạng thái thường; bản build không phải Production ghi cảnh báo để phát hiện tên lệch.
+- **BR-MAP-04 (Sóng 1 lần theo checkpoint):** Tập `seen` lưu theo `(sessionId, checkpointKey)` cục bộ; chỉ chạy chấm báo và sóng 1 lần cho lần đầu điểm dừng đó có `CheckpointVisit`.
+- **BR-MAP-05 (Không dịch bố cục):** Bong bóng dùng `position: fixed`, không chèn vào dòng chảy layout để giữ CLS = 0.
+
+### 5.3 Danh sách điểm dừng tĩnh
+
+`[NEEDS CLARIFICATION: danh sách tọa độ 11 điểm dừng — Chủ dự án cung cấp trước khi code Giai đoạn 2, gồm: tên tiếng Việt (trùng tên trong M03), tên tiếng Anh ngắn, vĩ độ (lat), kinh độ (lng)]`
+
+### 5.4 Message Catalog song ngữ (VI / EN)
+
+| ID | Ngữ cảnh | Tiếng Việt (`vi`) | Tiếng Anh (`en`) |
+|---|---|---|---|
+| MSG-MAP-001 | Nhãn truy cập nút bong bóng | Mở bản đồ | Open map |
+| MSG-MAP-002 | Tiêu đề màn bản đồ | Bản đồ VQG Cúc Phương | Cuc Phuong Park Map |
+| MSG-MAP-003 | Nút đóng bản đồ | Đóng bản đồ | Close map |
+| MSG-MAP-004 | Nút La bàn / Vị trí / Toàn cảnh | Quay về hướng Bắc / Vị trí của tôi / Toàn cảnh | Reset north / My location / Overview |
+| MSG-MAP-005 | Thẻ GPS khi tắt | Vị trí đang tắt · Bật vị trí | Location is off · Turn on location |
+| MSG-MAP-006 | Thẻ GPS đang định vị | Đang xác định vị trí… | Locating… |
+| MSG-MAP-007 | Thẻ GPS khi đã bật | Đang hiện vị trí của bạn | Showing your location |
+| MSG-MAP-008 | GPS ngoài khung Vườn | Bạn đang ở ngoài khu vực Vườn Quốc gia Cúc Phương | You are outside Cuc Phuong National Park |
+| MSG-MAP-009 | Lỗi từ chối quyền GPS | Trình duyệt chưa được cấp quyền vị trí | Location permission was denied |
+| MSG-MAP-010 | Lỗi không lấy được tín hiệu / timeout | Không lấy được vị trí lúc này | Unable to get your location right now |
+| MSG-MAP-011 | Trạng thái điểm đã quét | Đã quét QR | QR scanned |
+| MSG-MAP-012 | Trạng thái điểm chưa quét | Chưa quét | Not scanned yet |
+| MSG-MAP-013 | Khoảng cách chim bay ước tính | Cách ước tính {distance} | Approx. {distance} away |
+| MSG-MAP-014 | Lỗi WebGL / không mở được bản đồ | Thiết bị không hiển thị được bản đồ lúc này | Map cannot be displayed on this device right now |
+
+## 6. Non-functional requirements & Acceptance criteria
+
+- **SC-MAP-001 (Offline):** Mở ứng dụng lần đầu có mạng, sau đó tắt mạng hoàn toàn: bong bóng vẫn mở được màn bản đồ, nền bản đồ vùng Cúc Phương, nhãn đường, 11 điểm dừng và trạng thái đã quét hiển thị đầy đủ; 0 request ra domain bản đồ ngoài.
+- **SC-MAP-002 (2 chạm khi lấp ló):** Sau 3 giây bong bóng thu vào một nửa ở mép; chạm 1 làm hiện đủ; chạm 2 mở bản đồ; kéo từ trạng thái lấp ló di chuyển ngay.
+- **SC-MAP-003 (Sóng 1 lần ở QR đầu tiên):** Quét QR #1 của điểm dừng A → hiện chấm báo → mở bản đồ thấy A sáng + sóng 1 lần + hết chấm báo; quét QR #2 của cùng điểm dừng A → không hiện chấm báo, không chạy lại sóng.
+- **SC-MAP-004 (GPS cục bộ):** Mặc định tắt; khi bật trong vùng Vườn hiện chấm xanh + khoảng cách ước tính; khi ở ngoài Vườn giữ khung Vườn + hiện thông báo ngoài khu vực; đóng bản đồ dừng `watchPosition`; không ghi tọa độ vào storage/log/Sentry.
+- **SC-MAP-005 (Hiệu năng):** Thư viện bản đồ tách chunk lazy, không làm giảm điểm Lighthouse Mobile hiện có và không làm tăng CLS.
+
+## 7. Recorded User Decisions (2026-12-11)
+
+| ID | Nội dung | Quyết định đã chốt |
+|---|---|---|
+| OD-MAP-01 | Bong bóng bản đồ | Kéo thả 1 ngón, tự hút vào mép trái/phải, không có thao tác kéo để tắt |
+| OD-MAP-02 | Chạm khi lấp ló | 2 chạm: chạm lần 1 hiện đầy đủ, chạm lần 2 mới mở bản đồ |
+| OD-MAP-03 | Phóng to / thu nhỏ | Chỉ dùng cử chỉ tay (2 ngón, chạm 2 lần) + nút "Toàn cảnh"; bỏ nút `+/-` |
+| OD-MAP-04 | Nguồn tọa độ | Phương án B — cấu hình tĩnh 11 điểm ở frontend trước, chưa sửa DB/M03; chủ dự án cung cấp tọa độ khi bắt đầu code |
+| OD-MAP-05 | Điểm hiển thị & khớp tên | Luôn hiện cả ~11 điểm (không đánh số thứ tự); khớp trạng thái đã quét theo tên tiếng Việt của M03 |
+| OD-MAP-06 | Chế độ offline | Chạy 100% khi mất mạng; tải sẵn gói bản đồ ở lần mở đầu cho mọi khách |
+| OD-MAP-07 | Đường mòn | Chấp nhận dữ liệu đường mòn có sẵn trên OpenStreetMap |
+| OD-MAP-08 | GPS ngoài vùng Vườn | Giữ khung Vườn và hiện thông báo ngắn ngoài khu vực VQG Cúc Phương |
+| OD-MAP-09 | Chấm báo & sóng theo điểm dừng | Kích hoạt 1 lần duy nhất ở mã QR bất kỳ đầu tiên của điểm dừng đó; các mã QR sau của cùng điểm dừng không kích hoạt lại |

@@ -1,4 +1,19 @@
-﻿<!--
+<!--
+SYNC IMPACT REPORT
+Version change: 2.2.0 → 2.3.0 (MINOR: a sixth behavioral source added; GPS local-only exception scoped in MVP-Scope; no contract added)
+Modified principles:
+  I. Spec-First Behavioral Authority — docs/spec/spec-Map.md added as a source of truth for the
+     offline Cuc Phuong Park Map capability on the M01/M02 visitor screens (not a logical module;
+     it changes no spec-M01, spec-M02 or spec-M03 rule).
+Other sections: Governance (authority and guidance table list spec-Map.md).
+Added sections: none. Removed sections: none.
+Source: AGENTS.md §2, §3.1, §4 and MVP-Scope.md §3.8, §4 amended 2026-12-11 by user decision;
+  change brief CHG-MAP-2026-12-11-01 (APPROVED 2026-12-11).
+Follow-up TODOs: 11 static checkpoint coordinates and maplibre-gl/pmtiles installation left to the
+  implementer when starting code execution (specs/015-park-map/tasks.md T001b, T002).
+-->
+
+<!--
 SYNC IMPACT REPORT
 Version change: 2.1.0 → 2.2.0 (MINOR: a fifth behavioral source added; no contract added)
 Modified principles:
@@ -83,7 +98,7 @@ Follow-up TODOs: none.
 
 ### I. Spec-First Behavioral Authority
 
-The three module specifications, the AI Integration specification and the Mascot specification are the
+The three module specifications, the AI Integration specification, the Mascot specification and the Park Map specification are the
 **sole source of truth**
 for product behavior and contracts:
 
@@ -96,6 +111,10 @@ for product behavior and contracts:
 - docs/spec/spec-Mascot.md — mascot Mila accompanying visitors on the M01/M02 screens. It is a
   visitor experience capability, not a logical module, and it MUST NOT change any spec-M01 or
   spec-M02 rule; such a change requires amending the module spec.
+- docs/spec/spec-Map.md — offline Cuc Phuong Park Map floating companion on the M01/M02 visitor
+  screens (with optional client-only GPS display; no GPS check-in, geofence, navigation, storage or
+  transmission). It is a visitor experience capability, not a logical module, and it MUST NOT change
+  any spec-M01, spec-M02 or spec-M03 rule; such a change requires amending the module spec.
 
 **Rules:**
 
@@ -372,7 +391,7 @@ Validation in this phase focuses on:
 
 **Authority:** This constitution governs engineering process, quality, security, and implementation
 discipline. It does not override product behavior or contract definitions in
-docs/spec/spec-M01.md, spec-M02.md, spec-M03.md, spec-AI_integration.md or spec-Mascot.md. Technical implementation details not
+docs/spec/spec-M01.md, spec-M02.md, spec-M03.md, spec-AI_integration.md, spec-Mascot.md or spec-Map.md. Technical implementation details not
 covered by the module specs follow the architecture documents in priority order:
 system-configuration.md, tech-stack.md, environment.md.
 
@@ -400,7 +419,7 @@ system-configuration.md, tech-stack.md, environment.md.
 
 | Purpose | File |
 |---------|------|
-| Behavioral and contract baseline | docs/spec/spec-M01.md, spec-M02.md, spec-M03.md, spec-AI_integration.md, spec-Mascot.md |
+| Behavioral and contract baseline | docs/spec/spec-M01.md, spec-M02.md, spec-M03.md, spec-AI_integration.md, spec-Mascot.md, spec-Map.md |
 | Agent workspace rules | AGENTS.md |
 | Product scope boundaries | MVP-Scope.md |
 | Data model source of truth | data/04-data-model.md |
@@ -412,4 +431,4 @@ system-configuration.md, tech-stack.md, environment.md.
 
 ---
 
-**Version**: 2.2.0 | **Ratified**: 2026-10-02 | **Last Amended**: 2026-11-21
+**Version**: 2.3.0 | **Ratified**: 2026-10-02 | **Last Amended**: 2026-12-11
