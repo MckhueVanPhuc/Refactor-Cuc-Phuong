@@ -21,7 +21,7 @@
 | SLO độ trễ "≥ 99,5% request < 500 ms" dưới tải | 96–99,5% tùy endpoint và mức VU | ≥ 99,5% | ⚠️ Chưa đạt **trên máy local** — đuôi ~1,2 s nằm ngoài code ứng dụng (§4.3), cần đo lại trên cloud |
 | Health checks `/livez`, `/readyz` | 200 khi khỏe; **503** khi DB dừng (timeout 2 s); `/livez` vẫn 200 | Trung thực, không `200` kèm lỗi | ✅ Đạt |
 | Correlation ID + JSON log | 33.986/33.986 dòng log có `request_id` + `trace_id` + `duration_ms` | 100% | ✅ Đạt |
-| **Lighthouse chính thức (PageSpeed Insights, Production, 2026-12-11)** | Hiệu suất **Mobile 94–97, Desktop 100**; Hỗ trợ tiếp cận 100; Phương pháp hay nhất 100; SEO 83 → **100** sau PR #117; cả 3 trang đạt 100/100/100 ở ba nhóm còn lại (§11.2) | ≥ 90 | ✅ Đạt (§11) |
+| **Lighthouse chính thức (PageSpeed Insights, Production, 2026-12-11)** | Hiệu suất **Mobile 94–98, Desktop 100**; Hỗ trợ tiếp cận 100; Phương pháp hay nhất 100; SEO 83 → **100** sau PR #117; cả 3 trang đạt 100/100/100 ở ba nhóm còn lại (§11.2) | ≥ 90 | ✅ Đạt (§11) |
 | PWA — LCP (Mobile, Fast 3G, CPU 4×, tải lần đầu) | **6,0–9,3 s** | < 2,5 s | ❌ Chưa đạt |
 | PWA — CLS | **0,077–0,275** | 0 (design-system §4.3.2) | ❌ Chưa đạt — nguyên nhân chính: bong bóng Mila chèn vào luồng (§5.3) |
 | PWA — TBT (thay INP trong phòng lab) | 0–236 ms | INP < 200 ms | ✅ Chấp nhận được (INP cần đo trên người dùng thật) |
