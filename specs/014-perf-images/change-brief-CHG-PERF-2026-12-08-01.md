@@ -50,6 +50,12 @@
 
 LCP vẫn trên mục tiêu 2,5 s: phần còn lại chủ yếu là JS khởi động (FCP ~3,5 s trên Fast 3G); giảm tiếp cần tách code, ngoài phạm vi brief này.
 
+### 4.1 Bổ sung 2026-12-11: SEO theo PageSpeed Insights
+
+PSI trên Production (báo cáo hiệu năng §11): Hiệu suất Mobile 94–97, Desktop 100; SEO 83 do thiếu `meta description` và `/robots.txt` trả về trang HTML. Cùng loại thay đổi (không đổi hành vi):
+- `index.html`: thêm `<meta name="description">`.
+- `public/robots.txt` (mới): `User-agent: *`, `Disallow: /admin`.
+
 ## 5. Kiểm thử chấp nhận
 
 1. Logo hiển thị nét ở màn chọn ngôn ngữ, thanh app M01 và M02 (màn 2× và 3×).
@@ -57,3 +63,4 @@ LCP vẫn trên mục tiêu 2,5 s: phần còn lại chủ yếu là JS khởi �
 3. Favicon hiện trên tab trình duyệt.
 4. Offline: thanh app vẫn có logo.
 5. `tsc`, lint token, unit test, E2E không đổi kết quả.
+6. `GET /robots.txt` trên Production trả `text/plain`; PSI SEO = 100.

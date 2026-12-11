@@ -21,6 +21,7 @@
 | SLO độ trễ "≥ 99,5% request < 500 ms" dưới tải | 96–99,5% tùy endpoint và mức VU | ≥ 99,5% | ⚠️ Chưa đạt **trên máy local** — đuôi ~1,2 s nằm ngoài code ứng dụng (§4.3), cần đo lại trên cloud |
 | Health checks `/livez`, `/readyz` | 200 khi khỏe; **503** khi DB dừng (timeout 2 s); `/livez` vẫn 200 | Trung thực, không `200` kèm lỗi | ✅ Đạt |
 | Correlation ID + JSON log | 33.986/33.986 dòng log có `request_id` + `trace_id` + `duration_ms` | 100% | ✅ Đạt |
+| **Lighthouse chính thức (PageSpeed Insights, Production, 2026-12-11)** | Hiệu suất **Mobile 94–97, Desktop 100**; Hỗ trợ tiếp cận 100; Phương pháp hay nhất 100; SEO 83 → sửa (§11) | ≥ 90 | ✅ Đạt (§11) |
 | PWA — LCP (Mobile, Fast 3G, CPU 4×, tải lần đầu) | **6,0–9,3 s** | < 2,5 s | ❌ Chưa đạt |
 | PWA — CLS | **0,077–0,275** | 0 (design-system §4.3.2) | ❌ Chưa đạt — nguyên nhân chính: bong bóng Mila chèn vào luồng (§5.3) |
 | PWA — TBT (thay INP trong phòng lab) | 0–236 ms | INP < 200 ms | ✅ Chấp nhận được (INP cần đo trên người dùng thật) |
@@ -381,6 +382,31 @@ Ghi chú: Edge Function chỉ gửi metric khi có request, nên lúc không có
 | 10 | Log Retention | ✅ |
 
 **10/10 đạt.**
+
+## 11. Điểm Lighthouse chính thức (PageSpeed Insights, 2026-12-11)
+
+Chủ dự án chạy tại pagespeed.web.dev lúc 14:02–14:08 ngày 2026-12-11, trên Production (commit của PR #116). PSI đo **lần đầu vào app** (không cache, chưa chọn ngôn ngữ) nên cả ba địa chỉ đều mở màn chọn ngôn ngữ — đúng trải nghiệm của du khách mới. Mobile của PSI giả lập máy tầm trung, 4G chậm, CPU chậm 4×.
+
+| Trang | Hiệu suất Mobile | Hiệu suất Desktop | Hỗ trợ tiếp cận | Phương pháp hay nhất | SEO |
+|---|---|---|---|---|---|
+| Danh mục `/` | **96** | **100** | 100 | 100 | 83 |
+| Chi tiết tuyến `/routes/{id}` | **94** | **100** | 100 | 100 | 83 |
+| Gợi ý tuyến `/recommend` | **97** | **100** | 100 | 100 | 83 |
+
+- Link kiểm chứng (Danh mục, Mobile): https://pagespeed.web.dev/analysis/https-cuc-phuong-innovation-vercel-app/s0q78ucysn82vcoxptdgjo?form_factor=mobile
+- Mỗi trang chạy 1 lần; điểm PSI dao động khoảng ±5 giữa các lần chạy.
+- "Duyệt web bằng tác nhân" (2/4) là nhóm thông tin mới của Lighthouse, không có điểm 0–100, không tính vào bốn nhóm trên.
+- Chênh lệch với §5/§8.3 (LCP 5–7 s): §5/§8.3 đo trên mạng **3G** (Fast/Slow) bằng Playwright, khắc nghiệt hơn mạng 4G chậm của PSI. Hai cách đo bổ sung cho nhau: PSI là điểm chuẩn so sánh được, §5/§8.3 cho thấy trải nghiệm ở vùng sóng yếu trong rừng.
+
+### 11.1 Chẩn đoán của PSI (Danh mục, Mobile) và xử lý
+
+| Mục | PSI ước tính | Xử lý |
+|---|---|---|
+| **SEO 83**: thiếu `meta description`; `robots.txt` không hợp lệ (rewrite SPA trả về trang HTML) | — | ✅ Đã sửa: thêm `meta description` trong `index.html`, thêm `public/robots.txt` (`Disallow: /admin`). Vercel phục vụ file tĩnh trước rewrite. Kỳ vọng SEO **100** sau deploy |
+| Giảm JavaScript không dùng đến | 114 KiB | Đề xuất: tách code (lazy-load) các màn sau màn chọn ngôn ngữ. Cần đo trước/sau; lợi ích lớn nhất ở mạng 3G (§5) |
+| Yêu cầu chặn hiển thị | 170 ms | Đề xuất: CSS khởi động nhỏ, cân nhắc nhúng CSS tới hạn. Tác động điểm nhỏ |
+| Phát hiện yêu cầu LCP / Cây phụ thuộc mạng | — | Đề xuất: `preload` ảnh nền màn chọn ngôn ngữ để trình duyệt tải sớm, không đợi JS |
+| Cải thiện phân phối hình ảnh | 21 KiB | Nhỏ; ảnh nội dung lớn đã ghi ở P1 (§8.4), chủ dự án hoãn |
 
 ## Phụ lục A — Lệnh đã chạy
 
