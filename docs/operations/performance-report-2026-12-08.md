@@ -21,7 +21,7 @@
 | SLO độ trễ "≥ 99,5% request < 500 ms" dưới tải | 96–99,5% tùy endpoint và mức VU | ≥ 99,5% | ⚠️ Chưa đạt **trên máy local** — đuôi ~1,2 s nằm ngoài code ứng dụng (§4.3), cần đo lại trên cloud |
 | Health checks `/livez`, `/readyz` | 200 khi khỏe; **503** khi DB dừng (timeout 2 s); `/livez` vẫn 200 | Trung thực, không `200` kèm lỗi | ✅ Đạt |
 | Correlation ID + JSON log | 33.986/33.986 dòng log có `request_id` + `trace_id` + `duration_ms` | 100% | ✅ Đạt |
-| **Lighthouse chính thức (PageSpeed Insights, Production, 2026-12-11)** | Hiệu suất **Mobile 94–97, Desktop 100**; Hỗ trợ tiếp cận 100; Phương pháp hay nhất 100; SEO 83 → sửa (§11) | ≥ 90 | ✅ Đạt (§11) |
+| **Lighthouse chính thức (PageSpeed Insights, Production, 2026-12-11)** | Hiệu suất **Mobile 94–97, Desktop 100**; Hỗ trợ tiếp cận 100; Phương pháp hay nhất 100; SEO 83 → **100** sau PR #117 (§11) | ≥ 90 | ✅ Đạt (§11) |
 | PWA — LCP (Mobile, Fast 3G, CPU 4×, tải lần đầu) | **6,0–9,3 s** | < 2,5 s | ❌ Chưa đạt |
 | PWA — CLS | **0,077–0,275** | 0 (design-system §4.3.2) | ❌ Chưa đạt — nguyên nhân chính: bong bóng Mila chèn vào luồng (§5.3) |
 | PWA — TBT (thay INP trong phòng lab) | 0–236 ms | INP < 200 ms | ✅ Chấp nhận được (INP cần đo trên người dùng thật) |
@@ -402,11 +402,21 @@ Chủ dự án chạy tại pagespeed.web.dev lúc 14:02–14:08 ngày 2026-12-1
 
 | Mục | PSI ước tính | Xử lý |
 |---|---|---|
-| **SEO 83**: thiếu `meta description`; `robots.txt` không hợp lệ (rewrite SPA trả về trang HTML) | — | ✅ Đã sửa: thêm `meta description` trong `index.html`, thêm `public/robots.txt` (`Disallow: /admin`). Vercel phục vụ file tĩnh trước rewrite. Kỳ vọng SEO **100** sau deploy |
+| **SEO 83**: thiếu `meta description`; `robots.txt` không hợp lệ (rewrite SPA trả về trang HTML) | — | ✅ Đã sửa: thêm `meta description` trong `index.html`, thêm `public/robots.txt` (`Disallow: /admin`). Vercel phục vụ file tĩnh trước rewrite. Đo lại sau deploy PR #117: SEO **100** (§11.2) |
 | Giảm JavaScript không dùng đến | 114 KiB | Đề xuất: tách code (lazy-load) các màn sau màn chọn ngôn ngữ. Cần đo trước/sau; lợi ích lớn nhất ở mạng 3G (§5) |
 | Yêu cầu chặn hiển thị | 170 ms | Đề xuất: CSS khởi động nhỏ, cân nhắc nhúng CSS tới hạn. Tác động điểm nhỏ |
 | Phát hiện yêu cầu LCP / Cây phụ thuộc mạng | — | Đề xuất: `preload` ảnh nền màn chọn ngôn ngữ để trình duyệt tải sớm, không đợi JS |
 | Cải thiện phân phối hình ảnh | 21 KiB | Nhỏ; ảnh nội dung lớn đã ghi ở P1 (§8.4), chủ dự án hoãn |
+
+### 11.2 Đo lại sau PR #117 (14:23, 2026-12-11)
+
+| Trang | Hiệu suất Mobile | Hỗ trợ tiếp cận | Phương pháp hay nhất | SEO |
+|---|---|---|---|---|
+| Danh mục `/` | **98** | 100 | 100 | **100** |
+
+Link kiểm chứng: https://pagespeed.web.dev/analysis/https-cuc-phuong-innovation-vercel-app/grmij9sugngv0gv0uqb0ix?form_factor=mobile
+
+Phát hiện thêm: trên trình duyệt **đã cài service worker**, mở `/robots.txt` hiện trang lỗi 404 của app, vì `navigateFallback` của Workbox thay mọi lượt điều hướng bằng app shell. Crawler và PSI không có service worker nên không bị ảnh hưởng (server trả `200 text/plain`). Đã sửa cho nhất quán: `navigateFallbackDenylist: [/^\/robots\.txt$/]` trong `vite.config.ts`. Chỉ loại đúng `robots.txt`, không loại theo đuôi file, để không chặn nhầm route `/q/{qrIdentifier}`.
 
 ## Phụ lục A — Lệnh đã chạy
 
