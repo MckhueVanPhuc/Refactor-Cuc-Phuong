@@ -210,30 +210,32 @@
     },
     {
       "datasource": { "type": "prometheus", "uid": "$datasource" },
-      "fieldConfig": { "defaults": { "unit": "percentunit" } },
+      "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 } },
       "gridPos": { "h": 7, "w": 8, "x": 0, "y": 15 },
       "id": 7,
-      "title": "CPU Utilization",
+      "title": "CPU Utilization (Postgres host)",
+      "description": "Supabase Metrics API (scrape job Metrics Endpoint): % CPU bận = 1 − giây idle / tổng giây CPU.",
       "type": "timeseries",
       "targets": [
         {
-          "expr": "rate(process_cpu_seconds_total[5m])",
-          "legendFormat": "cpu {{instance}}",
+          "expr": "100 * (1 - sum(rate(node_cpu_seconds_total{job=~\".*supabase.*\",mode=\"idle\"}[$__rate_interval])) / sum(rate(node_cpu_seconds_total{job=~\".*supabase.*\"}[$__rate_interval])))",
+          "legendFormat": "CPU %",
           "refId": "A"
         }
       ]
     },
     {
       "datasource": { "type": "prometheus", "uid": "$datasource" },
-      "fieldConfig": { "defaults": { "unit": "bytes" } },
+      "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 } },
       "gridPos": { "h": 7, "w": 8, "x": 8, "y": 15 },
       "id": 8,
-      "title": "Memory (Resident Bytes)",
+      "title": "Memory Used (Postgres host)",
+      "description": "Supabase Metrics API: % RAM đang dùng = 1 − MemAvailable / MemTotal.",
       "type": "timeseries",
       "targets": [
         {
-          "expr": "process_resident_memory_bytes",
-          "legendFormat": "rss {{instance}}",
+          "expr": "100 * (1 - sum(node_memory_MemAvailable_bytes{job=~\".*supabase.*\"}) / sum(node_memory_MemTotal_bytes{job=~\".*supabase.*\"}))",
+          "legendFormat": "RAM %",
           "refId": "A"
         }
       ]
@@ -243,14 +245,13 @@
       "fieldConfig": { "defaults": { "unit": "short" } },
       "gridPos": { "h": 7, "w": 8, "x": 16, "y": 15 },
       "id": 9,
-      "title": "DB Pool Connections in Use",
+      "title": "PostgREST DB Pool (saturation)",
+      "description": "Supabase Metrics API, pool kết nối của PostgREST: tối đa, đang mở và rảnh (available), request đang chờ kết nối (waiting > 0 là dấu hiệu nghẽn).",
       "type": "timeseries",
       "targets": [
-        {
-          "expr": "db_pool_connections_in_use",
-          "legendFormat": "db_pool_in_use",
-          "refId": "A"
-        }
+        { "expr": "sum(pgrst_db_pool_max{job=~\".*supabase.*\"})", "legendFormat": "max", "refId": "A" },
+        { "expr": "sum(pgrst_db_pool_available{job=~\".*supabase.*\"})", "legendFormat": "available", "refId": "B" },
+        { "expr": "sum(pgrst_db_pool_waiting{job=~\".*supabase.*\"})", "legendFormat": "waiting", "refId": "C" }
       ]
     }
   ],

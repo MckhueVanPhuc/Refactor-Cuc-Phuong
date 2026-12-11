@@ -1,6 +1,13 @@
 # Symptom-based Alerting Rules (DBIZ3 Slide 17; performance-observability-plan.md Giai đoạn 3.3)
 # Nguyên tắc: chỉ cảnh báo theo triệu chứng người dùng cảm nhận (errors, p95, /readyz),
 # không cảnh báo theo nguyên nhân thô (như CPU 80%). Mỗi cảnh báo có `for:`, `severity` (`page` | `ticket`), và `runbook_url`.
+#
+# Định dạng Prometheus/Mimir (rule fire khi biểu thức trả về chuỗi nào). Trên Grafana Cloud (2026-12-11) đã tạo bản
+# Grafana-managed tương đương qua API, thư mục "Cúc Phương Quest", nhóm cuc_phuong_symptom_alerts, đánh giá mỗi 60 s:
+# PromQL chỉ lấy giá trị, ngưỡng đặt ở biểu thức threshold/math của Grafana (HighErrorRate5xx: tỉ lệ 5xx > 0.02;
+# HighLatencyP95: p95 > 1.0 s; ReadinessProbeFailed: `(1 - min(probe_success{job="cuc-phuong-readyz"})) or vector(0)` > 0
+# HOẶC số /health/readyz khác 200 trong 3 phút > 0). noDataState = OK. Contact point mặc định: email `cuc-phuong-email`.
+# Synthetic check `cuc-phuong-readyz` (Singapore, Tokyo, mỗi 1 phút) sinh `probe_success`.
 
 groups:
   - name: cuc_phuong_symptom_alerts

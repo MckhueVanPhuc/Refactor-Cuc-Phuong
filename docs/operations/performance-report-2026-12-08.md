@@ -350,6 +350,38 @@ Sau deploy (2026-12-10): `/health/readyz` `200` có `x-request-id`; `/health/liv
 
 **7/10 đạt**; #4, #5, #8 chỉ còn phần cấu hình Grafana Cloud (người vận hành cloud), không còn việc code.
 
+## 10. Cập nhật 2026-12-11: Grafana Cloud hoàn tất
+
+Chủ dự án chỉ định agent cấu hình phần Grafana (chat 2026-12-11). Agent dùng API Grafana bằng service account tạm `claude-setup` (hết hạn sau 1 ngày, xóa sau khi xong) và đặt lại secret `OTEL_EXPORTER_OTLP_HEADERS` trên Supabase. Chủ dự án tự tạo Synthetic check và scrape job Metrics Endpoint (có Supabase secret key). Không ghi token hay key vào repo.
+
+| Hạng mục | Kết quả |
+|---|---|
+| Metric Edge qua OTLP (`http_requests_total`, `http_request_duration_seconds`) | ✅ Có trên Prometheus của Grafana Cloud. Lần đầu "No data" vì secret header không chứa đúng token (so mã băm trong `secrets list`); đã đặt lại |
+| Trace Edge trên Tempo | ✅ Có; sau PR #115 span là span gốc (cột Service/Name hiện `health`, `GET /health/readyz`) |
+| Metric Postgres/PostgREST (Supabase Metrics API, scrape mỗi 1 phút) | ✅ 333 metric (`node_*`, `pgbouncer_*`, `pgrst_db_pool_*`…) |
+| Dashboard "Cúc Phương Quest — Golden Signals" | ✅ Import qua API; 12/12 ô có số liệu khi có lưu lượng. Ô USE sửa theo metric thật: CPU (tỉ lệ idle `node_cpu_seconds_total`), RAM (`MemAvailable/MemTotal`), pool PostgREST (max / available / waiting) |
+| Synthetic check `cuc-phuong-readyz` (Singapore, Tokyo, 1 phút) | ✅ `probe_success = 1` |
+| 3 alert Grafana-managed | ✅ Health `ok`, trạng thái Normal; contact point email mặc định, email thử gửi thành công |
+
+Ghi chú: Edge Function chỉ gửi metric khi có request, nên lúc không có lưu lượng các ô dùng `rate()` hiện "No data"; Synthetic check giữ `readyz` được theo dõi liên tục.
+
+### 10.1 Bảng chấm 10 tiêu chí (cuối)
+
+| # | Tiêu chí | Trạng thái |
+|---|---|---|
+| 1 | JSON Logs | ✅ |
+| 2 | Log Security | ✅ |
+| 3 | Correlation ID | ✅ (log, Sentry, Tempo cùng trace ID) |
+| 4 | RED/USE Metrics | ✅ RED từ Edge (OTLP), USE từ Supabase Metrics API |
+| 5 | Golden Signals Dashboard | ✅ |
+| 6 | Health Checks | ✅ (+ Synthetic check) |
+| 7 | SLI/SLO | ✅ |
+| 8 | Symptom Alerts | ✅ 3 alert + contact point email |
+| 9 | Error Tracker | ✅ Web (source map); Edge gửi qua `waitUntil` |
+| 10 | Log Retention | ✅ |
+
+**10/10 đạt.**
+
 ## Phụ lục A — Lệnh đã chạy
 
 ```powershell
