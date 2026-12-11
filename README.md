@@ -9,7 +9,7 @@ Repository làm theo hướng **spec-first**: đặc tả nghiệp vụ là ngu�
 
 ---
 
-## 1. Trạng thái (cập nhật 2026-11-28)
+## 1. Trạng thái (cập nhật 2026-12-11)
 
 Hệ thống là một modular monolith gồm ba module logic, chạy chung một website và một backend Supabase.
 
@@ -24,6 +24,7 @@ Ngoài ba module còn các năng lực dùng chung (không phải module nghiệ
 - **AI Integration** — nút "→" dịch ô tiếng Việt sang ô tiếng Anh theo yêu cầu trong các editor M03 ([Spec v1.0](docs/spec/spec-AI_integration.md), priority Could, [gói 004](specs/004-ai-translation/): ✅ 34/34 task).
 - **Mascot Mila** — rái cá đồng hành của du khách trên các màn M01/M02, chỉ ở frontend ([Spec v1.10](docs/spec/spec-Mascot.md), priority Could, [bộ thiết kế](docs/mascot/README.md), [gói 005](specs/005-visitor-mascot/): ✅ 142/142 task — US1–US9, ảnh Mila, lớp phủ giới thiệu, xác nhận lượt quét thay toast, ba cấp ăn mừng, hướng dẫn theo màn và các đợt tinh chỉnh giao diện M01/M02 tới v1.10; bật/tắt qua `VITE_FEATURE_MASCOT`, mặc định `off` trong `.env.example`, bật `on` trong `.env.fake` và `.env.e2e`).
 - **Motion & micro-interactions** — hiệu ứng chuyển động trên màn du khách M01/M02, chỉ ở frontend ([gói 006](specs/006-visitor-motion/), change brief CHG-MOTION-2026-11-24-01, priority Could: ✅ 58/59 task qua cả 3 đợt — công tắc "Hiệu ứng chuyển động" dùng chung ở màn Tài nguyên, phản hồi chạm, thanh tiến trình hành trình và tải gói, View Transitions, hiện thẻ khi cuộn, skeleton shimmer, confetti lá và hiệu ứng rừng; còn T055 chờ làm lại 3 ảnh khung phụ).
+- **Park Map (Bản đồ VQG Cúc Phương)** — bong bóng bản đồ kéo thả lấp ló trên màn du khách M01/M02, chạy 100% offline bằng vector tiles (`MapLibre GL JS` + `PMTiles`), hiển thị ~11 điểm dừng tĩnh khớp theo tên tiếng Việt với lượt ghé M02 và định vị GPS cục bộ ([Spec v1.0](docs/spec/spec-Map.md), priority Could, [gói 015](specs/015-park-map/), change brief [CHG-MAP-2026-12-11-01](specs/015-park-map/change-brief-CHG-MAP-2026-12-11-01.md) **APPROVED** 2026-12-11 — xong tài liệu nền `T001` và `spec.md`/`plan.md`/`research.md`/`tasks.md`; người thực hiện tự hoàn tất điền tọa độ 11 điểm `T001b` và cài `maplibre-gl`/`pmtiles` `T002` khi bắt đầu code).
 
 **Môi trường cloud (M03 Phase 16):** đã dựng Single Vercel Project + Single Supabase Cloud Project theo [change brief CHG-M03-2026-11-05-01](specs/003-m03-operations-content-administration/change-brief-CHG-M03-2026-11-05-01-deployment.md) và [cloud-runbook.md](specs/003-m03-operations-content-administration/cloud-runbook.md) (đã áp 14 migration, deploy 3 Edge Functions `session-intake`, `admin-accounts`, `translate`, cấu hình Auth/SMTP và cấp tài khoản Quản lý đầu tiên); đang hoàn tất smoke check và kiểm thử thiết bị thật (T203–T209) trước khi phát hành chính thức.
 
@@ -107,7 +108,7 @@ React + TypeScript + Vite (PWA, React Router data mode, CSS Modules với design
 | `docs/function list/`, `docs/architecture/`, `docs/design/`, `docs/mascot/` | Function list, kiến trúc, design system, bộ thiết kế mascot Mila (dẫn xuất từ spec) |
 | `screens/` | Danh mục màn hình, đặc tả từng màn, mockup HTML tĩnh và demo tương tác M03 |
 | `data/` | Mô hình dữ liệu S1 → S4, tiêu chí chấp nhận dữ liệu (DAC), review gate, Physical Schema |
-| `specs/` | Gói triển khai Spec-Kit (`001`–`006`): spec, plan, research, contracts, tasks, validation report |
+| `specs/` | Gói triển khai Spec-Kit (`001`–`015`): spec, plan, research, contracts, tasks, validation report |
 | `src/app/` | Khung ứng dụng: router, PWA, cập nhật service worker, host mascot Mila |
 | `src/modules/m01/`, `src/modules/m02/`, `src/modules/m03/` | Code của từng module |
 | `src/shared/` | UI dùng chung, design token, hiệu ứng chuyển động (`motion`), engine `mascot`, cấu hình, Supabase client, contract dùng chung, IndexedDB |
@@ -127,10 +128,11 @@ React + TypeScript + Vite (PWA, React Router data mode, CSS Modules với design
 - [Spec M03 — Operations & Content Administration](docs/spec/spec-M03.md)
 - [Spec AI Integration — dịch theo yêu cầu cho M03](docs/spec/spec-AI_integration.md)
 - [Spec Mascot — Mila đồng hành cùng du khách M01/M02](docs/spec/spec-Mascot.md)
+- [Spec Park Map — Bản đồ VQG Cúc Phương cho M01/M02](docs/spec/spec-Map.md)
 - [MVP Scope](MVP-Scope.md)
 
 ### B. Function list
-- [M01](docs/function%20list/function-list-M01.md) · [M02](docs/function%20list/function-list-M02.md) · [M03](docs/function%20list/function-list-M03.md) · [AI](docs/function%20list/function-list-AI.md) · [Mascot](docs/function%20list/function-list-Mascot.md)
+- [M01](docs/function%20list/function-list-M01.md) · [M02](docs/function%20list/function-list-M02.md) · [M03](docs/function%20list/function-list-M03.md) · [AI](docs/function%20list/function-list-AI.md) · [Mascot](docs/function%20list/function-list-Mascot.md) · [Park Map](docs/function%20list/function-list-Map.md)
 
 ### C. Kiến trúc
 - [Tổng quan kiến trúc](docs/architecture/README.md)
@@ -152,7 +154,7 @@ React + TypeScript + Vite (PWA, React Router data mode, CSS Modules với design
 - [Physical Schema](data/06-physical-schema.md) — thiết kế vật lý; đã hiện thực bằng 14 migration trong `supabase/migrations/` (stack local và Supabase Cloud)
 
 ### F. Gói triển khai (Spec-Kit) và tài liệu vận hành
-- [001 — M01](specs/001-m01-route-planning-preparation/) · [002 — M02](specs/002-m02-field-quest-experience/) · [003 — M03](specs/003-m03-operations-content-administration/) · [004 — AI Integration](specs/004-ai-translation/) · [005 — Mascot Mila](specs/005-visitor-mascot/) · [006 — Motion](specs/006-visitor-motion/)
+- [001 — M01](specs/001-m01-route-planning-preparation/) · [002 — M02](specs/002-m02-field-quest-experience/) · [003 — M03](specs/003-m03-operations-content-administration/) · [004 — AI Integration](specs/004-ai-translation/) · [005 — Mascot Mila](specs/005-visitor-mascot/) · [006 — Motion](specs/006-visitor-motion/) · [015 — Park Map](specs/015-park-map/)
 - Mỗi gói có `validation-report.md` ghi lệnh đã chạy thật và phần `NOT RUN`.
 - [Cloud Runbook (T203–T209)](specs/003-m03-operations-content-administration/cloud-runbook.md) · [Hướng dẫn sử dụng Cúc Phương Quest (PDF)](Hướng%20dẫn%20sử%20dụng%20Cúc%20Phương%20Quest.pdf)
 
@@ -161,7 +163,7 @@ React + TypeScript + Vite (PWA, React Router data mode, CSS Modules với design
 ## 6. Quy tắc làm việc
 
 1. **Spec trước.** Thay đổi hành vi hay contract thì sửa spec trước, rồi mới đồng bộ tài liệu dẫn xuất và code. Không tự thêm requirement.
-2. **Quy tắc repo:** [AGENTS.md](AGENTS.md) (chính), [CLAUDE.md](CLAUDE.md) (frontend: token, icon từ `assets/icons/`), [constitution](.specify/memory/constitution.md) 2.2.0.
+2. **Quy tắc repo:** [AGENTS.md](AGENTS.md) (chính), [CLAUDE.md](CLAUDE.md) (frontend: token, icon từ `assets/icons/`), [constitution](.specify/memory/constitution.md) 2.3.0.
 3. **Code** chỉ trong phạm vi change brief và plan đã duyệt. Thao tác trên cloud chỉ do người vận hành cloud chạy, theo change brief triển khai.
 4. **Git:** mỗi phase hoặc user story một branch, pull request vào `main`.
 5. **Không** commit secret, `.env.local`, dữ liệu thật hay định danh production.

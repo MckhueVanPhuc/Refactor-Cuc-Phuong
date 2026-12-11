@@ -4,9 +4,9 @@
 
 | Thuộc tính | Giá trị |
 |---|---|
-| Phạm vi | MVP cho M01–M03, năng lực AI Integration dùng cho M03 và mascot Mila cho màn du khách M01/M02 |
-| Trạng thái | Implementation baseline — đồng bộ Spec M01 v3.2, M02 v3.3, M03 v3.7, AI Integration v1.0, Mascot v1.0 |
-| Cập nhật | 2026-11-21 |
+| Phạm vi | MVP cho M01–M03, năng lực AI Integration dùng cho M03, mascot Mila và bản đồ VQG Cúc Phương (Park Map) cho màn du khách M01/M02 |
+| Trạng thái | Implementation baseline — đồng bộ Spec M01 v3.2, M02 v3.8, M03 v3.7, AI Integration v1.0, Mascot v1.11, Park Map v1.0 |
+| Cập nhật | 2026-12-11 |
 | Nguồn hành vi và contract | Ba module spec |
 
 Tài liệu này chỉ tóm tắt ranh giới MVP. Khi có khác biệt, module spec tương ứng là nguồn sự thật duy nhất.
@@ -117,6 +117,17 @@ Năm function đi cùng một increment. Thiếu chúng thì app chạy như hi�
 
 Chuyển động phản hồi, chuyển cảnh và trang trí trên SCR-M01-001…004 và SCR-M02-001…005 theo [design-system](docs/design/design-system.md) §4.3.1 (ba tầng T1/T2/T3) và công tắc "Hiệu ứng chuyển động" của [Spec Mascot](docs/spec/spec-Mascot.md) BR-MAS-21 (v1.4); change brief CHG-MOTION-2026-11-24-01, gói `specs/006-visitor-motion/`. Priority **Could** (quyết định 2026-11-24). Chỉ là hình thức: không đổi luồng, dữ liệu hay câu cố định; ăn mừng chỉ các sự kiện đã có, §4 Won't giữ nguyên.
 
+### 3.8 Park Map — Bản đồ VQG Cúc Phương cho màn du khách
+
+| Function ID | Function | Phạm vi MVP | Priority |
+|---|---|---|---|
+| FN-MAP-001 | Floating Map Bubble | Bong bóng bản đồ kéo thả, hút mép, thu lấp ló sau 3s, 2 chạm khi lấp ló, tự ẩn ở admin/chọn ngôn ngữ/giới thiệu Mila/camera QR/hộp thoại và hiện chấm báo khi có điểm dừng mới được quét lần đầu. | Could |
+| FN-MAP-002 | Offline Park Map Viewer | Bản đồ vector VQG Cúc Phương đóng gói sẵn (`PMTiles` + glyphs tiếng Việt) chạy 100% offline ở lần mở đầu, không có nút `+/-`, hỗ trợ thao tác tay + La bàn/Vị trí/Toàn cảnh, ghi nguồn OSM. | Could |
+| FN-MAP-003 | Static Checkpoints & QR Visit Highlight | Hiển thị ~11 điểm dừng tĩnh (không số thứ tự), đọc lượt ghé M02 (read-only) khớp theo tên tiếng Việt, sáng và chạy sóng 1 lần duy nhất ở mã QR đầu tiên của mỗi điểm dừng, thẻ tóm tắt điểm khi chạm. | Could |
+| FN-MAP-004 | Local-Only GPS Position | Định vị GPS cục bộ trên thiết bị theo yêu cầu (mặc định tắt), thông báo khi ngoài vùng Vườn, dừng khi đóng bản đồ/ẩn trang, không lưu và không gửi tọa độ. | Could |
+
+Bốn function đi cùng gói `specs/015-park-map/` theo change brief CHG-MAP-2026-12-11-01 (duyệt 2026-12-11), chỉ ở frontend; không đổi dữ liệu, contract hay hành vi của M01/M02/M03 và không chặn luồng `Must` nào.
+
 ## 4. Won't — ngoài MVP
 
 | Capability | Phạm vi | Ghi chú |
@@ -125,7 +136,7 @@ Chuyển động phản hồi, chuyển cảnh và trang trí trên SCR-M01-001�
 | Ép tải package hoặc offline audio/video | M01 | Du khách có thể tiếp tục khi online; package chỉ gồm chữ, ảnh tĩnh và sơ đồ tuyến khi được đánh dấu. |
 | Đồng bộ/recovery package hoặc tiến độ qua tài khoản, thiết bị hay trình duyệt khác | M01/M02 | Dữ liệu visitor chỉ lưu trên trình duyệt hiện tại. |
 | Khuyến khích cài app lên màn hình chính iPhone | M01/M02 | App đã cài trên iOS không nhận link mở từ camera và có dữ liệu riêng. |
-| GPS tracking, geofence hoặc turn-by-turn navigation | Cross-module | QR là cơ chế check-in duy nhất. |
+| GPS check-in, geofence, turn-by-turn navigation hoặc thu thập/lưu vị trí GPS | Cross-module | QR là cơ chế check-in duy nhất; không theo dõi, lưu trữ hay gửi vị trí du khách về server. Ngoại lệ duy nhất (CHG-MAP-2026-12-11-01): cho phép hiển thị chấm vị trí GPS cục bộ trên thiết bị ở Bản đồ tham khảo (`spec-Map.md`) khi du khách chủ động bật. |
 | Bắt buộc ghé checkpoint theo thứ tự hoặc đủ 100% để hoàn tất | M02 | Chỉ cần quét điểm dừng có sequence cao nhất rồi xác nhận kết thúc, hoặc phiên tự đóng sau 24 giờ. |
 | Hint chain, hidden message, điểm, huy hiệu hoặc leaderboard | M02 | Không thuộc hành trình MVP. |
 | Visitor account hoặc thu thập PII/device identifier | M02/M03 | Session đồng bộ là ẩn danh. |
@@ -165,5 +176,7 @@ Chuyển động phản hồi, chuyển cảnh và trang trí trên SCR-M01-001�
 - [Function List M03](docs/function%20list/function-list-M03.md)
 - [Specification AI Integration](docs/spec/spec-AI_integration.md) v1.0
 - [Function List AI](docs/function%20list/function-list-AI.md)
-- [Specification Mascot](docs/spec/spec-Mascot.md) v1.0
+- [Specification Mascot](docs/spec/spec-Mascot.md) v1.11
 - [Function List Mascot](docs/function%20list/function-list-Mascot.md)
+- [Specification Park Map](docs/spec/spec-Map.md) v1.0
+- [Function List Park Map](docs/function%20list/function-list-Map.md)
