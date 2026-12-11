@@ -21,7 +21,7 @@
 | SLO độ trễ "≥ 99,5% request < 500 ms" dưới tải | 96–99,5% tùy endpoint và mức VU | ≥ 99,5% | ⚠️ Chưa đạt **trên máy local** — đuôi ~1,2 s nằm ngoài code ứng dụng (§4.3), cần đo lại trên cloud |
 | Health checks `/livez`, `/readyz` | 200 khi khỏe; **503** khi DB dừng (timeout 2 s); `/livez` vẫn 200 | Trung thực, không `200` kèm lỗi | ✅ Đạt |
 | Correlation ID + JSON log | 33.986/33.986 dòng log có `request_id` + `trace_id` + `duration_ms` | 100% | ✅ Đạt |
-| **Lighthouse chính thức (PageSpeed Insights, Production, 2026-12-11)** | Hiệu suất **Mobile 94–97, Desktop 100**; Hỗ trợ tiếp cận 100; Phương pháp hay nhất 100; SEO 83 → **100** sau PR #117 (§11) | ≥ 90 | ✅ Đạt (§11) |
+| **Lighthouse chính thức (PageSpeed Insights, Production, 2026-12-11)** | Hiệu suất **Mobile 94–97, Desktop 100**; Hỗ trợ tiếp cận 100; Phương pháp hay nhất 100; SEO 83 → **100** sau PR #117; cả 3 trang đạt 100/100/100 ở ba nhóm còn lại (§11.2) | ≥ 90 | ✅ Đạt (§11) |
 | PWA — LCP (Mobile, Fast 3G, CPU 4×, tải lần đầu) | **6,0–9,3 s** | < 2,5 s | ❌ Chưa đạt |
 | PWA — CLS | **0,077–0,275** | 0 (design-system §4.3.2) | ❌ Chưa đạt — nguyên nhân chính: bong bóng Mila chèn vào luồng (§5.3) |
 | PWA — TBT (thay INP trong phòng lab) | 0–236 ms | INP < 200 ms | ✅ Chấp nhận được (INP cần đo trên người dùng thật) |
@@ -408,15 +408,22 @@ Chủ dự án chạy tại pagespeed.web.dev lúc 14:02–14:08 ngày 2026-12-1
 | Phát hiện yêu cầu LCP / Cây phụ thuộc mạng | — | Đề xuất: `preload` ảnh nền màn chọn ngôn ngữ để trình duyệt tải sớm, không đợi JS |
 | Cải thiện phân phối hình ảnh | 21 KiB | Nhỏ; ảnh nội dung lớn đã ghi ở P1 (§8.4), chủ dự án hoãn |
 
-### 11.2 Đo lại sau PR #117 (14:23, 2026-12-11)
+### 11.2 Đo lại sau PR #117/#118 (2026-12-11)
 
 | Trang | Hiệu suất Mobile | Hỗ trợ tiếp cận | Phương pháp hay nhất | SEO |
 |---|---|---|---|---|
-| Danh mục `/` | **98** | 100 | 100 | **100** |
+| Danh mục `/` (14:23) | **98** | 100 | 100 | **100** |
+| Chi tiết tuyến `/routes/{id}` (22:31) | **97** | 100 | 100 | **100** |
+| Gợi ý tuyến `/recommend` (22:32) | **95** | 100 | 100 | **100** |
 
-Link kiểm chứng: https://pagespeed.web.dev/analysis/https-cuc-phuong-innovation-vercel-app/grmij9sugngv0gv0uqb0ix?form_factor=mobile
+Link kiểm chứng (Mobile):
+- Danh mục: https://pagespeed.web.dev/analysis/https-cuc-phuong-innovation-vercel-app/grmij9sugngv0gv0uqb0ix?form_factor=mobile
+- Chi tiết tuyến: https://pagespeed.web.dev/analysis/https-cuc-phuong-innovation-vercel-app-routes-81ce6b0e-ac90-4595-aca6-8a59dd669d34/vnppolaj7bdfitwedgcijv?form_factor=mobile
+- Gợi ý tuyến: https://pagespeed.web.dev/analysis/https-cuc-phuong-innovation-vercel-app-recommend/tfmneznbykkxgijus10653?form_factor=mobile
 
-Phát hiện thêm: trên trình duyệt **đã cài service worker**, mở `/robots.txt` hiện trang lỗi 404 của app, vì `navigateFallback` của Workbox thay mọi lượt điều hướng bằng app shell. Crawler và PSI không có service worker nên không bị ảnh hưởng (server trả `200 text/plain`). Đã sửa cho nhất quán: `navigateFallbackDenylist: [/^\/robots\.txt$/]` trong `vite.config.ts`. Chỉ loại đúng `robots.txt`, không loại theo đuôi file, để không chặn nhầm route `/q/{qrIdentifier}`.
+Qua 5 lần đo Mobile trong ngày (2 đợt), Hiệu suất nằm trong khoảng **94–98**; Desktop 100 ở mọi trang. Ba nhóm còn lại đều **100**.
+
+Phát hiện thêm: trên trình duyệt **đã cài service worker**, mở `/robots.txt` hiện trang lỗi 404 của app, vì `navigateFallback` của Workbox thay mọi lượt điều hướng bằng app shell. Crawler và PSI không có service worker nên không bị ảnh hưởng (server trả `200 text/plain`). Đã sửa trong PR #118 và xác nhận trên Production (trình duyệt có service worker mở `/robots.txt` thấy đúng 2 dòng): `navigateFallbackDenylist: [/^\/robots\.txt$/]` trong `vite.config.ts`. Chỉ loại đúng `robots.txt`, không loại theo đuôi file, để không chặn nhầm route `/q/{qrIdentifier}`.
 
 ## Phụ lục A — Lệnh đã chạy
 
