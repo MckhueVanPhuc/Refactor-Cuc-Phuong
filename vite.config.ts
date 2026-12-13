@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -27,6 +28,8 @@ const M02_SCANNER_VENDOR = /\/node_modules\/(?:@zxing\/|ts-custom-error\/)/;
 const CHUNK_ALIASES: Record<string, string> = { 'm02-session': 'm02-trip' };
 // Mascot Mila: chunk lazy của host (và engine khi chỉ host dùng) tên `mascot` (specs/005 research R-09)
 const MASCOT_DIR = /(?:^|\/)src\/(?:app|shared)\/mascot\//;
+// Park Map: overlay lazy + maplibre-gl + pmtiles (và fflate của pmtiles) vào chunk `map` (specs/015 research R-05)
+const MAP_CHUNK = /(?:^|\/)(?:src\/(?:app|shared)\/map\/|node_modules\/(?:maplibre-gl|pmtiles|fflate)\/)/;
 
 function chunkPrefix(facadeModuleId: string | null | undefined, moduleIds: readonly string[]): string | undefined {
   if (facadeModuleId) return chunkPrefix(null, [facadeModuleId]);
@@ -39,6 +42,7 @@ function chunkPrefix(facadeModuleId: string | null | undefined, moduleIds: reado
     return 'qrcode';
   }
   if (ids.every((id) => MASCOT_DIR.test(id))) return 'mascot';
+  if (ids.every((id) => MAP_CHUNK.test(id))) return 'map';
   const matches = ids.map((id) => MODULE_DIR.exec(id));
   if (matches.some((match) => !match)) return undefined;
   const modules = new Set(matches.map((match) => match![1]));
@@ -66,6 +70,32 @@ function pwaIcons(): Plugin {
   };
 }
 
+// Tài nguyên bản đồ offline (PMTiles, glyphs, style): chép nguyên `assets/map/**` vào `dist/assets/map/**` với URL cố
+// định `/assets/map/...` mà style.json trỏ tới. URL nằm dưới `/assets/` nên rewrite `/((?!assets/).*)` của vercel.json
+// không biến thành index.html; precache nhận qua globPatterns (specs/015 research R-02, R-05). Dev server của Vite tự
+// phục vụ file từ thư mục gốc nên plugin chỉ chạy lúc build.
+const MAP_ASSETS_DIR = 'assets/map';
+
+function listFiles(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const full = join(dir, name);
+    return statSync(full).isDirectory() ? listFiles(full) : [full];
+  });
+}
+
+function parkMapAssets(): Plugin {
+  return {
+    name: 'cuc-phuong:park-map-assets',
+    apply: 'build',
+    generateBundle() {
+      for (const file of listFiles(MAP_ASSETS_DIR)) {
+        const fileName = `${MAP_ASSETS_DIR}/${relative(MAP_ASSETS_DIR, file).split(sep).join('/')}`;
+        this.emitFile({ type: 'asset', fileName, source: readFileSync(file) });
+      }
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   const appVersion = env.VITE_APP_VERSION || pkg.version;
@@ -74,6 +104,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       pwaIcons(),
+      parkMapAssets(),
       VitePWA({
         strategies: 'generateSW',
         // Cập nhật kiểu prompt: không tự reload, update coordinator quyết định lúc áp (research R-22)
@@ -100,7 +131,10 @@ export default defineConfig(({ mode }) => {
           // App shell offline: mọi JS/CSS/HTML/font/icon của build, gồm chunk lazy của M01 và M02 (research M01 R-14)
           // Logo WebP (CHG-PERF-2026-12-08-01) vào precache để thanh app vẫn có logo khi offline (bản PNG cũ được precache qua `png`)
           // Ảnh Mila: cỡ nhỏ vào precache (240; avatar 96), cỡ lớn 480/192 nạp khi cần (specs/005 research R-09; MAS-NFR-01)
-          globPatterns: ['**/*.{js,css,html,woff,woff2,png,svg,ico,webmanifest}', 'assets/ma-*-240-*.webp', 'assets/ma-11-avatar-96-*.webp', 'assets/logo-emblem-*.webp'],
+          // Park Map: PMTiles, glyphs tiếng Việt và style tải sẵn cho mọi khách ở lần mở đầu (OD-MAP-06; specs/015 R-05)
+          globPatterns: ['**/*.{js,css,html,woff,woff2,png,svg,ico,webmanifest}', 'assets/ma-*-240-*.webp', 'assets/ma-11-avatar-96-*.webp', 'assets/logo-emblem-*.webp', 'assets/map/**/*.{pmtiles,pbf,json}'],
+          // Chunk `map` (maplibre-gl) và cuc-phuong.pmtiles vượt mức 2 MiB mặc định của Workbox (specs/015 R-05)
+          maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
           // M03 chỉ online: không precache màn quản trị và thư viện in QR (M03 R-24)
           // Icon cài đặt trong `pwa/` do trình duyệt tự tải lúc cài, không cần nằm trong app shell offline
           // Ảnh logo gốc cỡ lớn (icon.png 568 KB, logo-emblem.png 226 KB) không màn nào dùng: không precache (CHG-PERF-2026-12-08-01)

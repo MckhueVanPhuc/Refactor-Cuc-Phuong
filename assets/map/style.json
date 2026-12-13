@@ -1,0 +1,185 @@
+{
+  "version": 8,
+  "name": "Cuc Phuong Park Map",
+  "metadata": {
+    "cpq:source": "Protomaps Basemap v4.15.2 (OpenStreetMap, replication 2026-12-12T04:00:00Z); specs/015-park-map/research.md R-01..R-03",
+    "cpq:palette": "Màu lấy theo token M01 trong src/shared/ui/tokens.css (paper, m01-forest, m01-ink, m01-line); màu lớp vector chỉ đặt ở file này (research R-06)"
+  },
+  "glyphs": "/assets/map/glyphs/{fontstack}/{range}.pbf",
+  "sources": {
+    "protomaps": {
+      "type": "vector",
+      "url": "pmtiles:///assets/map/cuc-phuong.pmtiles",
+      "attribution": "© OpenStreetMap"
+    }
+  },
+  "layers": [
+    { "id": "background", "type": "background", "paint": { "background-color": "#f8f5f0" } },
+    { "id": "earth", "type": "fill", "source": "protomaps", "source-layer": "earth", "paint": { "fill-color": "#f8f5f0" } },
+    {
+      "id": "landuse-farm",
+      "type": "fill",
+      "source": "protomaps",
+      "source-layer": "landuse",
+      "filter": ["in", ["get", "kind"], ["literal", ["farmland", "farmyard", "orchard", "allotments", "meadow", "grass", "grassland", "scrub"]]],
+      "paint": { "fill-color": "#ece9d8" }
+    },
+    {
+      "id": "landuse-forest",
+      "type": "fill",
+      "source": "protomaps",
+      "source-layer": "landuse",
+      "filter": ["in", ["get", "kind"], ["literal", ["forest", "wood", "nature_reserve", "national_park", "protected_area", "park"]]],
+      "paint": { "fill-color": "#dfe8d2" }
+    },
+    {
+      "id": "landuse-urban",
+      "type": "fill",
+      "source": "protomaps",
+      "source-layer": "landuse",
+      "filter": ["in", ["get", "kind"], ["literal", ["residential", "commercial", "industrial", "school", "university", "hospital", "military", "religious", "cemetery"]]],
+      "paint": { "fill-color": "#efe9e0" }
+    },
+    {
+      "id": "water-area",
+      "type": "fill",
+      "source": "protomaps",
+      "source-layer": "water",
+      "filter": ["==", ["geometry-type"], "Polygon"],
+      "paint": { "fill-color": "#b9d6e3" }
+    },
+    {
+      "id": "water-line",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "water",
+      "filter": ["==", ["geometry-type"], "LineString"],
+      "paint": { "line-color": "#9cc4d6", "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0.6, 15, 2] }
+    },
+    {
+      "id": "park-boundary",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "landuse",
+      "filter": ["in", ["get", "kind"], ["literal", ["park", "national_park", "protected_area", "nature_reserve"]]],
+      "paint": {
+        "line-color": "#2d5016",
+        "line-opacity": 0.7,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1, 15, 2.5],
+        "line-dasharray": [3, 2]
+      }
+    },
+    {
+      "id": "boundaries",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "boundaries",
+      "paint": { "line-color": "#b4ad9f", "line-width": 0.8, "line-dasharray": [4, 2] }
+    },
+    {
+      "id": "buildings",
+      "type": "fill",
+      "source": "protomaps",
+      "source-layer": "buildings",
+      "minzoom": 14,
+      "paint": { "fill-color": "#dbdfd4" }
+    },
+    {
+      "id": "roads-path",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "roads",
+      "filter": ["==", ["get", "kind"], "path"],
+      "paint": {
+        "line-color": "#8a6a3d",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 12, 0.8, 15, 2],
+        "line-dasharray": [2, 1.5]
+      }
+    },
+    {
+      "id": "roads-minor-casing",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "roads",
+      "filter": ["in", ["get", "kind"], ["literal", ["minor_road", "other"]]],
+      "layout": { "line-cap": "round", "line-join": "round" },
+      "paint": { "line-color": "#d6d0c2", "line-width": ["interpolate", ["linear"], ["zoom"], 11, 1.2, 15, 6] }
+    },
+    {
+      "id": "roads-minor",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "roads",
+      "filter": ["in", ["get", "kind"], ["literal", ["minor_road", "other"]]],
+      "layout": { "line-cap": "round", "line-join": "round" },
+      "paint": { "line-color": "#ffffff", "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0.6, 15, 4.5] }
+    },
+    {
+      "id": "roads-major-casing",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "roads",
+      "filter": ["in", ["get", "kind"], ["literal", ["major_road", "highway"]]],
+      "layout": { "line-cap": "round", "line-join": "round" },
+      "paint": { "line-color": "#c9b48a", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.6, 15, 9] }
+    },
+    {
+      "id": "roads-major",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "roads",
+      "filter": ["in", ["get", "kind"], ["literal", ["major_road", "highway"]]],
+      "layout": { "line-cap": "round", "line-join": "round" },
+      "paint": { "line-color": "#fbf3dc", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1, 15, 7] }
+    },
+    {
+      "id": "water-label",
+      "type": "symbol",
+      "source": "protomaps",
+      "source-layer": "water",
+      "minzoom": 13,
+      "filter": ["all", ["has", "name"], ["==", ["geometry-type"], "Polygon"]],
+      "layout": { "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"], "text-size": 11 },
+      "paint": { "text-color": "#4a7891", "text-halo-color": "#ffffff", "text-halo-width": 1 }
+    },
+    {
+      "id": "waterway-label",
+      "type": "symbol",
+      "source": "protomaps",
+      "source-layer": "water",
+      "minzoom": 13,
+      "filter": ["all", ["has", "name"], ["==", ["geometry-type"], "LineString"]],
+      "layout": { "symbol-placement": "line", "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"], "text-size": 11 },
+      "paint": { "text-color": "#4a7891", "text-halo-color": "#ffffff", "text-halo-width": 1 }
+    },
+    {
+      "id": "roads-label",
+      "type": "symbol",
+      "source": "protomaps",
+      "source-layer": "roads",
+      "minzoom": 13,
+      "filter": ["has", "name"],
+      "layout": {
+        "symbol-placement": "line",
+        "text-field": ["get", "name"],
+        "text-font": ["Noto Sans Regular"],
+        "text-size": 11
+      },
+      "paint": { "text-color": "#596457", "text-halo-color": "#ffffff", "text-halo-width": 1.2 }
+    },
+    {
+      "id": "places-label",
+      "type": "symbol",
+      "source": "protomaps",
+      "source-layer": "places",
+      "filter": ["in", ["get", "kind"], ["literal", ["locality", "neighbourhood", "macrohood"]]],
+      "layout": {
+        "text-field": ["get", "name"],
+        "text-font": ["Noto Sans Regular"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 10, 11, 15, 14],
+        "text-max-width": 8
+      },
+      "paint": { "text-color": "#1c2922", "text-halo-color": "#f8f5f0", "text-halo-width": 1.5 }
+    }
+  ]
+}

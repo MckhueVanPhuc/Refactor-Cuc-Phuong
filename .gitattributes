@@ -13,3 +13,5 @@
 *.pdf binary
 *.zip binary
 *.y4m binary
+*.pmtiles binary
+*.pbf binary

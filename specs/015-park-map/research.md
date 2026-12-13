@@ -40,3 +40,16 @@
 - Bảo tàng Cúc Phương và Chương trình Bảo tồn Thú ăn thịt và Tê tê: chủ dự án cung cấp tọa độ (làm tròn 5 chữ số thập phân, ~1 m).
 - Dấu tích cây chò cổ thụ và Vách đá hóa thạch: chưa có tọa độ (OSM không có, chủ dự án chưa tìm được); tạm không hiển thị (OD-MAP-11).
 - Ranh giới VQG có trong OSM: relation `15882261` (`boundary=national_park`) — dùng cho đường viền Vườn ở T003/T004.
+
+## Nhật ký cắt PMTiles và glyphs (T003, T004 — 2026-12-13)
+
+- **Công cụ:** `go-pmtiles` 1.31.2 (`go-pmtiles_1.31.2_Windows_x86_64.zip`, SHA-256 `a658baa4d7e55020aef6ca17bd9ff9faa1582671266b36f58c52db0ac8e785a1` khớp GitHub release), chạy ngoài repo.
+- **Nguồn:** Protomaps Basemap daily build `https://build.protomaps.com/20261212.pmtiles` (schema v4.15.2; OSM replication `2026-12-12T04:00:00Z`; b3sum `9dbed4563f09fc3dd4c884f97ae648c9d06455f742426558a5160b070412b2b1`).
+- **Lệnh:** `pmtiles extract https://build.protomaps.com/20261212.pmtiles cuc-phuong.pmtiles --bbox=105.47,20.18,105.80,20.42 --minzoom=10 --maxzoom=15`. Khung nới về tây từ `105.50` → `105.47` cho Bản Khanh (lng 105.5196). Protomaps chỉ có tới zoom 15 nên không cắt zoom 16; zoom 16–19 dùng overzoom (R-01).
+- **Kết quả:** `assets/map/cuc-phuong.pmtiles` **1 270 315 byte** (989 tile, 9 lớp: `earth`, `water`, `landuse`, `roads`, `places`, `pois`, `boundaries`, `buildings`, `landcover`) — nhỏ hơn ước tính 2–4 MB.
+- **Ranh giới Vườn:** Protomaps không giữ `kind=national_park`; VQG nằm trong lớp `landuse` với `kind=park` (z10: lng 105.472–105.738, lat 20.236–20.396). `style.json` vẽ viền từ `park`/`nature_reserve`/`protected_area`/`national_park`.
+- **Glyphs:** Noto Sans Regular từ `protomaps/basemaps-assets` commit `028c18f713baecad011301ff7a69acc39bcc2ae7` (OFL, kèm `assets/map/glyphs/OFL.txt`), 4 dải `0-255`, `256-511`, `7680-7935`, `8192-8447`: **403 439 byte** — vượt ước tính < 250 KB ở R-03; chỉ giữ 1 kiểu chữ (bỏ Medium, ~410 KB) để không gấp đôi.
+- **Style:** `assets/map/style.json` qua `validateStyleMin` của `@maplibre/maplibre-gl-style-spec` không lỗi; 0 URL ngoài (`pmtiles:///assets/map/cuc-phuong.pmtiles`, `/assets/map/glyphs/{fontstack}/{range}.pbf`); không dùng sprite (marker điểm dừng là HTML).
+- **Build (T007):** `npm run build` chép đủ `dist/assets/map/**`; `dist/sw.js` precache 6 file bản đồ (`.pmtiles`, 4 `.pbf`, `style.json`; `OFL.txt` chỉ deploy, không precache); tổng precache 133 mục, 3 994,89 KiB (chưa gồm chunk `map`).
+- **Rủi ro cache cần nhớ khi cập nhật bản đồ:** `vercel.json` đặt `Cache-Control: immutable` 1 năm cho `/assets/*`, mà file bản đồ dùng URL cố định (không hash). Service worker tải precache kèm `__WB_REVISION__` nên vẫn nhận bản mới; chỉ trình duyệt chưa có service worker mới có thể giữ file cũ trong HTTP cache. Khi thay `cuc-phuong.pmtiles`/`style.json`, cân nhắc đổi tên file (ví dụ thêm ngày snapshot) và cập nhật `style.json`.
+
