@@ -233,6 +233,15 @@
   /* Thẻ điểm dừng ở đáy và thanh trạng thái GPS */
   --map-card-min-height: 96px;
   --map-control-size: var(--touch-target);
+  --map-control-surface: var(--color-white);
+  --map-control-icon-color: var(--color-m01-forest);
+  --map-control-icon-size: var(--space-5);
+  /* Màn bản đồ: thanh tiêu đề cùng tông thanh app M01; dòng ghi nguồn nhỏ ở góc (US-MAP-02.7) */
+  --map-bar-surface: var(--color-m01-deep);
+  --map-bar-text: var(--color-paper);
+  --map-canvas-surface: var(--color-paper);
+  --map-attribution-font-size: 11px;
+  --map-attribution-surface: color-mix(in srgb, var(--color-white) 80%, transparent);
   /* Lớp xếp: trên tab bar (6) và lớp app (5); dưới hộp thoại và INTRO của Mila (100) */
   --z-map-bubble: 12;
   --z-map-overlay: 90;

@@ -109,14 +109,14 @@ description: "Danh sách task triển khai Bản đồ VQG Cúc Phương (Park M
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T030 [P] [US2] Viết `src/app/map/MapOverlay.test.tsx`: kiểm tra `role="dialog"`, đóng bằng nút Đóng / Esc / `popstate` (Back), không có nút `+/-`, nút La bàn ẩn khi `bearing === 0` và hiện khi `bearing !== 0`, nút Toàn cảnh gọi `fitBounds`, đổi VI/EN đổi nhãn ngay, hiện `"© OpenStreetMap"` (US-MAP-02, FR-MAP-005…007)
+- [X] T030 [P] [US2] Viết `src/app/map/MapOverlay.test.tsx`: kiểm tra `role="dialog"`, đóng bằng nút Đóng / Esc / `popstate` (Back), không có nút `+/-`, nút La bàn ẩn khi `bearing === 0` và hiện khi `bearing !== 0`, nút Toàn cảnh gọi `fitBounds`, đổi VI/EN đổi nhãn ngay, hiện `"© OpenStreetMap"` (US-MAP-02, FR-MAP-005…007)
 
 ### Implementation for User Story 2
 
-- [ ] T031 [US2] Tạo `src/app/map/loadMapOverlay.ts` (lazy `import('./MapOverlay')` để `maplibre-gl` và `pmtiles` chỉ nằm trong chunk `map`) và `src/app/map/i18n.ts` chứa bộ copy song ngữ VI/EN đúng theo `docs/spec/spec-Map.md` §5.4 (`MSG-MAP-001`…`014`)
-- [ ] T032 [US2] Tạo `src/app/map/MapCanvas.tsx`: import `maplibre-gl/dist/maplibre-gl.css` trực tiếp từ `node_modules` (không copy vào `src/`), khởi tạo `maplibregl.Map` qua `ensurePmtilesProtocol()`, `style: '/assets/map/style.json'`, `maxBounds: PARK_BOUNDS`, tắt control `+/-`, bật `dragPan`, `touchZoomRotate`, `doubleClickZoom`, báo sự kiện `rotate` để bật/tắt nút La bàn, hiện thông báo `MSG-MAP-014` khi trình duyệt thiếu WebGL hoặc tải lỗi, và hủy sạch `map.remove()` khi unmount
-- [ ] T033 [US2] Tạo `src/app/map/MapOverlay.tsx` và `src/app/map/MapOverlay.module.css`: lớp phủ toàn màn hình (`role="dialog"`, `aria-modal="true"`), quản lý focus, nút Đóng, 3 nút điều khiển (**La bàn**, **Vị trí của tôi**, **Toàn cảnh**), dòng ghi nguồn `"© OpenStreetMap"` (bằng design tokens)
-- [ ] T034 [US2] Kết nối `ParkMapHost.tsx` với `loadMapOverlay` và `window.history.pushState({ parkMapOpen: true }, '')` + listener `popstate` để nút Back đóng bản đồ mượt mà không làm mất màn cũ (research R-10)
+- [X] T031 [US2] Tạo `src/app/map/loadMapOverlay.ts` (lazy `import('./MapOverlay')` để `maplibre-gl` và `pmtiles` chỉ nằm trong chunk `map`) và `src/app/map/i18n.ts` chứa bộ copy song ngữ VI/EN đúng theo `docs/spec/spec-Map.md` §5.4 (`MSG-MAP-001`…`014`)
+- [X] T032 [US2] *(2026-12-13: MapLibre 6 tìm worker theo `import.meta.url` nên worker được đóng gói qua `?worker&url` + `setWorkerUrl`; style/glyph URL đổi sang tuyệt đối bằng `transformRequest`)* Tạo `src/app/map/MapCanvas.tsx`: import `maplibre-gl/dist/maplibre-gl.css` trực tiếp từ `node_modules` (không copy vào `src/`), khởi tạo `maplibregl.Map` qua `ensurePmtilesProtocol()`, `style: '/assets/map/style.json'`, `maxBounds: PARK_BOUNDS`, tắt control `+/-`, bật `dragPan`, `touchZoomRotate`, `doubleClickZoom`, báo sự kiện `rotate` để bật/tắt nút La bàn, hiện thông báo `MSG-MAP-014` khi trình duyệt thiếu WebGL hoặc tải lỗi, và hủy sạch `map.remove()` khi unmount
+- [X] T033 [US2] Tạo `src/app/map/MapOverlay.tsx` và `src/app/map/MapOverlay.module.css`: lớp phủ toàn màn hình (`role="dialog"`, `aria-modal="true"`), quản lý focus, nút Đóng, 3 nút điều khiển (**La bàn**, **Vị trí của tôi**, **Toàn cảnh**), dòng ghi nguồn `"© OpenStreetMap"` (bằng design tokens)
+- [X] T034 [US2] *(2026-12-13: pushState giữ nguyên `history.state` của router như MascotIntro thay vì `{ parkMapOpen: true }`, để React Router không mất chỉ số lịch sử; host nạp lazy qua `loadHost.ts` để entry không đổi)* Kết nối `ParkMapHost.tsx` với `loadMapOverlay` và `window.history.pushState({ parkMapOpen: true }, '')` + listener `popstate` để nút Back đóng bản đồ mượt mà không làm mất màn cũ (research R-10)
 
 **Checkpoint**: Mở/đóng bản đồ VQG Cúc Phương hoàn chỉnh, lazy-loaded, không lỗi WebGL/lint.
 

@@ -16,6 +16,8 @@ type Props = {
   label: string;
   /** Có điểm dừng mới được quét lần đầu mà chưa xem trên bản đồ (US-MAP-03.4). */
   badge: boolean;
+  /** Focus vào bong bóng khi dựng (vừa đóng màn bản đồ). */
+  autoFocus?: boolean;
   onOpen: () => void;
 };
 
@@ -24,7 +26,7 @@ type Point = { x: number; y: number };
 
 const clamp01 = (value: number) => (Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0);
 
-export function MapBubble({ label, badge, onOpen }: Props) {
+export function MapBubble({ label, badge, autoFocus = false, onOpen }: Props) {
   const zoneRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [position, setPosition] = useState<FabPosition>(readFabPosition);
@@ -43,6 +45,10 @@ export function MapBubble({ label, badge, onOpen }: Props) {
     schedulePeek();
     return () => window.clearTimeout(timer.current);
   }, [schedulePeek]);
+
+  useEffect(() => {
+    if (autoFocus) buttonRef.current?.focus();
+  }, [autoFocus]);
 
   /** Tọa độ con trỏ → tỷ lệ vị trí của tâm bong bóng trong vùng kéo. */
   function pointAt(clientX: number, clientY: number): Point | null {

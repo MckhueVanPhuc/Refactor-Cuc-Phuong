@@ -28,10 +28,16 @@ const M02_SCANNER_VENDOR = /\/node_modules\/(?:@zxing\/|ts-custom-error\/)/;
 const CHUNK_ALIASES: Record<string, string> = { 'm02-session': 'm02-trip' };
 // Mascot Mila: chunk lazy của host (và engine khi chỉ host dùng) tên `mascot` (specs/005 research R-09)
 const MASCOT_DIR = /(?:^|\/)src\/(?:app|shared)\/mascot\//;
-// Park Map: overlay lazy + maplibre-gl + pmtiles (và fflate của pmtiles) vào chunk `map` (specs/015 research R-05)
+// Park Map: overlay lazy + maplibre-gl + pmtiles (và fflate của pmtiles) vào chunk `map` (specs/015 research R-05).
+// Chỉ chunk có maplibre-gl mang tên `map`; chunk host nhỏ (bong bóng) giữ tên mặc định.
 const MAP_CHUNK = /(?:^|\/)(?:src\/(?:app|shared)\/map\/|node_modules\/(?:maplibre-gl|pmtiles|fflate)\/)/;
 
+const isMapChunk = (ids: readonly string[]) =>
+  ids.length > 0 && ids.every((id) => MAP_CHUNK.test(id)) && ids.some((id) => id.includes('/node_modules/maplibre-gl/'));
+
 function chunkPrefix(facadeModuleId: string | null | undefined, moduleIds: readonly string[]): string | undefined {
+  // Xét cả chunk trước khi theo facade: facade của chunk bản đồ là MapOverlay.tsx, maplibre-gl nằm trong moduleIds
+  if (isMapChunk(moduleIds.map((id) => id.replaceAll('\\', '/')))) return 'map';
   if (facadeModuleId) return chunkPrefix(null, [facadeModuleId]);
   const ids = moduleIds
     .map((id) => id.replaceAll('\\', '/'))
@@ -42,7 +48,6 @@ function chunkPrefix(facadeModuleId: string | null | undefined, moduleIds: reado
     return 'qrcode';
   }
   if (ids.every((id) => MASCOT_DIR.test(id))) return 'mascot';
-  if (ids.every((id) => MAP_CHUNK.test(id))) return 'map';
   const matches = ids.map((id) => MODULE_DIR.exec(id));
   if (matches.some((match) => !match)) return undefined;
   const modules = new Set(matches.map((match) => match![1]));
@@ -96,6 +101,30 @@ function parkMapAssets(): Plugin {
   };
 }
 
+// Chunk mà entry import tĩnh (đệ quy) và CSS của chúng: app shell phải có đủ khi mở offline. Tên chunk do bundler
+// quyết định nên chunk helper chỉ chứa module M03 mà router cần ngay (lỗi, auth) vẫn có thể mang tên `m03-*` khi đồ thị
+// chunk thay đổi (lần đầu lộ ra khi thêm chunk lazy `map`, specs/015 T034). Precache dựa vào tập này thay vì chỉ theo tên.
+const appShellFiles = new Set<string>();
+
+function appShellClosure(): Plugin {
+  return {
+    name: 'cuc-phuong:app-shell-closure',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      appShellFiles.clear();
+      const visit = (fileName: string) => {
+        if (appShellFiles.has(fileName)) return;
+        appShellFiles.add(fileName);
+        const output = bundle[fileName];
+        if (output?.type !== 'chunk') return;
+        for (const css of output.viteMetadata?.importedCss ?? []) appShellFiles.add(css);
+        for (const imported of output.imports) visit(imported);
+      };
+      for (const output of Object.values(bundle)) if (output.type === 'chunk' && output.isEntry) visit(output.fileName);
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   const appVersion = env.VITE_APP_VERSION || pkg.version;
@@ -105,6 +134,7 @@ export default defineConfig(({ mode }) => {
       react(),
       pwaIcons(),
       parkMapAssets(),
+      appShellClosure(),
       VitePWA({
         strategies: 'generateSW',
         // Cập nhật kiểu prompt: không tự reload, update coordinator quyết định lúc áp (research R-22)
@@ -138,7 +168,14 @@ export default defineConfig(({ mode }) => {
           // M03 chỉ online: không precache màn quản trị và thư viện in QR (M03 R-24)
           // Icon cài đặt trong `pwa/` do trình duyệt tự tải lúc cài, không cần nằm trong app shell offline
           // Ảnh logo gốc cỡ lớn (icon.png 568 KB, logo-emblem.png 226 KB) không màn nào dùng: không precache (CHG-PERF-2026-12-08-01)
-          globIgnores: ['**/node_modules/**/*', 'assets/m03-*', 'assets/qrcode-*', 'pwa/**', 'assets/icon-*.png', 'assets/logo-emblem-*.png'],
+          // Chunk `m03-*` loại ở manifestTransforms bên dưới, trừ chunk thuộc app shell (appShellClosure)
+          globIgnores: ['**/node_modules/**/*', 'assets/qrcode-*', 'pwa/**', 'assets/icon-*.png', 'assets/logo-emblem-*.png'],
+          manifestTransforms: [
+            async (entries) => ({
+              manifest: entries.filter((entry) => !entry.url.startsWith('assets/m03-') || appShellFiles.has(entry.url)),
+              warnings: [],
+            }),
+          ],
           // `/q/{qrIdentifier}` và mọi route SPA mở từ app shell khi offline (spec-M01 §9.3; BR-M02-025)
           navigateFallback: '/index.html',
           // File tĩnh mở trực tiếp (robots.txt cho crawler) không được thay bằng app shell (báo cáo hiệu năng §11)

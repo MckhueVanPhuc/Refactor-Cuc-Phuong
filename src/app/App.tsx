@@ -4,7 +4,7 @@ import { registerM02BusyCheck } from '../modules/m02/pwa/registerBusy';
 import { buttonFx, useMotionAttributes } from '../shared/motion/index';
 import { setMusicActive, startBackgroundMusic, startSoundEffects } from '../shared/music/index';
 import { whenIdle } from './analytics/whenIdle';
-import { ParkMapHost } from './map/ParkMapHost';
+import { LazyParkMapHost } from './map/loadHost';
 import { loadMascotHost } from './mascot/loadHost';
 import { UpdatePrompt } from './pwa/UpdatePrompt';
 import { createAppRouter } from './router';
@@ -66,8 +66,10 @@ export function App() {
     <>
       <RouterProvider router={router} />
       <UpdatePrompt pathname={pathname} />
-      {/* Park Map (specs/015): bong bóng nhẹ trong chunk trang đầu; màn bản đồ nạp lazy khi mở */}
-      <ParkMapHost pathname={pathname} />
+      {/* Park Map (specs/015): host nạp lazy lúc khởi động, màn bản đồ (maplibre-gl) nạp lazy khi mở */}
+      <Suspense fallback={null}>
+        <LazyParkMapHost pathname={pathname} />
+      </Suspense>
       {MascotHost && (
         <Suspense fallback={null}>
           <MascotHost pathname={pathname} navigate={(path) => void router.navigate(path)} />
