@@ -15,8 +15,8 @@ description: "Danh sách task triển khai Bản đồ VQG Cúc Phương (Park M
 
 > **Ghi chú bàn giao cho người thực hiện trước khi chạy `speckit-implement`:**
 > - ✅ [CHG-MAP-2026-12-11-01](change-brief-CHG-MAP-2026-12-11-01.md) đã được chủ dự án **APPROVED** (2026-12-11) và các tài liệu nền (`MVP-Scope.md`, `AGENTS.md`, `constitution.md` v2.3.0, `README.md`, `docs/README.md`) đã đồng bộ xong (`T001`).
-> - ⏳ **Việc 1 người thực hiện cần làm khi bắt đầu (`T001b`):** Yêu cầu chủ dự án cung cấp **danh sách tọa độ 11 điểm dừng** (tên tiếng Việt copy đúng như trong trang quản trị M03, tên tiếng Anh, `lat`, `lng`) để điền vào `docs/spec/spec-Map.md` §5.3 và `src/shared/map/checkpoints.ts`. Không tự đoán hay tra tọa độ.
-> - ⏳ **Việc 2 người thực hiện cần làm khi bắt đầu (`T002`):** Xác nhận và cài 2 thư viện runtime `maplibre-gl` và `pmtiles` (pin version trong `package.json`, commit `package-lock.json`, cập nhật `docs/architecture/tech-stack.md`).
+> - ✅ **Việc 1 (`T001b`, xong 2026-12-13):** Lấy **danh sách điểm dừng** (`checkpointId` + tên VI/EN từ `api.active_journey_snapshots`, chỉ đọc; khớp theo mã theo OD-MAP-10) và tọa độ `lat`, `lng` do chủ dự án xác nhận để điền vào `docs/spec/spec-Map.md` §5.3 và `src/shared/map/checkpoints.ts`. Tọa độ tra từ OpenStreetMap được chủ dự án cho phép và xác nhận (OD-MAP-11); 2 điểm chưa có tọa độ tạm không hiển thị.
+> - ✅ **Việc 2 (`T002`, xong 2026-12-13: `maplibre-gl` 6.20.0, `pmtiles` 4.5.0):** Xác nhận và cài 2 thư viện runtime `maplibre-gl` và `pmtiles` (pin version trong `package.json`, commit `package-lock.json`, cập nhật `docs/architecture/tech-stack.md`).
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -37,9 +37,9 @@ description: "Danh sách task triển khai Bản đồ VQG Cúc Phương (Park M
 **Purpose**: Hoàn tất đồng bộ tài liệu nền sau khi Change Brief được duyệt, cài 2 thư viện, chuẩn bị asset bản đồ offline (PMTiles + glyphs tiếng Việt + style), design tokens và cấu hình Vite/Workbox.
 
 - [X] T001 Đồng bộ tài liệu nền theo `CHG-MAP-2026-12-11-01` (APPROVED 2026-12-11): cập nhật `MVP-Scope.md` (§1, §3.8, §4 tách ngoại lệ GPS cục bộ, §6), `AGENTS.md` (§2, §3.1, §4), `.specify/memory/constitution.md` (`2.2.0 → 2.3.0`), `README.md`, `docs/README.md`
-- [ ] T001b **[Người thực hiện làm khi bắt đầu code]** Hỏi chủ dự án cung cấp danh sách tọa độ 11 điểm dừng (tên `vi` trùng M03, tên `en`, `lat`, `lng`) và điền vào `docs/spec/spec-Map.md` §5.3 (thay `[NEEDS CLARIFICATION]`)
-- [ ] T002 **[Người thực hiện làm khi bắt đầu code]** Xác nhận cài và pin phiên bản `maplibre-gl` và `pmtiles` trong `package.json`, commit `package-lock.json`, và cập nhật bảng công nghệ trong `docs/architecture/tech-stack.md`
-- [ ] T003 [P] Cắt file vector tile `assets/map/cuc-phuong.pmtiles` vùng VQG Cúc Phương (zoom 10–15/16, ~2–4 MB, bảo đảm chứa đủ 11 điểm dừng với lề an toàn) theo `specs/015-park-map/research.md` R-01, và ghi lại lệnh cắt + ngày snapshot OSM vào `specs/015-park-map/research.md`
+- [X] T001b **[Người thực hiện làm khi bắt đầu code]** Lấy danh sách điểm dừng (`checkpointId`, tên `vi`/`en` từ tuyến đã phát hành) và tọa độ `lat`, `lng` do chủ dự án xác nhận và điền vào `docs/spec/spec-Map.md` §5.3 (thay `[NEEDS CLARIFICATION]`) ✅ *Xong 2026-12-13: 17 điểm dừng ở `spec-Map.md` §5.3; 2 điểm chờ tọa độ (OD-MAP-11).*
+- [X] T002 **[Người thực hiện làm khi bắt đầu code]** Xác nhận cài và pin phiên bản `maplibre-gl` và `pmtiles` trong `package.json`, commit `package-lock.json`, và cập nhật bảng công nghệ trong `docs/architecture/tech-stack.md` *(2026-12-13: `maplibre-gl` 6.20.0, `pmtiles` 4.5.0)*
+- [ ] T003 [P] Cắt file vector tile `assets/map/cuc-phuong.pmtiles` vùng VQG Cúc Phương (zoom 10–15/16, ~2–4 MB, bảo đảm chứa đủ 17 điểm dừng với lề an toàn) theo `specs/015-park-map/research.md` R-01, và ghi lại lệnh cắt + ngày snapshot OSM vào `specs/015-park-map/research.md`
 - [ ] T004 [P] Tự host bộ font chữ bản đồ hỗ trợ đầy đủ dấu tiếng Việt (`0-255.pbf`, `256-511.pbf`, `7680-7935.pbf`, `8192-8447.pbf`) tại `assets/map/glyphs/` và tạo `assets/map/style.json` (trỏ `/assets/map/...`, không chứa bất kỳ URL bên ngoài nào) (research R-02, R-03)
 - [X] T005 [P] Tái sử dụng `leaf.svg`, `check.svg`, `close.svg`, `compass.svg` có sẵn trong `assets/icons/`, và tạo thêm 3 icon SVG tối giản (`map-bubble.svg`, `map-locate.svg`, `map-overview.svg`) trong `assets/icons/` theo design-system §7
 - [ ] T006 [P] Bổ sung design tokens cho Park Map (kích thước bong bóng, chấm báo điểm mới, màu chấm điểm chưa quét / đã quét / quầng sáng, chấm xanh GPS + vòng sai số, độ cao thẻ điểm dừng, `z-index`) vào `src/shared/ui/tokens.css`, kèm tắt thời lượng hiệu ứng sóng trong `@media (prefers-reduced-motion: reduce)` (research R-06)
@@ -57,18 +57,18 @@ description: "Danh sách task triển khai Bản đồ VQG Cúc Phương (Park M
 
 - [ ] T008 [P] Viết `src/shared/map/architecture.test.ts`: xác nhận không file nào trong `src/shared/map/` (trừ `*.test.*`) import `src/modules/` hay `src/app/`; các file trong `src/modules/` chỉ import `src/shared/map/index` (không import file nội bộ); và `src/modules/m02/architecture.test.ts` vẫn PASS (research R-04)
 - [ ] T009 [P] Viết `src/shared/map/noDataEffect.test.ts`: quét mã nguồn `src/shared/map/` và `src/app/map/` (trừ `*.test.*`) xác nhận không có ghi IndexedDB/Dexie (`.add`, `.put`, `.update`, `.delete`, `.transaction`), không gọi Supabase, không ghi tọa độ GPS vào `localStorage`/Sentry/analytics (BR-MAP-01, FR-MAP-012)
-- [ ] T010 [P] Viết `src/shared/map/normalizeName.test.ts`: kiểm tra `normalizeCheckpointName` chuẩn hóa NFC, cắt khoảng trắng đầu/cuối, gộp khoảng trắng thừa, không phân biệt hoa/thường, **giữ nguyên dấu tiếng Việt** ("Hồ" ≠ "Hổ"), và `matchVisitedPointIds` khớp đúng / không khớp (BR-MAP-03)
+- [ ] T010 [P] Viết `src/shared/map/matchVisits.test.ts`: kiểm tra `matchVisitedPointIds` khớp chính xác theo `checkpointId`, không phụ thuộc tên điểm dừng, bỏ qua `checkpointId` không có trong danh sách tĩnh (cảnh báo chỉ ở non-Production) (BR-MAP-03, OD-MAP-10)
 - [ ] T011 [P] Viết `src/shared/map/boundsAndDistance.test.ts`: kiểm tra `isInsideParkBounds` cho điểm trong Vườn vs điểm ngoài Vườn (Hà Nội), và `haversineMeters` + `formatApproxDistance` (VI/EN)
 - [ ] T012 [P] Viết `src/shared/map/visibility.test.ts`: kiểm tra `holdMapHidden` đếm tham chiếu nhiều nguồn (`dialog`, `scanner`, `mascotIntro`, `languageGate`) không nhả sớm khi còn nguồn khác giữ, và `isMapRouteAllowed` chặn `/admin`, `/admin/*`, `/scan` (FR-MAP-001)
 - [ ] T013 [P] Viết `src/shared/map/seenVisits.test.ts` và `src/shared/map/fabStorage.test.ts`: kiểm tra tập `seen` lưu theo `sessionId`, phát hiện điểm chưa xem đúng 1 lần, tự dọn khi đổi `sessionId`, kẹp `yRatio` an toàn và fallback khi `localStorage` bị lỗi (BR-MAP-04, FR-MAP-002)
 
 ### Implementation
 
-- [ ] T014 [P] Tạo `src/shared/map/normalizeName.ts` cài đặt `normalizeCheckpointName` theo T010 (research R-07)
+- [ ] T014 [P] Tạo `src/shared/map/matchVisits.ts` cài đặt `matchVisitedPointIds` theo T010 (research R-07)
 - [ ] T015 [P] Tạo `src/shared/map/bounds.ts` (`PARK_BOUNDS`, `PARK_CENTER`, `PARK_DEFAULT_ZOOM`, `isInsideParkBounds`) và `src/shared/map/distance.ts` (`haversineMeters`, `formatApproxDistance`) theo T011
 - [ ] T016 [P] Tạo `src/shared/map/visibility.ts` (`holdMapHidden`, `useMapHidden`, `isMapRouteAllowed`, `resetMapHiddenForTest`) theo T012
 - [ ] T017 [P] Tạo `src/shared/map/seenVisits.ts` và `src/shared/map/fabStorage.ts` theo T013 (research R-08)
-- [ ] T018 Tạo `src/shared/map/checkpoints.ts` khai báo schema Zod `ParkCheckpoint` và danh sách 11 điểm dừng chính thức từ chủ dự án (tên `vi` khớp M03, tên `en`, `lat`, `lng`), cùng hàm `matchVisitedPointIds` và cảnh báo lệch tên chỉ ở bản build non-Production (BR-MAP-03)
+- [ ] T018 Tạo `src/shared/map/checkpoints.ts` khai báo schema Zod `ParkCheckpoint` và danh sách điểm dừng chính thức (`checkpointId`, tên `vi`/`en`, `lat`, `lng`) theo `spec-Map.md` §5.3 (BR-MAP-03)
 - [ ] T019 Tạo `src/shared/map/pmtilesSource.ts` đăng ký giao thức `pmtiles://` với `maplibre-gl` bằng cách `fetch` cả file `/assets/map/cuc-phuong.pmtiles` một lần thành `Blob` → `new PMTiles(new FileSource(file))` và cache instance trong bộ nhớ (research R-02)
 - [ ] T020 Tạo public entry `src/shared/map/index.ts` xuất các hàm/kiểu dùng chung cho `src/app/map/` và các điểm gọi `holdMapHidden`
 
@@ -122,21 +122,21 @@ description: "Danh sách task triển khai Bản đồ VQG Cúc Phương (Park M
 
 ---
 
-## Phase 5: User Story 3 — 11 điểm dừng tĩnh & hiệu ứng 1 lần ở QR đầu tiên (Priority: P1)
+## Phase 5: User Story 3 — 17 điểm dừng tĩnh & hiệu ứng 1 lần ở QR đầu tiên (Priority: P1)
 
-**Goal**: Hiển thị đủ 11 điểm dừng trên bản đồ, đọc lượt ghé M02 (read-only), khớp tên tiếng Việt, bật chấm báo + sóng 2–3 nhịp đúng 1 lần ở QR đầu tiên của mỗi điểm dừng, và mở thẻ điểm dừng khi chạm.
+**Goal**: Hiển thị mọi điểm dừng có tọa độ trong 17 điểm của `spec-Map.md` §5.3 trên bản đồ, đọc lượt ghé M02 (read-only), khớp theo `checkpointId`, bật chấm báo + sóng 2–3 nhịp đúng 1 lần ở QR đầu tiên của mỗi điểm dừng, và mở thẻ điểm dừng khi chạm.
 
 **Independent Test**: Bắt đầu phiên M02 → quét QR #1 của điểm dừng A → bong bóng hiện chấm báo → mở bản đồ thấy A sáng + dấu tích + sóng 2–3 nhịp rồi dừng, chấm báo tắt; quét QR #2 cùng điểm dừng A → bong bóng KHÔNG hiện chấm báo lại và mở bản đồ KHÔNG chạy lại sóng; chạm vào A mở thẻ hiện tên + `"Đã quét QR"` (không ghi "đã đến").
 
 ### Tests for User Story 3 ⚠️
 
 - [ ] T035 [P] [US3] Viết `src/app/map/MapPointCard.test.tsx`: kiểm tra thẻ điểm dừng hiện tên VI/EN, trạng thái `"Đã quét QR"` / `"Chưa quét"`, không chứa cụm từ bị cấm (`đã đến`, `tới nơi`), không có nút mở bài thuyết minh, hiện khoảng cách chim bay ước tính chỉ khi GPS đang bật (US-MAP-03, FR-MAP-008)
-- [ ] T036 [P] [US3] Bổ sung test trong `src/app/map/ParkMapHost.test.tsx`: kiểm tra khớp tên tiếng Việt với `PlaySession.journeyCheckpoints` + `CheckpointVisit`, chấm báo bật khi có visit mới và tắt sau khi mở bản đồ, quét liên tiếp 2 điểm mới cùng chạy sóng 1 lần, QR thứ 2 cùng checkpoint không kích hoạt lại sóng/chấm báo, không có phiên (hoặc phiên vừa tự đóng sau 24 giờ) thì không điểm nào sáng (BR-MAP-03, BR-MAP-04, SC-MAP-003)
+- [ ] T036 [P] [US3] Bổ sung test trong `src/app/map/ParkMapHost.test.tsx`: kiểm tra khớp `CheckpointVisit.checkpointId` với danh sách tĩnh (đổi tên điểm dừng không làm mất khớp), chấm báo bật khi có visit mới và tắt sau khi mở bản đồ, quét liên tiếp 2 điểm mới cùng chạy sóng 1 lần, QR thứ 2 cùng checkpoint không kích hoạt lại sóng/chấm báo, không có phiên (hoặc phiên vừa tự đóng sau 24 giờ) thì không điểm nào sáng (BR-MAP-03, BR-MAP-04, SC-MAP-003)
 
 ### Implementation for User Story 3
 
-- [ ] T037 [US3] Mở rộng `src/app/map/ParkMapHost.tsx`: đọc phiên đang chạy và lượt ghé qua `useRunningSession()` và `useSessionVisits(session?.sessionId)` (read-only), trích `checkpointName.vi` của các checkpoint đã có `CheckpointVisit`, tính `visitedPointIds`, `unseenPointIds` (qua `seenVisits.ts`) và đánh dấu đã xem khi bản đồ mở
-- [ ] T038 [US3] Mở rộng `src/app/map/MapCanvas.tsx` và `MapOverlay.module.css`: vẽ 11 custom marker (chấm tròn icon lá + nhãn tên ngắn VI/EN, không số thứ tự); đổi màu + dấu tích + quầng sáng cho `visitedPointIds`; chạy keyframe sóng lan 2–3 nhịp (hữu hạn, tự dừng) cho `pulsePointIds` và tắt hẳn animation khi `[data-motion="off"]` hoặc `prefers-reduced-motion: reduce` (FR-MAP-008…010)
+- [ ] T037 [US3] Mở rộng `src/app/map/ParkMapHost.tsx`: đọc phiên đang chạy và lượt ghé qua `useRunningSession()` và `useSessionVisits(session?.sessionId)` (read-only), lấy `checkpointId` của các `CheckpointVisit`, tính `visitedPointIds`, `unseenPointIds` (qua `seenVisits.ts`) và đánh dấu đã xem khi bản đồ mở
+- [ ] T038 [US3] Mở rộng `src/app/map/MapCanvas.tsx` và `MapOverlay.module.css`: vẽ custom marker cho mọi điểm dừng có tọa độ (chấm tròn icon lá + nhãn tên ngắn VI/EN, không số thứ tự); đổi màu + dấu tích + quầng sáng cho `visitedPointIds`; chạy keyframe sóng lan 2–3 nhịp (hữu hạn, tự dừng) cho `pulsePointIds` và tắt hẳn animation khi `[data-motion="off"]` hoặc `prefers-reduced-motion: reduce` (FR-MAP-008…010)
 - [ ] T039 [US3] Tạo `src/app/map/MapPointCard.tsx` và tích hợp vào `src/app/map/MapOverlay.tsx` khi du khách chạm vào một điểm dừng (đóng thẻ khi chạm ra nền bản đồ hoặc chạm nút đóng thẻ)
 
 **Checkpoint**: Đồng bộ tiến độ QR và hiệu ứng 1 lần hoạt động chuẩn xác; không ghi gì vào M02.
@@ -171,7 +171,7 @@ description: "Danh sách task triển khai Bản đồ VQG Cúc Phương (Park M
 ### Tests & Verification for User Story 5 ⚠️
 
 - [ ] T043 [P] [US5] Viết `src/shared/map/pmtilesSource.test.ts` kiểm tra `ensurePmtilesProtocol` chỉ `fetch` `/assets/map/cuc-phuong.pmtiles` một lần duy nhất và tái sử dụng instance trong RAM (research R-02)
-- [ ] T044 [US5] Viết `e2e/park-map.spec.ts` kịch bản offline trên `preview:e2e`: mở trang đầu có mạng chờ service worker active → bật `context.setOffline(true)` → chạm 2 lần mở bản đồ → xác nhận canvas bản đồ hiển thị, 11 điểm dừng có mặt, và **0 request** gọi ra domain bản đồ bên ngoài (`SC-MAP-001`)
+- [ ] T044 [US5] Viết `e2e/park-map.spec.ts` kịch bản offline trên `preview:e2e`: mở trang đầu có mạng chờ service worker active → bật `context.setOffline(true)` → chạm 2 lần mở bản đồ → xác nhận canvas bản đồ hiển thị, mọi điểm dừng có tọa độ ở §5.3 có mặt, và **0 request** gọi ra domain bản đồ bên ngoài (`SC-MAP-001`)
 - [ ] T045 [US5] Kiểm tra output `npm run build`: xác nhận `assets/map-*.js` tách riêng khỏi entry chunk trang đầu và toàn bộ `assets/map/**` có mặt trong `dist/sw.js` precache manifest (`SC-MAP-005`)
 
 **Checkpoint**: Bản đồ chạy 100% offline không cần sóng 4G và không phình bundle tải trang đầu.
@@ -194,11 +194,11 @@ description: "Danh sách task triển khai Bản đồ VQG Cúc Phương (Park M
 
 ### Phase Dependencies
 
-- **Phase 1 (Setup & Governance Gate):** Bị chặn bởi 3 điều kiện mở cổng của chủ dự án (duyệt Change Brief, cung cấp tọa độ 11 điểm, duyệt cài `maplibre-gl` + `pmtiles`).
+- **Phase 1 (Setup & Governance Gate):** Bị chặn bởi 3 điều kiện mở cổng của chủ dự án (duyệt Change Brief, cung cấp tọa độ 17 điểm, duyệt cài `maplibre-gl` + `pmtiles`).
 - **Phase 2 (Foundational):** Phụ thuộc Phase 1 (T002, T006) — **CHẶN** toàn bộ User Stories (Phase 3–7).
 - **Phase 3 (US1 — Bong bóng):** Phụ thuộc Phase 2. Có thể giao như increment MVP đầu tiên.
 - **Phase 4 (US2 — Màn bản đồ):** Phụ thuộc Phase 1 (T003, T004, T007), Phase 2 (T015, T019) và Phase 3 (T024).
-- **Phase 5 (US3 — 11 điểm & QR 1 lần):** Phụ thuộc Phase 2 (T014, T017, T018) và Phase 4 (T032, T033).
+- **Phase 5 (US3 — 17 điểm & QR 1 lần):** Phụ thuộc Phase 2 (T014, T017, T018) và Phase 4 (T032, T033).
 - **Phase 6 (US4 — GPS cục bộ):** Phụ thuộc Phase 2 (T015) và Phase 4 (T032, T033); bổ sung khoảng cách cho Phase 5 (T039).
 - **Phase 7 (US5 — Offline & Hiệu năng):** Phụ thuộc Phase 1 (T003, T004, T007) và Phase 4 (T033).
 - **Phase 8 (Polish):** Phụ thuộc Phase 3–7 hoàn tất.
@@ -232,6 +232,6 @@ Phase 5 (US3 — Điểm dừng & QR) || Phase 6 (US4 — GPS cục bộ) || Pha
 3. Kiểm chứng độc lập bản đồ nền mở/đóng mượt và pass `npm run ci`.
 
 ### Incremental Delivery
-4. Thêm Phase 5 (US3 — 11 điểm dừng, khớp tên tiếng Việt, sóng 1 lần ở QR đầu tiên, thẻ điểm dừng).
+4. Thêm Phase 5 (US3 — 17 điểm dừng, khớp theo `checkpointId`, sóng 1 lần ở QR đầu tiên, thẻ điểm dừng).
 5. Thêm Phase 6 (US4 — định vị GPS cục bộ & thông báo ngoài vùng Vườn).
 6. Kiểm định Phase 7 (US5 — 100% offline & bundle lazy) và Phase 8 (E2E toàn bộ, Lighthouse, thiết bị thật).

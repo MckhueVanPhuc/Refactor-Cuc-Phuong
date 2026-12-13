@@ -1,6 +1,6 @@
 # Feature Specification: Bản đồ VQG Cúc Phương (Park Map)
 
-**Feature Branch**: `015-park-map` | **Created**: 2026-12-11 | **Status**: Ready for implementation (Change Brief APPROVED 2026-12-11; người thực hiện tự hoàn tất 2 mục đầu vào trước khi code: điền tọa độ 11 điểm và duyệt/cài `maplibre-gl`, `pmtiles`)
+**Feature Branch**: `015-park-map` | **Created**: 2026-12-11 | **Status**: Ready for implementation (Change Brief APPROVED 2026-12-11; 2 mục đầu vào đã xong 2026-12-13: danh sách 17 điểm dừng ở `spec-Map.md` §5.3 và cài `maplibre-gl` 6.20.0, `pmtiles` 4.5.0)
 **Input**: [spec-Map.md](../../docs/spec/spec-Map.md) v1.0, [change-brief-CHG-MAP-2026-12-11-01.md](change-brief-CHG-MAP-2026-12-11-01.md)
 
 ## User Scenarios & Testing
@@ -15,9 +15,9 @@
 - **Hành vi:** Chạm mở nạp lazy màn bản đồ vector phủ toàn màn hình, giữ nguyên trạng thái màn cũ; đóng bằng nút Đóng, `Esc` hoặc nút Back thiết bị. Khóa khung kéo trong `maxBounds` vùng VQG Cúc Phương; hỗ trợ kéo 1 ngón, zoom/xoay 2 ngón, chạm 2 lần phóng to; không có nút `+/-`; có 3 nút La bàn (chỉ hiện khi `bearing ≠ 0`), Vị trí của tôi, Toàn cảnh; nhãn VI/EN theo ngôn ngữ hiện hành; hiện `"© OpenStreetMap"`.
 - **Kiểm chứng độc lập:** Mở/đóng bản đồ bằng nút và nút Back, kiểm tra không có `+/-`, kiểm tra La bàn/Toàn cảnh/nguồn OSM và fallback khi WebGL lỗi (`MSG-MAP-014`).
 
-### User Story 3 — 11 điểm dừng tĩnh & hiệu ứng 1 lần ở QR đầu tiên (Priority: P1)
+### User Story 3 — 17 điểm dừng tĩnh & hiệu ứng 1 lần ở QR đầu tiên (Priority: P1)
 - **Nguồn:** `spec-Map` US-MAP-03 (`FR-MAP-008`…`010`, `BR-MAP-01`, `BR-MAP-03`, `BR-MAP-04`, `SC-MAP-003`).
-- **Hành vi:** Hiển thị cố định ~11 điểm dừng tĩnh (icon lá + nhãn tên VI/EN, không số thứ tự). Đọc `PlaySession` (`DANG_DIEN_RA`) và `CheckpointVisit` từ M02 (read-only), khớp theo tên tiếng Việt chuẩn hóa (`NFC`, trim, gộp khoảng trắng, lowercase `vi`, giữ dấu). Điểm đã quét sáng + dấu tích + quầng sáng. Lần đầu mỗi điểm dừng có lượt ghé (QR bất kỳ đầu tiên): bong bóng hiện chấm báo nhỏ; mở bản đồ chấm báo tắt và điểm đó chạy sóng 2–3 nhịp (1 lần duy nhất; tắt khi giảm chuyển động). QR thứ 2+ của cùng điểm dừng không kích hoạt lại. Chạm vào điểm mở thẻ nhỏ ở đáy hiện tên, `"Đã quét QR"` / `"Chưa quét"` (không ghi "đã đến"), khoảng cách ước tính nếu GPS bật, không có nút mở bài thuyết minh.
+- **Hành vi:** Hiển thị cố định các điểm dừng tĩnh có tọa độ trong 17 điểm của `spec-Map.md` §5.3 (icon lá + nhãn tên VI/EN, không số thứ tự). Đọc `PlaySession` (`DANG_DIEN_RA`) và `CheckpointVisit` từ M02 (read-only), khớp chính xác theo `checkpointId` của `CheckpointVisit` (OD-MAP-10; đổi tên điểm dừng ở M03 không làm mất khớp). Điểm đã quét sáng + dấu tích + quầng sáng. Lần đầu mỗi điểm dừng có lượt ghé (QR bất kỳ đầu tiên): bong bóng hiện chấm báo nhỏ; mở bản đồ chấm báo tắt và điểm đó chạy sóng 2–3 nhịp (1 lần duy nhất; tắt khi giảm chuyển động). QR thứ 2+ của cùng điểm dừng không kích hoạt lại. Chạm vào điểm mở thẻ nhỏ ở đáy hiện tên, `"Đã quét QR"` / `"Chưa quét"` (không ghi "đã đến"), khoảng cách ước tính nếu GPS bật, không có nút mở bài thuyết minh.
 - **Kiểm chứng độc lập:** Quét QR #1 vs QR #2 của cùng checkpoint và kiểm tra trạng thái chấm báo + sóng + thẻ điểm dừng.
 
 ### User Story 4 — Định vị GPS cục bộ (Priority: P2)
@@ -43,4 +43,4 @@
 - Business Rules: `BR-MAP-01`…`BR-MAP-05` ([spec-Map.md](../../docs/spec/spec-Map.md) §5.2).
 - Message Catalog: `MSG-MAP-001`…`MSG-MAP-014` ([spec-Map.md](../../docs/spec/spec-Map.md) §5.4).
 - Success Criteria: `SC-MAP-001`…`SC-MAP-005` ([spec-Map.md](../../docs/spec/spec-Map.md) §6).
-- Open Data: `[NEEDS CLARIFICATION: danh sách tọa độ 11 điểm dừng (tên VI khớp M03, tên EN, lat, lng)]`
+- Open Data: danh sách 17 điểm dừng (`checkpointId`, tên VI/EN, lat, lng) tại `spec-Map.md` §5.3; 2 điểm còn `[NEEDS CLARIFICATION]` tọa độ (OD-MAP-11)

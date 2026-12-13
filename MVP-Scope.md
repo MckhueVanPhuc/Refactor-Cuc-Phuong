@@ -123,7 +123,7 @@ Chuyển động phản hồi, chuyển cảnh và trang trí trên SCR-M01-001�
 |---|---|---|---|
 | FN-MAP-001 | Floating Map Bubble | Bong bóng bản đồ kéo thả, hút mép, thu lấp ló sau 3s, 2 chạm khi lấp ló, tự ẩn ở admin/chọn ngôn ngữ/giới thiệu Mila/camera QR/hộp thoại và hiện chấm báo khi có điểm dừng mới được quét lần đầu. | Could |
 | FN-MAP-002 | Offline Park Map Viewer | Bản đồ vector VQG Cúc Phương đóng gói sẵn (`PMTiles` + glyphs tiếng Việt) chạy 100% offline ở lần mở đầu, không có nút `+/-`, hỗ trợ thao tác tay + La bàn/Vị trí/Toàn cảnh, ghi nguồn OSM. | Could |
-| FN-MAP-003 | Static Checkpoints & QR Visit Highlight | Hiển thị ~11 điểm dừng tĩnh (không số thứ tự), đọc lượt ghé M02 (read-only) khớp theo tên tiếng Việt, sáng và chạy sóng 1 lần duy nhất ở mã QR đầu tiên của mỗi điểm dừng, thẻ tóm tắt điểm khi chạm. | Could |
+| FN-MAP-003 | Static Checkpoints & QR Visit Highlight | Hiển thị 17 điểm dừng tĩnh (không số thứ tự), đọc lượt ghé M02 (read-only) khớp theo `checkpointId`, sáng và chạy sóng 1 lần duy nhất ở mã QR đầu tiên của mỗi điểm dừng, thẻ tóm tắt điểm khi chạm. | Could |
 | FN-MAP-004 | Local-Only GPS Position | Định vị GPS cục bộ trên thiết bị theo yêu cầu (mặc định tắt), thông báo khi ngoài vùng Vườn, dừng khi đóng bản đồ/ẩn trang, không lưu và không gửi tọa độ. | Could |
 
 Bốn function đi cùng gói `specs/015-park-map/` theo change brief CHG-MAP-2026-12-11-01 (duyệt 2026-12-11), chỉ ở frontend; không đổi dữ liệu, contract hay hành vi của M01/M02/M03 và không chặn luồng `Must` nào.
