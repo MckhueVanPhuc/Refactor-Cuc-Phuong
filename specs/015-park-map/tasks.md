@@ -55,22 +55,22 @@ description: "Danh sách task triển khai Bản đồ VQG Cúc Phương (Park M
 
 ### Tests (viết trước, phải FAIL) ⚠️
 
-- [ ] T008 [P] Viết `src/shared/map/architecture.test.ts`: xác nhận không file nào trong `src/shared/map/` (trừ `*.test.*`) import `src/modules/` hay `src/app/`; các file trong `src/modules/` chỉ import `src/shared/map/index` (không import file nội bộ); và `src/modules/m02/architecture.test.ts` vẫn PASS (research R-04)
-- [ ] T009 [P] Viết `src/shared/map/noDataEffect.test.ts`: quét mã nguồn `src/shared/map/` và `src/app/map/` (trừ `*.test.*`) xác nhận không có ghi IndexedDB/Dexie (`.add`, `.put`, `.update`, `.delete`, `.transaction`), không gọi Supabase, không ghi tọa độ GPS vào `localStorage`/Sentry/analytics (BR-MAP-01, FR-MAP-012)
-- [ ] T010 [P] Viết `src/shared/map/matchVisits.test.ts`: kiểm tra `matchVisitedPointIds` khớp chính xác theo `checkpointId`, không phụ thuộc tên điểm dừng, bỏ qua `checkpointId` không có trong danh sách tĩnh (cảnh báo chỉ ở non-Production) (BR-MAP-03, OD-MAP-10)
-- [ ] T011 [P] Viết `src/shared/map/boundsAndDistance.test.ts`: kiểm tra `isInsideParkBounds` cho điểm trong Vườn vs điểm ngoài Vườn (Hà Nội), và `haversineMeters` + `formatApproxDistance` (VI/EN)
-- [ ] T012 [P] Viết `src/shared/map/visibility.test.ts`: kiểm tra `holdMapHidden` đếm tham chiếu nhiều nguồn (`dialog`, `scanner`, `mascotIntro`, `languageGate`) không nhả sớm khi còn nguồn khác giữ, và `isMapRouteAllowed` chặn `/admin`, `/admin/*`, `/scan` (FR-MAP-001)
-- [ ] T013 [P] Viết `src/shared/map/seenVisits.test.ts` và `src/shared/map/fabStorage.test.ts`: kiểm tra tập `seen` lưu theo `sessionId`, phát hiện điểm chưa xem đúng 1 lần, tự dọn khi đổi `sessionId`, kẹp `yRatio` an toàn và fallback khi `localStorage` bị lỗi (BR-MAP-04, FR-MAP-002)
+- [X] T008 [P] Viết `src/shared/map/architecture.test.ts`: xác nhận không file nào trong `src/shared/map/` (trừ `*.test.*`) import `src/modules/` hay `src/app/`; các file trong `src/modules/` chỉ import `src/shared/map/index` (không import file nội bộ); và `src/modules/m02/architecture.test.ts` vẫn PASS (research R-04)
+- [X] T009 [P] Viết `src/shared/map/noDataEffect.test.ts`: quét mã nguồn `src/shared/map/` và `src/app/map/` (trừ `*.test.*`) xác nhận không có ghi IndexedDB/Dexie (`.add`, `.put`, `.update`, `.delete`, `.transaction`), không gọi Supabase, không ghi tọa độ GPS vào `localStorage`/Sentry/analytics (BR-MAP-01, FR-MAP-012)
+- [X] T010 [P] Viết `src/shared/map/matchVisits.test.ts`: kiểm tra `matchVisitedPointIds` khớp chính xác theo `checkpointId`, không phụ thuộc tên điểm dừng, bỏ qua `checkpointId` không có trong danh sách tĩnh (cảnh báo chỉ ở non-Production) (BR-MAP-03, OD-MAP-10)
+- [X] T011 [P] Viết `src/shared/map/boundsAndDistance.test.ts`: kiểm tra `isInsideParkBounds` cho điểm trong Vườn vs điểm ngoài Vườn (Hà Nội), và `haversineMeters` + `formatApproxDistance` (VI/EN)
+- [X] T012 [P] Viết `src/shared/map/visibility.test.ts`: kiểm tra `holdMapHidden` đếm tham chiếu nhiều nguồn (`dialog`, `scanner`, `mascotIntro`, `languageGate`) không nhả sớm khi còn nguồn khác giữ, và `isMapRouteAllowed` chặn `/admin`, `/admin/*`, `/scan` (FR-MAP-001)
+- [X] T013 [P] Viết `src/shared/map/seenVisits.test.ts` và `src/shared/map/fabStorage.test.ts`: kiểm tra tập `seen` lưu theo `sessionId`, phát hiện điểm chưa xem đúng 1 lần, tự dọn khi đổi `sessionId`, kẹp `yRatio` an toàn và fallback khi `localStorage` bị lỗi (BR-MAP-04, FR-MAP-002)
 
 ### Implementation
 
-- [ ] T014 [P] Tạo `src/shared/map/matchVisits.ts` cài đặt `matchVisitedPointIds` theo T010 (research R-07)
-- [ ] T015 [P] Tạo `src/shared/map/bounds.ts` (`PARK_BOUNDS`, `PARK_CENTER`, `PARK_DEFAULT_ZOOM`, `isInsideParkBounds`) và `src/shared/map/distance.ts` (`haversineMeters`, `formatApproxDistance`) theo T011
-- [ ] T016 [P] Tạo `src/shared/map/visibility.ts` (`holdMapHidden`, `useMapHidden`, `isMapRouteAllowed`, `resetMapHiddenForTest`) theo T012
-- [ ] T017 [P] Tạo `src/shared/map/seenVisits.ts` và `src/shared/map/fabStorage.ts` theo T013 (research R-08)
-- [ ] T018 Tạo `src/shared/map/checkpoints.ts` khai báo schema Zod `ParkCheckpoint` và danh sách điểm dừng chính thức (`checkpointId`, tên `vi`/`en`, `lat`, `lng`) theo `spec-Map.md` §5.3 (BR-MAP-03)
-- [ ] T019 Tạo `src/shared/map/pmtilesSource.ts` đăng ký giao thức `pmtiles://` với `maplibre-gl` bằng cách `fetch` cả file `/assets/map/cuc-phuong.pmtiles` một lần thành `Blob` → `new PMTiles(new FileSource(file))` và cache instance trong bộ nhớ (research R-02)
-- [ ] T020 Tạo public entry `src/shared/map/index.ts` xuất các hàm/kiểu dùng chung cho `src/app/map/` và các điểm gọi `holdMapHidden`
+- [X] T014 [P] Tạo `src/shared/map/matchVisits.ts` cài đặt `matchVisitedPointIds` theo T010 (research R-07)
+- [X] T015 [P] Tạo `src/shared/map/bounds.ts` (`PARK_BOUNDS`, `PARK_CENTER`, `PARK_DEFAULT_ZOOM`, `isInsideParkBounds`) và `src/shared/map/distance.ts` (`haversineMeters`, `formatApproxDistance`) theo T011
+- [X] T016 [P] Tạo `src/shared/map/visibility.ts` (`holdMapHidden`, `useMapHidden`, `isMapRouteAllowed`, `resetMapHiddenForTest`) theo T012
+- [X] T017 [P] Tạo `src/shared/map/seenVisits.ts` và `src/shared/map/fabStorage.ts` theo T013 (research R-08)
+- [X] T018 Tạo `src/shared/map/checkpoints.ts` khai báo schema Zod `ParkCheckpoint` và danh sách điểm dừng chính thức (`checkpointId`, tên `vi`/`en`, `lat`, `lng`) theo `spec-Map.md` §5.3 (BR-MAP-03) *(kèm `checkpoints.test.ts` so từng dòng với bảng §5.3; `MAPPED_CHECKPOINTS` chỉ gồm 15 điểm có tọa độ, OD-MAP-11)*
+- [X] T019 Tạo `src/shared/map/pmtilesSource.ts` đăng ký giao thức `pmtiles://` với `maplibre-gl` bằng cách `fetch` cả file `/assets/map/cuc-phuong.pmtiles` một lần thành `Blob` → `new PMTiles(new FileSource(file))` và cache instance trong bộ nhớ (research R-02)
+- [X] T020 Tạo public entry `src/shared/map/index.ts` xuất các hàm/kiểu dùng chung cho `src/app/map/` và các điểm gọi `holdMapHidden`
 
 **Checkpoint**: Toàn bộ unit test trong `src/shared/map/` PASS; ranh giới kiến trúc sạch; chưa thay đổi UI ứng dụng.
 
@@ -170,7 +170,7 @@ description: "Danh sách task triển khai Bản đồ VQG Cúc Phương (Park M
 
 ### Tests & Verification for User Story 5 ⚠️
 
-- [ ] T043 [P] [US5] Viết `src/shared/map/pmtilesSource.test.ts` kiểm tra `ensurePmtilesProtocol` chỉ `fetch` `/assets/map/cuc-phuong.pmtiles` một lần duy nhất và tái sử dụng instance trong RAM (research R-02)
+- [X] T043 [P] [US5] *(viết cùng T019, 2026-12-13)* Viết `src/shared/map/pmtilesSource.test.ts` kiểm tra `ensurePmtilesProtocol` chỉ `fetch` `/assets/map/cuc-phuong.pmtiles` một lần duy nhất và tái sử dụng instance trong RAM (research R-02)
 - [ ] T044 [US5] Viết `e2e/park-map.spec.ts` kịch bản offline trên `preview:e2e`: mở trang đầu có mạng chờ service worker active → bật `context.setOffline(true)` → chạm 2 lần mở bản đồ → xác nhận canvas bản đồ hiển thị, mọi điểm dừng có tọa độ ở §5.3 có mặt, và **0 request** gọi ra domain bản đồ bên ngoài (`SC-MAP-001`)
 - [ ] T045 [US5] Kiểm tra output `npm run build`: xác nhận `assets/map-*.js` tách riêng khỏi entry chunk trang đầu và toàn bộ `assets/map/**` có mặt trong `dist/sw.js` precache manifest (`SC-MAP-005`)
 
