@@ -8,6 +8,8 @@ import { holdMapHidden } from '../../shared/map/index';
 import { resetSeenVisitsForTest } from '../../shared/map/seenVisits';
 import { resetMapHiddenForTest } from '../../shared/map/visibility';
 import { MapBoundary } from './MapBoundary';
+import { mapMessages } from './i18n';
+import { MapOverlayShell } from './MapOverlayShell';
 import type { MapCanvasProps } from './MapCanvas';
 import { ParkMapHost } from './ParkMapHost';
 
@@ -208,5 +210,18 @@ describe('ParkMapHost — lượt ghé M02, chấm báo và sóng 1 lần (T036;
     await waitFor(() => expect(warn).toHaveBeenCalledWith(expect.stringContaining('ma-la-khong-co')));
     expect(badge()).toBeNull();
     warn.mockRestore();
+  });
+});
+
+describe('MapOverlayShell — khung màn bản đồ lúc chunk `map` đang nạp', () => {
+  it('hiện ngay tiêu đề và nút Đóng (focus), đánh dấu đang nạp; Đóng gọi onClose', () => {
+    const onClose = vi.fn();
+    render(<MapOverlayShell messages={mapMessages('vi')} onClose={onClose} />);
+    const dialog = screen.getByRole('dialog', { name: 'Bản đồ VQG Cúc Phương' });
+    expect(dialog.getAttribute('aria-busy')).toBe('true');
+    const close = screen.getByRole('button', { name: 'Đóng bản đồ' });
+    expect(document.activeElement).toBe(close);
+    fireEvent.click(close);
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

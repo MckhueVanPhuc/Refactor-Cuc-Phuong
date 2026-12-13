@@ -1,0 +1,51 @@
+/* Khung màn bản đồ lúc chunk `map` đang nạp (specs/015-park-map T034): trùng thanh tiêu đề của MapOverlay */
+
+.shell {
+  position: fixed;
+  z-index: var(--z-map-overlay);
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--map-canvas-surface);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: max(var(--space-2), env(safe-area-inset-top, 0px)) var(--space-3) var(--space-2) var(--space-5);
+  color: var(--map-bar-text);
+  background: var(--map-bar-surface);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-section-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-heading);
+}
+
+.close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.close:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-m01-amber);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.closeIcon {
+  --icon-size: var(--space-6);
+}

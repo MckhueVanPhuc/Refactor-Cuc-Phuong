@@ -67,3 +67,12 @@
 - **Nhãn điểm dừng:** chuyển từ nhãn HTML sang lớp chữ `park-point-labels` (nguồn GeoJSON `park-points` trong style.json, MapCanvas `setData` theo ngôn ngữ) để MapLibre tự né va chạm; nhãn hiện từ zoom 12.
 - **Kiểm bằng trình duyệt thật (bản build):** chấm báo bật khi có lượt ghé mới; mở bản đồ: 15 điểm, 2 vòng sóng ở 2 điểm mới, điểm đã quét có dấu tích + quầng sáng; chạm điểm mở thẻ "Tên / Chưa quét".
 
+## Nhật ký Phase 7 — E2E toàn bộ và chia chunk (2026-12-13)
+
+- **Mốc so sánh:** cùng bộ `npx playwright test` ở commit `cfe6ca5` (trước giao diện Park Map) trên máy này: 175 pass, 24 fail (timeout khi chạy song song — môi trường chập chờn). Chạy lại riêng các ca fail mới sau Park Map với 2 worker chỉ còn 2 ca fail ổn định do Park Map.
+- **`language.spec.ts` V3:** `getByRole('button', { name: 'EN' })` khớp chuỗi con nên trúng cả bong bóng "Op**en** map" (MSG-MAP-001). Theo quyết định chủ dự án (2026-12-13): thêm `exact: true` cho 5 locator `'EN'` ở 4 file e2e (cùng cách `mascot-layout`, `scan`, `integration.local` đã làm).
+- **`qr-link-chunks.spec.ts`:** thêm `import()` chunk `map` làm Rolldown tách vài module app shell (helper lỗi M03, provider Gợi ý tuyến) khỏi `index` thành chunk mang tên `m03-*`/`m01-*`; `/q/Q1a` tải chúng và test nhận diện "chunk màn" theo tên. Sửa ở bundler (chủ dự án chọn thử bundler trước khi sửa test): `codeSplitting.groups: [{ name: 'app-shell', test: /[\/]src[\/]modules[\/]/, tags: ['$initial'] }]` gom module `src/modules` mà entry import tĩnh vào chunk `app-shell`; test giữ nguyên và PASS. JS tải ở trang đầu: 198,5 kB gzip (trước Park Map 199,2 kB). Màn quản trị vẫn không precache (39 file `m03-*`, 0 trong precache); `appShellClosure()` giữ làm lưới an toàn.
+- **Khung màn bản đồ khi đang nạp:** trace E2E cho thấy chạm mở xong bong bóng ẩn mà chunk `map` (~1 MB) chưa parse xong thì không có gì trên màn (`Suspense fallback={null}`). Thêm `MapOverlayShell` (chunk host): thanh tiêu đề + nút Đóng hiện ngay (MSG-MAP-002/003, `aria-busy`).
+- **Test `park-map` chập chờn:** khi lấp ló, tâm bong bóng nằm đúng mép màn nên Playwright bấm vào tâm là bấm ra ngoài khung nhìn; test chạm vào nửa còn lộ như du khách. 4/4 PASS liên tiếp.
+- **Precache nặng thêm ~3,3 MB** (PMTiles 1,3 MB, chunk `map` 1,1 MB, worker 0,5 MB, glyphs 0,4 MB; tổng 5,8 MB): service worker cài lâu hơn ở lần mở đầu (OD-MAP-06 chấp nhận); khi nhiều test chạy song song, vài test chờ `serviceWorker.controller` có thể chạm timeout 30 s (ví dụ `sync.spec.ts` V26 — PASS khi chạy riêng).
+

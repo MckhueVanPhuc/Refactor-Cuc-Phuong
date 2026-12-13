@@ -20,6 +20,7 @@ import { mapMessages } from './i18n';
 import { LazyMapOverlay } from './loadMapOverlay';
 import { MapBoundary } from './MapBoundary';
 import { MapBubble } from './MapBubble';
+import { MapOverlayShell } from './MapOverlayShell';
 import { useBackCloses } from './useBackCloses';
 
 const MAPPED_IDS: ReadonlySet<string> = new Set(MAPPED_CHECKPOINTS.map((point) => point.checkpointId));
@@ -77,7 +78,7 @@ export function ParkMapHost({ pathname }: { pathname: string }) {
   return (
     <MapBoundary>
       {open ? (
-        <Suspense fallback={null}>
+        <Suspense fallback={<MapOverlayShell messages={messages} onClose={close} />}>
           <LazyMapOverlay language={language} onClose={close} visitedIds={visited} pulseIds={pulseIds} />
         </Suspense>
       ) : (

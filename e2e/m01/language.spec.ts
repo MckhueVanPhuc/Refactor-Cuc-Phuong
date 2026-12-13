@@ -59,10 +59,10 @@ test('V3 — offline, bấm VI/EN trên SCR-M01-003 có gói: UI đổi ngay; g�
   const before = await dumpStores(page, [...PACKAGE_STORES, 'selectedRouteContext']);
 
   await context.setOffline(true);
-  await page.getByRole('button', { name: 'EN' }).click();
+  await page.getByRole('button', { name: 'EN', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Test Botanic trail' })).toBeVisible();
   await expect(page.getByText('Test gate A')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'EN' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'EN', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'VI' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Tuyến thử Bách Thảo' })).toBeVisible();
 

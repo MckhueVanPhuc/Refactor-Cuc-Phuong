@@ -208,6 +208,12 @@ export default defineConfig(({ mode }) => {
       sourcemap: sentryUpload ? 'hidden' : false,
       rolldownOptions: {
         output: {
+          // Module của src/modules mà entry import tĩnh (router, provider, helper lỗi…) gom về một chunk app shell, để
+          // thêm một điểm import() mới (chunk `map`, specs/015 T034) không làm chúng tách thành file `m0x-*` lẻ — tên đó
+          // dành cho chunk màn lazy (M01 R-14, M03 R-24, qr-link-chunks.spec)
+          codeSplitting: {
+            groups: [{ name: 'app-shell', test: /[\\/]src[\\/]modules[\\/]/, tags: ['$initial'] }],
+          },
           chunkFileNames: (chunk) => {
             const prefix = chunkPrefix(chunk.facadeModuleId, chunk.moduleIds);
             return prefix ? `assets/${prefix}-[hash].js` : 'assets/[name]-[hash].js';

@@ -6,15 +6,21 @@ import { chooseLanguage, mockPublication } from './m01/network';
 
 test.use({ locale: 'vi-VN' });
 
-/** Bong bóng có thể đang lấp ló (sau 3 s): chạm 1 hiện đủ, chạm 2 mở. */
+/**
+ * Bong bóng có thể đang lấp ló (sau 3 s): chạm 1 chỉ hiện đủ (bong bóng còn đó), chạm 2 mới mở; mở thì bong bóng ẩn.
+ * Khi lấp ló, tâm bong bóng nằm đúng mép màn hình: chạm vào nửa còn lộ như du khách, không chạm vào tâm.
+ */
 async function openMap(page: Page): Promise<void> {
   const bubble = page.getByRole('button', { name: 'Mở bản đồ' });
-  const dialog = page.getByRole('dialog', { name: 'Bản đồ VQG Cúc Phương' });
-  for (let attempt = 0; attempt < 2 && (await dialog.count()) === 0; attempt += 1) {
-    await bubble.click();
-    await page.waitForTimeout(200);
-  }
-  await expect(dialog).toBeVisible();
+  const tapVisibleHalf = async () => {
+    const box = (await bubble.boundingBox())!;
+    const side = await bubble.getAttribute('data-side');
+    await bubble.click({ position: { x: side === 'right' ? box.width * 0.2 : box.width * 0.8, y: box.height / 2 } });
+  };
+  await tapVisibleHalf();
+  await page.waitForTimeout(300);
+  if (await bubble.isVisible()) await tapVisibleHalf();
+  await expect(page.getByRole('dialog', { name: 'Bản đồ VQG Cúc Phương' })).toBeVisible();
 }
 
 test('SC-MAP-001 — offline: mở bản đồ từ precache, đủ 15 điểm dừng, 0 request ra domain ngoài', async ({ page, context, baseURL }) => {
@@ -44,7 +50,8 @@ test('SC-MAP-001 — offline: mở bản đồ từ precache, đủ 15 điểm d
   await expect(page.getByRole('heading', { level: 1, name: 'Danh mục tuyến' })).toBeVisible();
   await openMap(page);
 
-  await expect(page.locator('canvas.maplibregl-canvas')).toBeVisible();
+  // Chunk `map` (~1 MB) nạp và parse từ precache: lần chạy đầu trên máy chậm có thể quá 5 s mặc định
+  await expect(page.locator('canvas.maplibregl-canvas')).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText('Thiết bị không hiển thị được bản đồ lúc này')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /, (Chưa quét|Đã quét QR)$/ })).toHaveCount(15);
   await expect(page.getByRole('button', { name: 'Toàn cảnh' })).toBeVisible();
