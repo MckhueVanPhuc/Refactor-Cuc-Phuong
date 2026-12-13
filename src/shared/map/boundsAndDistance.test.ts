@@ -1,6 +1,6 @@
 // US-MAP-04.4 (ngoài khung Vườn) và US-MAP-03.6 (khoảng cách chim bay ước tính) (specs/015-park-map tasks T011).
 import { describe, expect, it } from 'vitest';
-import { isInsideParkBounds, PARK_BOUNDS, PARK_CENTER } from './bounds';
+import { isInsideParkBounds, overviewMaxBounds, PARK_BOUNDS, PARK_CENTER } from './bounds';
 import { formatApproxDistance, haversineMeters } from './distance';
 
 describe('isInsideParkBounds', () => {
@@ -60,5 +60,36 @@ describe('formatApproxDistance', () => {
 
   it('khoảng cách rất gần vẫn hiện tối thiểu 10 m', () => {
     expect(formatApproxDistance(2, 'vi')).toBe('10 m');
+  });
+});
+
+describe('overviewMaxBounds', () => {
+  const [[west, south], [east, north]] = PARK_BOUNDS;
+
+  it('luôn chứa trọn khung Vườn', () => {
+    for (const [width, height] of [[390, 724], [844, 340], [1280, 720]] as const) {
+      const [[w, s], [e, n]] = overviewMaxBounds(width, height, 24);
+      expect(w).toBeLessThanOrEqual(west);
+      expect(s).toBeLessThanOrEqual(south);
+      expect(e).toBeGreaterThanOrEqual(east);
+      expect(n).toBeGreaterThanOrEqual(north);
+    }
+  });
+
+  it('điện thoại dọc: nới theo chiều dọc để thu nhỏ được tới hết chiều ngang của Vườn', () => {
+    const [[w, s], [e, n]] = overviewMaxBounds(390, 724, 24);
+    expect(n - s).toBeGreaterThan(north - south);
+    expect(w).toBeCloseTo(west, 1);
+    expect(e).toBeCloseTo(east, 1);
+  });
+
+  it('màn ngang: nới theo chiều ngang', () => {
+    const [[w, s], [e, n]] = overviewMaxBounds(844, 340, 24);
+    expect(e - w).toBeGreaterThan(east - west);
+    expect(n - s).toBeCloseTo(north - south, 1);
+  });
+
+  it('khung nhìn không hợp lệ thì dùng khung Vườn', () => {
+    expect(overviewMaxBounds(0, 0, 24)).toEqual(PARK_BOUNDS);
   });
 });

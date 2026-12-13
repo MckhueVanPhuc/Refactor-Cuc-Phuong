@@ -14,7 +14,7 @@ const canvas = vi.hoisted(() => ({
 vi.mock('./MapCanvas', () => ({
   MapCanvas: (props: MapCanvasProps) => {
     canvas.props = props;
-    return <div data-testid="map-canvas" />;
+    return <div data-testid="map-canvas">{props.points.map((point) => <div key={point.checkpointId}>{props.renderPoint(point)}</div>)}</div>;
   },
 }));
 
@@ -34,7 +34,7 @@ afterEach(() => {
 
 const renderOverlay = (language: 'vi' | 'en' = 'vi') => {
   const onClose = vi.fn();
-  const utils = render(<MapOverlay language={language} onClose={onClose} />, {
+  const utils = render(<MapOverlay language={language} onClose={onClose} visitedIds={[]} pulseIds={[]} />, {
     container: document.body.appendChild(document.createElement('div')),
   });
   return { ...utils, onClose };
@@ -98,7 +98,7 @@ describe('MapOverlay', () => {
 
   it('đổi ngôn ngữ khi đang mở thì nhãn đổi ngay', () => {
     const { rerender } = renderOverlay('vi');
-    rerender(<MapOverlay language="en" onClose={() => {}} />);
+    rerender(<MapOverlay language="en" onClose={() => {}} visitedIds={[]} pulseIds={[]} />);
     expect(screen.getByRole('button', { name: 'Close map' })).toBeTruthy();
   });
 
@@ -113,6 +113,51 @@ describe('MapOverlay', () => {
     expect(screen.getByText('Thiết bị không hiển thị được bản đồ lúc này')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Toàn cảnh' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Đóng bản đồ' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('MapOverlay — điểm dừng (US-MAP-03)', () => {
+  const CAVE = '9e7d1a73-50a9-4fc9-9125-880c7700a29c';
+  const TREE = '76239a4b-bd7d-4669-8c40-636b7a638a84';
+  const renderWith = (visitedIds: string[], pulseIds: string[] = []) => {
+    const onClose = vi.fn();
+    render(<MapOverlay language="vi" onClose={onClose} visitedIds={visitedIds} pulseIds={pulseIds} />, {
+      container: document.body.appendChild(document.createElement('div')),
+    });
+    return { onClose };
+  };
+
+  it('vẽ đủ 15 điểm có tọa độ, không vẽ 2 điểm chưa có tọa độ', () => {
+    renderWith([]);
+    expect(screen.getAllByRole('button', { name: /, (Chưa quét|Đã quét QR)$/ })).toHaveLength(15);
+    expect(screen.queryByRole('button', { name: /^Vách đá hóa thạch/ })).toBeNull();
+  });
+
+  it('điểm có lượt ghé sáng lên; điểm mới chạy sóng', () => {
+    renderWith([CAVE, TREE], [TREE]);
+    const cave = screen.getByRole('button', { name: 'Động Người Xưa, Đã quét QR' });
+    const tree = screen.getByRole('button', { name: 'Cây Chò ngàn năm, Đã quét QR' });
+    expect(cave.dataset['visited']).toBe('true');
+    expect(cave.querySelector('[data-pulse-ring]')).toBeNull();
+    expect(tree.querySelector('[data-pulse-ring]')).not.toBeNull();
+  });
+
+  it('chạm điểm mở thẻ; chạm nền bản đồ đóng thẻ', () => {
+    renderWith([CAVE]);
+    fireEvent.click(screen.getByRole('button', { name: 'Động Người Xưa, Đã quét QR' }));
+    expect(screen.getByRole('heading', { name: 'Động Người Xưa' })).toBeTruthy();
+    act(() => canvas.props!.onBackgroundClick());
+    expect(screen.queryByRole('heading', { name: 'Động Người Xưa' })).toBeNull();
+  });
+
+  it('Esc đóng thẻ trước, lần sau mới đóng bản đồ', () => {
+    const { onClose } = renderWith([]);
+    fireEvent.click(screen.getByRole('button', { name: 'Động Người Xưa, Chưa quét' }));
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(screen.queryByRole('heading', { name: 'Động Người Xưa' })).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

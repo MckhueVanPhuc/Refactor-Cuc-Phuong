@@ -223,7 +223,6 @@
   --map-point-glow-size: 6px;
   --map-point-pulse-scale: 2.4;
   --map-point-pulse-iterations: 3;
-  --map-point-label-max-width: 120px;
   /* Chấm GPS cục bộ và vòng sai số */
   --map-gps-dot-size: 16px;
   --map-gps-dot-color: var(--color-info);

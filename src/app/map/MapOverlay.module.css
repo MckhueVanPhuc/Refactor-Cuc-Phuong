@@ -116,3 +116,139 @@
   line-height: var(--line-height-body);
   text-align: center;
 }
+
+/* Khi có thẻ điểm dừng ở đáy: nút điều khiển nhích lên trên thẻ */
+.stage[data-card] .controls {
+  bottom: calc(var(--map-card-min-height) + var(--space-8) + env(safe-area-inset-bottom, 0px));
+}
+
+/* Điểm dừng (US-MAP-03.1, 03.3): phần tử chỉ bằng chấm tròn để MapLibre neo tâm chấm đúng tọa độ; nhãn treo bên dưới */
+.point {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--map-point-size);
+  height: var(--map-point-size);
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pointDot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--map-point-icon-color);
+  background: var(--map-point-surface);
+  border: var(--border-width-thick) solid var(--map-point-border);
+  border-radius: 50%;
+  box-sizing: border-box;
+  box-shadow: var(--shadow-card);
+}
+
+.pointIcon {
+  --icon-size: var(--map-point-icon-size);
+}
+
+.point[data-visited] .pointDot {
+  color: var(--map-point-visited-icon-color);
+  background: var(--map-point-visited-surface);
+  border-color: var(--map-point-visited-surface);
+  box-shadow: 0 0 0 var(--map-point-glow-size) var(--map-point-glow);
+}
+
+.point[data-selected] .pointDot {
+  transform: scale(1.15);
+}
+
+.point:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-m01-forest);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: 50%;
+}
+
+/* Sóng lan ở lần quét đầu tiên của điểm (US-MAP-03.4): hữu hạn 3 nhịp rồi dừng */
+.pointPulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--map-point-glow);
+  opacity: 0;
+  pointer-events: none;
+  animation: map-point-pulse var(--duration-map-point-pulse) ease-out var(--map-point-pulse-iterations);
+}
+
+@keyframes map-point-pulse {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(var(--map-point-pulse-scale));
+  }
+}
+
+/* Công tắc "Hiệu ứng chuyển động" tắt hoặc thiết bị giảm chuyển động: chỉ đổi màu/sáng, không sóng (US-MAP-03.5) */
+:root[data-motion='reduced'] .pointPulse {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pointPulse {
+    animation: none;
+  }
+}
+
+/* Thẻ điểm dừng ở đáy (US-MAP-03.6) */
+.card {
+  position: absolute;
+  right: var(--space-3);
+  bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+  left: var(--space-3);
+  min-height: var(--map-card-min-height);
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-modal);
+  box-sizing: border-box;
+}
+
+.cardTitle {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-serif);
+  font-size: var(--font-size-section-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-heading);
+  color: var(--color-m01-ink);
+}
+
+.cardStatus {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-meta);
+  color: var(--color-m01-secondary);
+}
+
+.cardStatus[data-visited] {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-m01-forest);
+}
+
+.cardStatusIcon {
+  --icon-size: var(--space-4);
+}
+
+.cardDistance {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-meta);
+  color: var(--color-m01-secondary);
+}

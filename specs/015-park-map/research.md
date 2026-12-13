@@ -60,3 +60,10 @@
 - **Sửa chính sách precache (phát hiện khi thêm chunk `map`):** thêm một điểm `import()` làm bundler chia lại đồ thị chunk; 3 helper M03 mà router cần ngay (phân loại lỗi, abort, lỗi auth) bị tách thành chunk mang tên `m03-*` và bị `globIgnores: ['assets/m03-*']` loại khỏi precache trong khi `index.html` preload chúng → mở app lần đầu khi offline sẽ hỏng. `vite.config.ts` thêm plugin `appShellClosure()` (tập chunk entry import tĩnh, đệ quy, kèm CSS) và chuyển việc loại `m03-*` sang `manifestTransforms`, trừ chunk thuộc app shell. Sau sửa: mọi file `index.html` preload đều có trong precache; 42 file `m03-*` trong `dist`, chỉ 3 file app shell được precache (màn quản trị vẫn không precache — M03 R-24).
 - **Kiểm bằng trình duyệt thật (bản build `vite preview`, Chromium SwiftShader):** canvas MapLibre dựng được, nhãn địa danh đủ dấu tiếng Việt từ glyphs tự host, viền VQG nét đứt, đường mòn ở zoom cao; nút Back đóng bản đồ, URL giữ nguyên; 0 request ra domain ngoài.
 
+## Nhật ký Phase 5 (T035–T039 — 2026-12-13)
+
+- **PMTiles cắt lại từ zoom 9:** `pmtiles extract https://build.protomaps.com/20261212.pmtiles cuc-phuong.pmtiles --bbox=105.47,20.18,105.80,20.42 --minzoom=9 --maxzoom=15` → **1 333 205 byte** (990 tile), SHA-256 `4b06a0df6b918ff92f071a9c4fb5462810e230d477ec663e4b979d8aaaee83ad`. Lý do: Toàn cảnh trọn Vườn trên màn 390 px cần zoom ~9,7; với `minzoom=10` MapLibre không có tile để vẽ. `PARK_MIN_ZOOM` = 9.
+- **`maxBounds` theo tỷ lệ màn:** khóa bằng đúng khung dữ liệu làm điện thoại dọc không thu nhỏ được tới hết chiều ngang Vườn (cụm trụ sở nằm ngoài màn). `overviewMaxBounds(width, height, padding)` (Mercator, có test) = khung Vườn hợp với vùng thấy được khi `fitBounds`, tính lại khi `resize`.
+- **Nhãn điểm dừng:** chuyển từ nhãn HTML sang lớp chữ `park-point-labels` (nguồn GeoJSON `park-points` trong style.json, MapCanvas `setData` theo ngôn ngữ) để MapLibre tự né va chạm; nhãn hiện từ zoom 12.
+- **Kiểm bằng trình duyệt thật (bản build):** chấm báo bật khi có lượt ghé mới; mở bản đồ: 15 điểm, 2 vòng sóng ở 2 điểm mới, điểm đã quét có dấu tích + quầng sáng; chạm điểm mở thẻ "Tên / Chưa quét".
+

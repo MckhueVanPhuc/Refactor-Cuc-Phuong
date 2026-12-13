@@ -28,7 +28,7 @@ describe('ensurePmtilesProtocol', () => {
     const handler = addProtocol.mock.calls[0]?.[1] as (p: { url: string; type: string }, c: AbortController) => Promise<{ data: unknown }>;
     const style = JSON.parse(readFileSync('assets/map/style.json', 'utf8')) as { sources: { protomaps: { url: string } } };
     const tileJson = (await handler({ url: style.sources.protomaps.url, type: 'json' }, new AbortController())).data as { tiles: string[]; minzoom: number; maxzoom: number };
-    expect(tileJson.minzoom).toBe(10);
+    expect(tileJson.minzoom).toBe(9);
     expect(tileJson.maxzoom).toBe(15);
     // tile z12 chứa Bống (20.348, 105.598)
     const url = tileJson.tiles[0]!.replace('{z}', '12').replace('{x}', '3249').replace('{y}', '1811');
