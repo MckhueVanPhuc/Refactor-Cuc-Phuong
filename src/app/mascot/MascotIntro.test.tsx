@@ -2,6 +2,7 @@
 import { act, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MascotIntro } from './MascotIntro';
+import { isMapHidden } from '../../shared/map/index';
 
 const TEXT = 'Chào bạn! Mình là Mila, rái cá thám hiểm của Cúc Phương. Mình sẽ đồng hành cùng bạn trong suốt chuyến tham quan này. Cùng chọn một tuyến nhé!';
 
@@ -67,5 +68,14 @@ describe('MascotIntro', () => {
     unmount();
     expect(document.getElementById('root')!.hasAttribute('inert')).toBe(false);
     expect(document.activeElement?.tagName).toBe('H1');
+  });
+});
+
+describe('MascotIntro và bong bóng bản đồ', () => {
+  it('ẩn bong bóng bản đồ khi lớp phủ giới thiệu mở, hiện lại khi đóng (spec-Map US-MAP-01.6; specs/015 T028)', () => {
+    const { unmount } = setup(false);
+    expect(isMapHidden()).toBe(true);
+    unmount();
+    expect(isMapHidden()).toBe(false);
   });
 });

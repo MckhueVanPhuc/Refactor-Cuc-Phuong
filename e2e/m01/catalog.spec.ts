@@ -17,7 +17,7 @@ test('V4 — danh mục chỉ A và B, sắp A→Z theo ngôn ngữ; C, D, dòng
   await expect(page.getByTestId('catalog-list').getByText('Cần tải trước')).toHaveCount(0);
   await expect(page.getByText(/Tuyến thử C|Tuyến thử D|Tuyến hỏng/)).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'EN' }).click();
+  await page.getByRole('button', { name: 'EN', exact: true }).click();
   await expect(page.getByRole('listitem').getByRole('heading')).toHaveText(['Test Botanic trail', 'Test Lakeside walk']);
 });
 

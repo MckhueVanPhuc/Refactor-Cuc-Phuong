@@ -1,0 +1,64 @@
+// US-MAP-03.6, FR-MAP-008: thẻ điểm dừng khi chạm (specs/015-park-map tasks T035).
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import type { MappedParkCheckpoint } from '../../shared/map/index';
+import { MapPointCard } from './MapPointCard';
+import { MapPointMarker } from './MapPointMarker';
+
+const point: MappedParkCheckpoint = {
+  checkpointId: 'A',
+  name: { vi: 'Động Người Xưa', en: 'Prehistoric Man Cave' },
+  position: { lat: 20.29362, lng: 105.66837 },
+};
+
+describe('MapPointCard', () => {
+  it('hiện tên và trạng thái "Đã quét QR" theo tiếng Việt', () => {
+    render(<MapPointCard point={point} language="vi" visited />);
+    expect(screen.getByRole('heading', { name: 'Động Người Xưa' })).toBeTruthy();
+    expect(screen.getByText('Đã quét QR')).toBeTruthy();
+  });
+
+  it('chưa quét và tiếng Anh', () => {
+    render(<MapPointCard point={point} language="en" visited={false} />);
+    expect(screen.getByRole('heading', { name: 'Prehistoric Man Cave' })).toBeTruthy();
+    expect(screen.getByText('Not scanned yet')).toBeTruthy();
+  });
+
+  it('không ghi "đã đến"/"tới nơi" và không có nút mở bài thuyết minh', () => {
+    const { container } = render(<MapPointCard point={point} language="vi" visited />);
+    expect(container.textContent).not.toMatch(/đã đến|tới nơi|arrived/i);
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('khoảng cách ước tính chỉ hiện khi có (GPS đang bật)', () => {
+    const { rerender } = render(<MapPointCard point={point} language="vi" visited={false} />);
+    expect(screen.queryByText(/Cách ước tính/)).toBeNull();
+    rerender(<MapPointCard point={point} language="vi" visited={false} distance="1,2 km" />);
+    expect(screen.getByText('Cách ước tính 1,2 km')).toBeTruthy();
+  });
+});
+
+describe('MapPointMarker', () => {
+  const marker = (props: Partial<Parameters<typeof MapPointMarker>[0]> = {}) =>
+    render(<MapPointMarker point={point} language="vi" visited={false} pulse={false} selected={false} onSelect={() => {}} {...props} />);
+
+  it('tên theo ngôn ngữ ở nhãn đọc, không có số thứ tự (nhãn chữ trên bản đồ do lớp park-point-labels vẽ)', () => {
+    marker();
+    const button = screen.getByRole('button', { name: 'Động Người Xưa, Chưa quét' });
+    expect(button.textContent).toBe('');
+  });
+
+  it('điểm đã quét: đánh dấu sáng và đọc "Đã quét QR"', () => {
+    marker({ visited: true, language: 'en' });
+    const button = screen.getByRole('button', { name: 'Prehistoric Man Cave, QR scanned' });
+    expect(button.dataset['visited']).toBe('true');
+  });
+
+  it('sóng chỉ có khi được yêu cầu', () => {
+    const { container, rerender } = marker({ visited: true, pulse: true });
+    expect(container.querySelector('[data-pulse-ring]')).not.toBeNull();
+    rerender(<MapPointMarker point={point} language="vi" visited pulse={false} selected={false} onSelect={() => {}} />);
+    expect(container.querySelector('[data-pulse-ring]')).toBeNull();
+  });
+});

@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -27,8 +28,16 @@ const M02_SCANNER_VENDOR = /\/node_modules\/(?:@zxing\/|ts-custom-error\/)/;
 const CHUNK_ALIASES: Record<string, string> = { 'm02-session': 'm02-trip' };
 // Mascot Mila: chunk lazy của host (và engine khi chỉ host dùng) tên `mascot` (specs/005 research R-09)
 const MASCOT_DIR = /(?:^|\/)src\/(?:app|shared)\/mascot\//;
+// Park Map: overlay lazy + maplibre-gl + pmtiles (và fflate của pmtiles) vào chunk `map` (specs/015 research R-05).
+// Chỉ chunk có maplibre-gl mang tên `map`; chunk host nhỏ (bong bóng) giữ tên mặc định.
+const MAP_CHUNK = /(?:^|\/)(?:src\/(?:app|shared)\/map\/|node_modules\/(?:maplibre-gl|pmtiles|fflate)\/)/;
+
+const isMapChunk = (ids: readonly string[]) =>
+  ids.length > 0 && ids.every((id) => MAP_CHUNK.test(id)) && ids.some((id) => id.includes('/node_modules/maplibre-gl/'));
 
 function chunkPrefix(facadeModuleId: string | null | undefined, moduleIds: readonly string[]): string | undefined {
+  // Xét cả chunk trước khi theo facade: facade của chunk bản đồ là MapOverlay.tsx, maplibre-gl nằm trong moduleIds
+  if (isMapChunk(moduleIds.map((id) => id.replaceAll('\\', '/')))) return 'map';
   if (facadeModuleId) return chunkPrefix(null, [facadeModuleId]);
   const ids = moduleIds
     .map((id) => id.replaceAll('\\', '/'))
@@ -66,6 +75,56 @@ function pwaIcons(): Plugin {
   };
 }
 
+// Tài nguyên bản đồ offline (PMTiles, glyphs, style): chép nguyên `assets/map/**` vào `dist/assets/map/**` với URL cố
+// định `/assets/map/...` mà style.json trỏ tới. URL nằm dưới `/assets/` nên rewrite `/((?!assets/).*)` của vercel.json
+// không biến thành index.html; precache nhận qua globPatterns (specs/015 research R-02, R-05). Dev server của Vite tự
+// phục vụ file từ thư mục gốc nên plugin chỉ chạy lúc build.
+const MAP_ASSETS_DIR = 'assets/map';
+
+function listFiles(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const full = join(dir, name);
+    return statSync(full).isDirectory() ? listFiles(full) : [full];
+  });
+}
+
+function parkMapAssets(): Plugin {
+  return {
+    name: 'cuc-phuong:park-map-assets',
+    apply: 'build',
+    generateBundle() {
+      for (const file of listFiles(MAP_ASSETS_DIR)) {
+        const fileName = `${MAP_ASSETS_DIR}/${relative(MAP_ASSETS_DIR, file).split(sep).join('/')}`;
+        this.emitFile({ type: 'asset', fileName, source: readFileSync(file) });
+      }
+    },
+  };
+}
+
+// Chunk mà entry import tĩnh (đệ quy) và CSS của chúng: app shell phải có đủ khi mở offline. Tên chunk do bundler
+// quyết định nên chunk helper chỉ chứa module M03 mà router cần ngay (lỗi, auth) vẫn có thể mang tên `m03-*` khi đồ thị
+// chunk thay đổi (lần đầu lộ ra khi thêm chunk lazy `map`, specs/015 T034). Precache dựa vào tập này thay vì chỉ theo tên.
+const appShellFiles = new Set<string>();
+
+function appShellClosure(): Plugin {
+  return {
+    name: 'cuc-phuong:app-shell-closure',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      appShellFiles.clear();
+      const visit = (fileName: string) => {
+        if (appShellFiles.has(fileName)) return;
+        appShellFiles.add(fileName);
+        const output = bundle[fileName];
+        if (output?.type !== 'chunk') return;
+        for (const css of output.viteMetadata?.importedCss ?? []) appShellFiles.add(css);
+        for (const imported of output.imports) visit(imported);
+      };
+      for (const output of Object.values(bundle)) if (output.type === 'chunk' && output.isEntry) visit(output.fileName);
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   const appVersion = env.VITE_APP_VERSION || pkg.version;
@@ -74,6 +133,8 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       pwaIcons(),
+      parkMapAssets(),
+      appShellClosure(),
       VitePWA({
         strategies: 'generateSW',
         // Cập nhật kiểu prompt: không tự reload, update coordinator quyết định lúc áp (research R-22)
@@ -100,11 +161,21 @@ export default defineConfig(({ mode }) => {
           // App shell offline: mọi JS/CSS/HTML/font/icon của build, gồm chunk lazy của M01 và M02 (research M01 R-14)
           // Logo WebP (CHG-PERF-2026-12-08-01) vào precache để thanh app vẫn có logo khi offline (bản PNG cũ được precache qua `png`)
           // Ảnh Mila: cỡ nhỏ vào precache (240; avatar 96), cỡ lớn 480/192 nạp khi cần (specs/005 research R-09; MAS-NFR-01)
-          globPatterns: ['**/*.{js,css,html,woff,woff2,png,svg,ico,webmanifest}', 'assets/ma-*-240-*.webp', 'assets/ma-11-avatar-96-*.webp', 'assets/logo-emblem-*.webp'],
+          // Park Map: PMTiles, glyphs tiếng Việt và style tải sẵn cho mọi khách ở lần mở đầu (OD-MAP-06; specs/015 R-05)
+          globPatterns: ['**/*.{js,css,html,woff,woff2,png,svg,ico,webmanifest}', 'assets/ma-*-240-*.webp', 'assets/ma-11-avatar-96-*.webp', 'assets/logo-emblem-*.webp', 'assets/map/**/*.{pmtiles,pbf,json}'],
+          // Chunk `map` (maplibre-gl) và cuc-phuong.pmtiles vượt mức 2 MiB mặc định của Workbox (specs/015 R-05)
+          maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
           // M03 chỉ online: không precache màn quản trị và thư viện in QR (M03 R-24)
           // Icon cài đặt trong `pwa/` do trình duyệt tự tải lúc cài, không cần nằm trong app shell offline
           // Ảnh logo gốc cỡ lớn (icon.png 568 KB, logo-emblem.png 226 KB) không màn nào dùng: không precache (CHG-PERF-2026-12-08-01)
-          globIgnores: ['**/node_modules/**/*', 'assets/m03-*', 'assets/qrcode-*', 'pwa/**', 'assets/icon-*.png', 'assets/logo-emblem-*.png'],
+          // Chunk `m03-*` loại ở manifestTransforms bên dưới, trừ chunk thuộc app shell (appShellClosure)
+          globIgnores: ['**/node_modules/**/*', 'assets/qrcode-*', 'pwa/**', 'assets/icon-*.png', 'assets/logo-emblem-*.png'],
+          manifestTransforms: [
+            async (entries) => ({
+              manifest: entries.filter((entry) => !entry.url.startsWith('assets/m03-') || appShellFiles.has(entry.url)),
+              warnings: [],
+            }),
+          ],
           // `/q/{qrIdentifier}` và mọi route SPA mở từ app shell khi offline (spec-M01 §9.3; BR-M02-025)
           navigateFallback: '/index.html',
           // File tĩnh mở trực tiếp (robots.txt cho crawler) không được thay bằng app shell (báo cáo hiệu năng §11)
@@ -137,6 +208,12 @@ export default defineConfig(({ mode }) => {
       sourcemap: sentryUpload ? 'hidden' : false,
       rolldownOptions: {
         output: {
+          // Module của src/modules mà entry import tĩnh (router, provider, helper lỗi…) gom về một chunk app shell, để
+          // thêm một điểm import() mới (chunk `map`, specs/015 T034) không làm chúng tách thành file `m0x-*` lẻ — tên đó
+          // dành cho chunk màn lazy (M01 R-14, M03 R-24, qr-link-chunks.spec)
+          codeSplitting: {
+            groups: [{ name: 'app-shell', test: /[\\/]src[\\/]modules[\\/]/, tags: ['$initial'] }],
+          },
           chunkFileNames: (chunk) => {
             const prefix = chunkPrefix(chunk.facadeModuleId, chunk.moduleIds);
             return prefix ? `assets/${prefix}-[hash].js` : 'assets/[name]-[hash].js';

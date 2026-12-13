@@ -27,7 +27,7 @@ test('V24 — offline: app shell phục vụ /, /routes/route-a, /q/{id}; VI/EN 
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: 'Danh mục tuyến' })).toBeVisible();
   await expect(page.getByText('Chưa tải được danh sách tuyến. Hãy kiểm tra kết nối và thử lại.')).toBeVisible();
-  await page.getByRole('button', { name: 'EN' }).click();
+  await page.getByRole('button', { name: 'EN', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Routes' })).toBeVisible();
   await page.getByRole('button', { name: 'VI' }).click();
   // Giao diện đổi sau khi lựa chọn đã ghi vào IndexedDB (liveQuery); chuyển trang sớm hơn có thể cắt ngang lần ghi

@@ -191,6 +191,62 @@
   --duration-mascot-loop: 1200ms;
   --duration-mascot-milestone: 1200ms;
   --duration-mascot-blink: 120ms;
+
+  /* Park Map (spec-Map; specs/015-park-map research R-05, R-06). design-system chưa có mục riêng:
+     dựng từ token sẵn có, không thêm màu mới */
+  /* Bong bóng: cỡ = vùng chạm CTA M01; lấp ló = lộ một nửa ở mép; chấm báo điểm mới ở góc */
+  --map-bubble-size: var(--touch-target-m01-primary);
+  --map-bubble-icon-size: 24px;
+  --map-bubble-edge-gap: var(--space-3);
+  --map-bubble-peek-offset: 50%;
+  --map-bubble-badge-size: 12px;
+  --map-bubble-surface: var(--color-m01-forest);
+  --map-bubble-icon-color: var(--color-paper);
+  --map-bubble-badge-color: var(--color-m01-amber);
+  --map-bubble-shadow: var(--shadow-card);
+  --map-bubble-shadow-drag: var(--shadow-modal);
+  /* Viền giấy: nổi trên nền sáng M01 lẫn nền rừng tối của M02 */
+  --map-bubble-ring: var(--color-paper);
+  /* Vùng kéo: dưới thanh app (cao nhất ở M02: vùng chạm + 2 × space-3) và trên tab bar nổi (+ lề của tab bar);
+     vùng an toàn của thiết bị cộng thêm ở MapBubble.module.css */
+  --map-bubble-zone-top: calc(var(--touch-target) + var(--space-3) * 3);
+  --map-bubble-zone-bottom: calc(var(--tab-bar-height) + var(--space-3) + var(--space-4));
+  /* Chấm điểm dừng: chưa quét / đã quét / quầng sáng và sóng ở lần quét đầu */
+  --map-point-size: 28px;
+  --map-point-icon-size: 16px;
+  --map-point-surface: var(--color-white);
+  --map-point-border: var(--color-m01-forest);
+  --map-point-icon-color: var(--color-m01-forest);
+  --map-point-visited-surface: var(--color-m01-forest);
+  --map-point-visited-icon-color: var(--color-paper);
+  --map-point-glow: color-mix(in srgb, var(--color-m01-amber) 70%, transparent);
+  --map-point-glow-size: 6px;
+  --map-point-pulse-scale: 2.4;
+  --map-point-pulse-iterations: 3;
+  /* Chấm GPS cục bộ và vòng sai số */
+  --map-gps-dot-size: 16px;
+  --map-gps-dot-color: var(--color-info);
+  --map-gps-dot-border: var(--color-white);
+  --map-gps-accuracy-fill: color-mix(in srgb, var(--color-info) 14%, transparent);
+  --map-gps-accuracy-border: color-mix(in srgb, var(--color-info) 40%, transparent);
+  /* Thẻ điểm dừng ở đáy và thanh trạng thái GPS */
+  --map-card-min-height: 96px;
+  --map-control-size: var(--touch-target);
+  --map-control-surface: var(--color-white);
+  --map-control-icon-color: var(--color-m01-forest);
+  --map-control-icon-size: var(--space-5);
+  /* Màn bản đồ: thanh tiêu đề cùng tông thanh app M01; dòng ghi nguồn nhỏ ở góc (US-MAP-02.7) */
+  --map-bar-surface: var(--color-m01-deep);
+  --map-bar-text: var(--color-paper);
+  --map-canvas-surface: var(--color-paper);
+  --map-attribution-font-size: 11px;
+  --map-attribution-surface: color-mix(in srgb, var(--color-white) 80%, transparent);
+  /* Lớp xếp: trên tab bar (6) và lớp app (5); dưới hộp thoại và INTRO của Mila (100) */
+  --z-map-bubble: 12;
+  --z-map-overlay: 90;
+  /* Chuyển động */
+  --duration-map-peek: 250ms;
+  --duration-map-point-pulse: 1200ms;
 }
 
 /* §4.3 — tôn trọng prefers-reduced-motion */
@@ -220,6 +276,8 @@
     --duration-confetti: 0ms;
     --duration-count-up: 0ms;
     --duration-ambient-drift: 0ms;
+    --duration-map-peek: 0ms;
+    --duration-map-point-pulse: 0ms;
     --press-scale: 1;
   }
 }
@@ -250,5 +308,7 @@
   --duration-confetti: 0ms;
   --duration-count-up: 0ms;
   --duration-ambient-drift: 0ms;
+  --duration-map-peek: 0ms;
+  --duration-map-point-pulse: 0ms;
   --press-scale: 1;
 }

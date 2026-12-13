@@ -7,6 +7,7 @@ import { visitorDb } from '../../../shared/db/visitorDb';
 import { writeLanguagePreference } from '../storage/languageWriter';
 import { LanguageControl } from './LanguageControl';
 import { LanguageGate } from './LanguageGate';
+import { isMapHidden } from '../../../shared/map/index';
 
 function renderAt(path: string) {
   const router = createMemoryRouter(
@@ -64,5 +65,16 @@ describe('LanguageGate', () => {
       slot: 'current',
       languageCode: 'en',
     });
+  });
+});
+
+describe('LanguageGate và bong bóng bản đồ', () => {
+  it('ẩn bong bóng bản đồ khi màn chọn ngôn ngữ chặn trang, hiện lại sau khi chọn (spec-Map US-MAP-01.6; specs/015 T029)', async () => {
+    renderAt('/');
+    await screen.findByRole('button', { name: 'Tiếng Việt' });
+    expect(isMapHidden()).toBe(true);
+    await userEvent.click(screen.getByRole('button', { name: 'Tiếng Việt' }));
+    await screen.findByRole('heading', { name: 'Trang M01' });
+    expect(isMapHidden()).toBe(false);
   });
 });

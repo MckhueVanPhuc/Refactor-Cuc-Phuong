@@ -3,6 +3,7 @@
 // Space): chữ đang hiện dần thì hiện hết, đã hiện hết thì đóng. Esc và nút Back của điện thoại đóng ngay. Không có nút
 // "Bỏ qua" hay nút ×. Trong lúc mở, phần còn lại của app `inert`; đóng thì focus về tiêu đề trang.
 import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
+import { holdMapHidden } from '../../shared/map/index';
 import type { Language } from '../../shared/mascot/events';
 import { poseAsset } from '../../shared/mascot/assets';
 import { labelsFor } from '../../shared/mascot/dialogue/catalog';
@@ -73,6 +74,8 @@ export function MascotIntro({ text, language, typing, reducedMotion, onClose, on
   const [smallOnly, setSmallOnly] = useState(false);
   useModal(dialog);
   useBackCloses(onClose);
+  // Bong bóng bản đồ ẩn khi lớp phủ giới thiệu Mila đang mở (spec-Map US-MAP-01.6; specs/015 T028)
+  useEffect(() => holdMapHidden('mascotIntro'), []);
 
   const advance = () => {
     if (typewriter.typing) typewriter.finish();

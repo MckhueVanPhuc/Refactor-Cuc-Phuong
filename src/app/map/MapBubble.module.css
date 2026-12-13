@@ -1,0 +1,87 @@
+/* Bong bóng bản đồ (spec-Map US-MAP-01; specs/015-park-map T023). Mọi giá trị từ token (research R-06). */
+
+/* Vùng kéo: giữa thanh app và tab bar, tính vùng an toàn; không chặn chạm của trang */
+.zone {
+  position: fixed;
+  z-index: var(--z-map-bubble);
+  inset: calc(var(--map-bubble-zone-top) + env(safe-area-inset-top, 0px)) 0
+    calc(var(--map-bubble-zone-bottom) + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+}
+
+.bubble {
+  --gap: var(--map-bubble-edge-gap);
+  --size: var(--map-bubble-size);
+
+  position: absolute;
+  top: calc((100% - var(--size)) * var(--fab-y));
+  /* --fab-x: 0 = mép trái, 1 = mép phải (chừa khe --gap); lúc kéo là tỷ lệ tự do */
+  left: calc(var(--gap) + (100% - var(--size) - var(--gap) * 2) * var(--fab-x));
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
+  color: var(--map-bubble-icon-color);
+  background: var(--map-bubble-surface);
+  border: var(--border-width-thick) solid var(--map-bubble-ring);
+  border-radius: 50%;
+  box-sizing: border-box;
+  box-shadow: var(--map-bubble-shadow);
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    top var(--duration-expand) ease-out,
+    left var(--duration-expand) ease-out,
+    transform var(--duration-map-peek) ease-out,
+    box-shadow var(--duration-press) ease-out;
+}
+
+/* Lấp ló: trượt một nửa ra sau mép màn (US-MAP-01.4) */
+.bubble[data-peek][data-side='left'] {
+  transform: translateX(calc(-50% - var(--gap)));
+}
+
+.bubble[data-peek][data-side='right'] {
+  transform: translateX(calc(50% + var(--gap)));
+}
+
+/* Đang kéo: nhấc lên, đi theo tay không trễ */
+.bubble[data-dragging] {
+  box-shadow: var(--map-bubble-shadow-drag);
+  cursor: grabbing;
+  transition: box-shadow var(--duration-press) ease-out;
+}
+
+/* Bàn phím: luôn hiện đầy đủ khi focus */
+.bubble:focus-visible {
+  transform: none;
+  outline: var(--focus-ring-width) solid var(--color-m01-forest);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.icon {
+  --icon-size: var(--map-bubble-icon-size);
+}
+
+/* Chấm báo điểm mới: ở góc phía trong màn để vẫn thấy khi lấp ló */
+.badge {
+  position: absolute;
+  top: 0;
+  width: var(--map-bubble-badge-size);
+  height: var(--map-bubble-badge-size);
+  background: var(--map-bubble-badge-color);
+  border: var(--border-width-thick) solid var(--color-paper);
+  border-radius: 50%;
+}
+
+.bubble[data-side='right'] .badge {
+  left: 0;
+}
+
+.bubble[data-side='left'] .badge {
+  right: 0;
+}

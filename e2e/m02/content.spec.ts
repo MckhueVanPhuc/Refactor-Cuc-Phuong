@@ -48,7 +48,7 @@ test('V9 — online Q2: audio/video lọc theo ngôn ngữ, đổi VI ↔ EN đ�
   }
   await expect(page.locator('[data-media="media/q2-vi.mp3"]')).toBeAttached();
 
-  await page.getByRole('group').getByRole('button', { name: 'EN' }).click();
+  await page.getByRole('group').getByRole('button', { name: 'EN', exact: true }).click();
   await expect(page.getByText(en.content.audioLabel({ n: 1 }))).toBeVisible();
   await expect(page.locator('[data-media="media/q2-vi.mp3"]')).toHaveCount(0);
   await expect(page.locator('[data-media="media/q2-en.mp3"]')).toBeAttached();

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { holdMapHidden } from '../map/index';
 import { holdMascotSignal } from '../mascot/events';
 import { Button } from './Button';
 import styles from './Dialog.module.css';
@@ -52,6 +53,9 @@ export function Dialog({
       { type: 'app.dialog.changed', open: false, kind: 'OTHER' },
     );
   }, [open]);
+
+  // Bong bóng bản đồ ẩn khi có hộp thoại (spec-Map US-MAP-01.6; specs/015 T026); đếm theo số hộp thoại đang mở
+  useEffect(() => (open ? holdMapHidden('dialog') : undefined), [open]);
 
   if (!open) return null;
 

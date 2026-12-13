@@ -1,0 +1,9 @@
+// Public entry của Park Map (specs/015-park-map tasks T020; research R-04). Module và UI dùng chung chỉ import từ đây.
+// Không xuất pmtilesSource: chỉ chunk lazy `map` được kéo `pmtiles` (research R-05).
+export { isInsideParkBounds, overviewMaxBounds, PARK_BOUNDS, PARK_CENTER, PARK_DEFAULT_ZOOM, PARK_MAX_ZOOM, PARK_MIN_ZOOM, type LatLng } from './bounds';
+export { MAPPED_CHECKPOINTS, PARK_CHECKPOINTS, type MappedParkCheckpoint, type ParkCheckpoint } from './checkpoints';
+export { formatApproxDistance, haversineMeters, type MapLanguage } from './distance';
+export { clampYRatio, DEFAULT_FAB_POSITION, readFabPosition, writeFabPosition, type FabPosition, type FabSide } from './fabStorage';
+export { matchVisitedPointIds, warnUnknownCheckpoints, type VisitMatch } from './matchVisits';
+export { markPointsSeen, unseenPointIds } from './seenVisits';
+export { holdMapHidden, isMapHidden, isMapRouteAllowed, subscribeMapHidden, useMapHidden, type MapHideSource } from './visibility';
