@@ -171,8 +171,8 @@ description: "Danh sách task triển khai Bản đồ VQG Cúc Phương (Park M
 ### Tests & Verification for User Story 5 ⚠️
 
 - [X] T043 [P] [US5] *(viết cùng T019, 2026-12-13)* Viết `src/shared/map/pmtilesSource.test.ts` kiểm tra `ensurePmtilesProtocol` chỉ `fetch` `/assets/map/cuc-phuong.pmtiles` một lần duy nhất và tái sử dụng instance trong RAM (research R-02)
-- [ ] T044 [US5] Viết `e2e/park-map.spec.ts` kịch bản offline trên `preview:e2e`: mở trang đầu có mạng chờ service worker active → bật `context.setOffline(true)` → chạm 2 lần mở bản đồ → xác nhận canvas bản đồ hiển thị, mọi điểm dừng có tọa độ ở §5.3 có mặt, và **0 request** gọi ra domain bản đồ bên ngoài (`SC-MAP-001`)
-- [ ] T045 [US5] Kiểm tra output `npm run build`: xác nhận `assets/map-*.js` tách riêng khỏi entry chunk trang đầu và toàn bộ `assets/map/**` có mặt trong `dist/sw.js` precache manifest (`SC-MAP-005`)
+- [X] T044 [US5] *(2026-12-13: project Playwright `park-map` riêng, WebGL qua SwiftShader; PASS: canvas, 15 điểm, PMTiles `fromServiceWorker`, 0 request ngoài)* Viết `e2e/park-map.spec.ts` kịch bản offline trên `preview:e2e`: mở trang đầu có mạng chờ service worker active → bật `context.setOffline(true)` → chạm 2 lần mở bản đồ → xác nhận canvas bản đồ hiển thị, mọi điểm dừng có tọa độ ở §5.3 có mặt, và **0 request** gọi ra domain bản đồ bên ngoài (`SC-MAP-001`)
+- [X] T045 [US5] *(2026-12-13: `map-[hash].js` 1,11 MB không bị entry import hay preload; đủ 6 file `assets/map/**` + chunk `map` + worker trong precache)* Kiểm tra output `npm run build`: xác nhận `assets/map-*.js` tách riêng khỏi entry chunk trang đầu và toàn bộ `assets/map/**` có mặt trong `dist/sw.js` precache manifest (`SC-MAP-005`)
 
 **Checkpoint**: Bản đồ chạy 100% offline không cần sóng 4G và không phình bundle tải trang đầu.
 

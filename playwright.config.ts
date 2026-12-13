@@ -50,6 +50,18 @@ const mockProjects: Project[] = [
       launchOptions: { args: fakeCamera('qr-evil.y4m') },
     },
   },
+  // Park Map (specs/015-park-map T044, T046): cùng bản build MODE e2e có service worker; MapLibre cần WebGL → SwiftShader
+  {
+    name: 'park-map',
+    testDir: 'e2e',
+    testMatch: 'park-map.spec.ts',
+    use: {
+      ...devices['Desktop Chrome'],
+      baseURL: 'http://localhost:4173',
+      serviceWorkers: 'allow',
+      launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
+    },
+  },
 ];
 
 const localStackProjects: Project[] = [
