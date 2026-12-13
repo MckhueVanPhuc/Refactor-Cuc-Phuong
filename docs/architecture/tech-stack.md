@@ -41,6 +41,13 @@ Các lựa chọn frontend bổ sung hiện hành (**Implemented — local**):
 | `@zxing/browser` + `@zxing/library` | Decode QR từ camera; lazy-load scanner | M02 | Không phụ thuộc duy nhất vào browser BarcodeDetector | Implemented — local |
 | `qrcode` (node-qrcode) 1.5.x + `@types/qrcode` | Sinh ảnh mã QR để in chứa link `{QR_PUBLIC_BASE_URL}/q/{qrIdentifier}`: SVG qua `toString({ type: 'svg' })`, PNG qua `toDataURL`/canvas với `width` ≥ 1024, `errorCorrectionLevel: 'Q'`, `margin: 4`; dòng "Mã …{6 ký tự}", dòng cảnh báo offline và dấu bản thử do M03 vẽ thêm quanh mã | M03 | Spec M03 BR-M03-B04/B05; MIT, chạy trong trình duyệt (không cần server), có sẵn SVG và PNG với mức sửa lỗi và lề cấu hình được; chỉ lazy-load ở màn điểm tham quan của M03. Phiên bản kiểm tra trên npm registry ngày 2026-10-28: 1.5.4 | Implemented — local |
 
+Lựa chọn frontend cho Park Map (CHG-MAP-2026-12-11-01, duyệt 2026-12-11; [spec-Map](../spec/spec-Map.md), [specs/015-park-map](../../specs/015-park-map/plan.md)):
+
+| Technology | Responsibility | Used by | Why selected | Status |
+|---|---|---|---|---|
+| `maplibre-gl` 6.20.0 (MapLibre GL JS) | Vẽ bản đồ vector VQG Cúc Phương bằng WebGL: cử chỉ kéo/zoom/xoay, `maxBounds`, marker điểm dừng, chấm GPS cục bộ; CSS gốc import từ `node_modules` | Park Map trên màn du khách M01/M02 | BSD-3-Clause, không cần API key hay máy chủ bản đồ; đọc style JSON và glyphs tự host nên chạy 100% offline (research R-01, R-03). Chỉ nạp trong chunk lazy `map` khi mở bản đồ (R-05). Pin ngày 2026-12-13; chọn 6.20.0 (phát hành 2026-11-27) thay vì latest 6.22.0 (2026-12-10) vì bản mới chưa qua 2 tuần | Selected — pinned in `package.json`, not yet used in source |
+| `pmtiles` 4.5.0 | Đăng ký protocol `pmtiles://` cho MapLibre và đọc vector tile từ một file `.pmtiles` duy nhất (`FileSource` trên `Blob` tải một lần từ precache) | Park Map | BSD-3-Clause; một file tĩnh thay cho tile server, tránh range request `206` với Workbox precache (research R-02). Chỉ nạp trong chunk lazy `map`. Pin ngày 2026-12-13 (latest, phát hành 2026-08-10) | Selected — pinned in `package.json`, not yet used in source |
+
 Dữ liệu domain bền vững nằm trong Dexie/Postgres; Context chỉ giữ UI state hoặc view của dữ liệu đó. Server calls dùng typed adapters với loading/error/retry rõ ràng.
 
 ## 4. PWA and Offline Stack
@@ -181,7 +188,7 @@ Ba module dùng chung stack và codebase; bảng này mô tả responsibility kh
 Các technology choices ở §§2–8 là **Selected**; phần ghi `Implemented — local` đã có artifact và đã chạy trên local. Chưa có evidence về hosted deployment; xem [Environment Configuration](environment.md) §§10–12.
 
 - Khi implementation được tạo, pin exact dependency/CLI versions, commit lockfile và chỉ ghi version là verified sau khi cài/chạy thực tế.
-- Browser runtime dependencies đã chọn: React, React Router, Dexie, Supabase JS, Zod và ZXing; `@vercel/analytics` và `@vercel/speed-insights` chỉ nạp ở build Production (T210). TypeScript/Vite/plugin PWA/test tools là development dependencies; generated Workbox service worker chạy trong browser. Edge chạy Deno qua Supabase; kiến trúc này không thêm Node backend server trên Vercel.
+- Browser runtime dependencies đã chọn: React, React Router, Dexie, Supabase JS, Zod và ZXing; `maplibre-gl` và `pmtiles` chỉ nạp lazy khi mở Park Map (CHG-MAP-2026-12-11-01); `@vercel/analytics` và `@vercel/speed-insights` chỉ nạp ở build Production (T210). TypeScript/Vite/plugin PWA/test tools là development dependencies; generated Workbox service worker chạy trong browser. Edge chạy Deno qua Supabase; kiến trúc này không thêm Node backend server trên Vercel.
 - Release gate: build/typecheck; contract tests; RPC rollback/concurrency/RLS tests; browser offline start, cached scanner, reload recovery, update deferral và terminal retry/conflict tests.
 - Kiểm tra camera + offline trên thiết bị Android/iOS thực tế; Playwright không thay thế kiểm tra permission/camera và browser eviction.
 - Giữ SPA + BaaS vì hợp với local-first flow và admin online; chưa có requirement cần SSR, server riêng hoặc state/cache framework bổ sung. Đây là trade-off giảm complexity, không cam kết tối ưu hiệu năng trước đo đạc.
@@ -197,3 +204,4 @@ Các technology choices ở §§2–8 là **Selected**; phần ghi `Implemented 
 - [Vercel Git deployments](https://vercel.com/docs/git): deployment behavior trong một Vercel Project.
 - [Vitest](https://vitest.dev/guide/), [Playwright](https://playwright.dev/docs/intro): test tooling.
 - [Gemini API](https://ai.google.dev/gemini-api/docs): dịch theo yêu cầu cho M03 (spec-AI_integration).
+- [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/), [PMTiles](https://docs.protomaps.com/pmtiles/): bản đồ vector offline cho Park Map (spec-Map).
