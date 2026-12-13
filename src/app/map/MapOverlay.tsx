@@ -2,18 +2,33 @@
 // `map`. Lớp phủ modal render vào body, khóa phần còn lại của app (`inert`) và giữ nguyên màn bên dưới.
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { MAPPED_CHECKPOINTS, type MapLanguage } from '../../shared/map/index';
+import { formatApproxDistance, haversineMeters, MAPPED_CHECKPOINTS, type MapLanguage } from '../../shared/map/index';
 import { TintIcon } from '../../shared/ui/Icon';
-import { mapMessages } from './i18n';
+import { mapMessages, type MapMessages } from './i18n';
 import { MapCanvas, type MapCanvasHandle } from './MapCanvas';
 import { MapPointCard } from './MapPointCard';
 import { MapPointMarker } from './MapPointMarker';
+import { useGpsWatch, type GpsState } from './useGpsWatch';
 import styles from './MapOverlay.module.css';
 
 const APP_ROOT = 'root';
 const FOCUSABLE = 'button:not(:disabled), [href], [tabindex]:not([tabindex="-1"])';
 /** Lệch dưới nửa độ coi như đang hướng Bắc. */
 const NORTH_TOLERANCE = 0.5;
+
+/** Dòng trạng thái GPS (MSG-MAP-005…010). */
+function gpsStatusText(state: GpsState, messages: MapMessages): string {
+  switch (state.status) {
+    case 'off':
+      return messages.locationOff;
+    case 'locating':
+      return messages.locating;
+    case 'on':
+      return state.inside ? messages.showingLocation : messages.outsidePark;
+    case 'error':
+      return state.reason === 'denied' ? messages.permissionDenied : messages.locationUnavailable;
+  }
+}
 
 type Props = {
   language: MapLanguage;
@@ -36,6 +51,31 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds }: Props) {
   const visited = new Set(visitedIds);
   const pulsing = new Set(pulseIds);
   const selected = MAPPED_CHECKPOINTS.find((point) => point.checkpointId === selectedId) ?? null;
+  const gps = useGpsWatch();
+  const user = gps.state.status === 'on' ? { position: gps.state.position, accuracy: gps.state.accuracy } : null;
+  // Bấm "Vị trí của tôi" khi chưa có vị trí: bay tới ở lần đo đầu tiên nếu trong Vườn (US-MAP-04, OD-MAP-08)
+  const flyPending = useRef(false);
+
+  useEffect(() => {
+    if (!flyPending.current || gps.state.status !== 'on' || !handle) return;
+    flyPending.current = false;
+    if (gps.state.inside) handle.flyTo(gps.state.position);
+  }, [gps.state, handle]);
+
+  function locate() {
+    if (gps.state.status === 'on') {
+      // Ngoài Vườn: giữ khung Vườn, dòng trạng thái báo ngoài khu vực
+      if (gps.state.inside) handle?.flyTo(gps.state.position);
+      return;
+    }
+    flyPending.current = true;
+    gps.enable();
+  }
+
+  const distance =
+    selected && gps.state.status === 'on'
+      ? formatApproxDistance(haversineMeters(gps.state.position, selected.position), language)
+      : undefined;
 
   useEffect(() => {
     const root = document.getElementById(APP_ROOT);
@@ -78,6 +118,19 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds }: Props) {
           <TintIcon name="close" className={styles.closeIcon} />
         </button>
       </header>
+      {!failed && (
+        <div className={styles.gpsBar} role="status" data-gps={gps.state.status}>
+          <span>{gpsStatusText(gps.state, messages)}</span>
+          {gps.state.status === 'off' && (
+            <>
+              <span aria-hidden="true">·</span>
+              <button type="button" className={styles.gpsTurnOn} onClick={gps.enable}>
+                {messages.turnOnLocation}
+              </button>
+            </>
+          )}
+        </div>
+      )}
       <div className={styles.stage} data-card={selected ? 'true' : undefined}>
         {failed ? (
           <p className={styles.error} role="alert">
@@ -87,6 +140,7 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds }: Props) {
           <MapCanvas
             points={MAPPED_CHECKPOINTS}
             language={language}
+            user={user}
             renderPoint={(point) => (
               <MapPointMarker
                 point={point}
@@ -110,12 +164,15 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds }: Props) {
                 <TintIcon name="compass" className={styles.controlIcon} />
               </button>
             )}
+            <button type="button" className={styles.control} aria-label={messages.myLocation} onClick={locate}>
+              <TintIcon name="map-locate" className={styles.controlIcon} />
+            </button>
             <button type="button" className={styles.control} aria-label={messages.overview} onClick={handle.fitPark}>
               <TintIcon name="map-overview" className={styles.controlIcon} />
             </button>
           </div>
         )}
-        {!failed && selected && <MapPointCard point={selected} language={language} visited={visited.has(selected.checkpointId)} />}
+        {!failed && selected && <MapPointCard point={selected} language={language} visited={visited.has(selected.checkpointId)} distance={distance} />}
         <p className={styles.attribution}>© OpenStreetMap</p>
       </div>
     </div>,

@@ -161,3 +161,81 @@ describe('MapOverlay — điểm dừng (US-MAP-03)', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('MapOverlay — GPS cục bộ (T042; US-MAP-04, SC-MAP-004)', () => {
+  type Success = (position: { coords: { latitude: number; longitude: number; accuracy: number } }) => void;
+  type Failure = (error: { code: number; PERMISSION_DENIED: 1; POSITION_UNAVAILABLE: 2; TIMEOUT: 3 }) => void;
+  const geo = { watchPosition: vi.fn(), clearWatch: vi.fn(), success: undefined as undefined | Success, failure: undefined as undefined | Failure };
+  const fix = (latitude: number, longitude: number) => act(() => geo.success!({ coords: { latitude, longitude, accuracy: 15 } }));
+
+  beforeEach(() => {
+    geo.watchPosition.mockReset().mockImplementation((success: Success, failure: Failure) => {
+      geo.success = success;
+      geo.failure = failure;
+      return 9;
+    });
+    geo.clearWatch.mockReset();
+    vi.stubGlobal('navigator', { ...navigator, geolocation: { watchPosition: geo.watchPosition, clearWatch: geo.clearWatch } });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('mặc định "Vị trí đang tắt · Bật vị trí", chưa gọi geolocation', () => {
+    renderOverlay();
+    ready();
+    expect(screen.getByRole('status').textContent).toBe('Vị trí đang tắt·Bật vị trí');
+    expect(geo.watchPosition).not.toHaveBeenCalled();
+    expect(canvas.props!.user).toBeNull();
+  });
+
+  it('bật vị trí trong Vườn: đang định vị → chấm xanh + khoảng cách ước tính trong thẻ', () => {
+    renderOverlay();
+    ready();
+    fireEvent.click(screen.getByRole('button', { name: 'Bật vị trí' }));
+    expect(screen.getByRole('status').textContent).toBe('Đang xác định vị trí…');
+    fix(20.25, 105.715);
+    expect(screen.getByRole('status').textContent).toBe('Đang hiện vị trí của bạn');
+    expect(canvas.props!.user).toEqual({ position: { lat: 20.25, lng: 105.715 }, accuracy: 15 });
+    fireEvent.click(screen.getByRole('button', { name: 'Động Người Xưa, Chưa quét' }));
+    expect(screen.getByText(/^Cách ước tính \d/)).toBeTruthy();
+  });
+
+  it('"Vị trí của tôi" bay tới vị trí khi trong Vườn', () => {
+    renderOverlay();
+    ready();
+    fireEvent.click(screen.getByRole('button', { name: 'Vị trí của tôi' }));
+    expect(geo.watchPosition).toHaveBeenCalledTimes(1);
+    fix(20.3, 105.65);
+    expect(canvas.handle.flyTo).toHaveBeenCalledWith({ lat: 20.3, lng: 105.65 });
+  });
+
+  it('ở ngoài Vườn: giữ khung Vườn và báo ngoài khu vực', () => {
+    renderOverlay();
+    ready();
+    fireEvent.click(screen.getByRole('button', { name: 'Vị trí của tôi' }));
+    fix(21.0285, 105.8542);
+    expect(canvas.handle.flyTo).not.toHaveBeenCalled();
+    expect(screen.getByRole('status').textContent).toBe('Bạn đang ở ngoài khu vực Vườn Quốc gia Cúc Phương');
+    fireEvent.click(screen.getByRole('button', { name: 'Vị trí của tôi' }));
+    expect(canvas.handle.flyTo).not.toHaveBeenCalled();
+  });
+
+  it('từ chối quyền: báo ngắn, bản đồ vẫn dùng được', () => {
+    renderOverlay();
+    ready();
+    fireEvent.click(screen.getByRole('button', { name: 'Bật vị trí' }));
+    act(() => geo.failure!({ code: 1, PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 }));
+    expect(screen.getByRole('status').textContent).toBe('Trình duyệt chưa được cấp quyền vị trí');
+    expect(screen.getByRole('button', { name: 'Toàn cảnh' })).toBeTruthy();
+  });
+
+  it('đóng bản đồ dừng theo dõi vị trí ngay', () => {
+    const { unmount } = renderOverlay();
+    ready();
+    fireEvent.click(screen.getByRole('button', { name: 'Bật vị trí' }));
+    unmount();
+    expect(geo.clearWatch).toHaveBeenCalledWith(9);
+  });
+});

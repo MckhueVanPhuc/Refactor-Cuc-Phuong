@@ -51,6 +51,8 @@ export type MapCanvasProps = {
   points: readonly MappedParkCheckpoint[];
   /** Ngôn ngữ của nhãn tên điểm vẽ trên bản đồ. */
   language: MapLanguage;
+  /** Vị trí GPS cục bộ của du khách (chấm xanh + vòng sai số); null khi GPS tắt (US-MAP-04.3). */
+  user: { position: LatLng; accuracy: number } | null;
   renderPoint: (point: MappedParkCheckpoint) => ReactNode;
   onReady: (handle: MapCanvasHandle) => void;
   onBearingChange: (bearing: number) => void;
@@ -70,10 +72,14 @@ function hasWebGL(): boolean {
   }
 }
 
+/** Mét trên một điểm ảnh CSS ở vĩ độ và mức zoom (tile 512 của MapLibre). */
+const EARTH_CIRCUMFERENCE_METERS = 40_075_016.686;
+const metersPerPixel = (lat: number, zoom: number) => (EARTH_CIRCUMFERENCE_METERS * Math.cos((lat * Math.PI) / 180)) / (512 * 2 ** zoom);
+
 /** URL tương đối của style/glyphs → tuyệt đối theo origin (worker của MapLibre không có trang để làm gốc). */
 const absolute = (url: string) => new URL(url, window.location.origin).href;
 
-export function MapCanvas({ points, language, renderPoint, onReady, onBearingChange, onBackgroundClick, onError }: MapCanvasProps) {
+export function MapCanvas({ points, language, user, renderPoint, onReady, onBearingChange, onBackgroundClick, onError }: MapCanvasProps) {
   const container = useRef<HTMLDivElement>(null);
   const callbacks = useRef({ onReady, onBearingChange, onBackgroundClick, onError });
   callbacks.current = { onReady, onBearingChange, onBackgroundClick, onError };
@@ -82,6 +88,53 @@ export function MapCanvas({ points, language, renderPoint, onReady, onBearingCha
   labelData.current = pointLabels(points, language);
   const mapRef = useRef<MapLibreMap | null>(null);
   const [markerElements, setMarkerElements] = useState<ReadonlyMap<string, HTMLElement> | null>(null);
+
+  // Chấm xanh vị trí + vòng sai số (bán kính theo mét đổi ra điểm ảnh ở mức zoom hiện tại)
+  const userMarker = useRef<{ marker: Marker; element: HTMLElement } | null>(null);
+  const userRef = useRef(user);
+  userRef.current = user;
+  const ready = markerElements !== null;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return undefined;
+    if (!user) {
+      userMarker.current?.marker.remove();
+      userMarker.current = null;
+      return undefined;
+    }
+    if (!userMarker.current) {
+      const element = document.createElement('div');
+      element.className = styles.gps ?? '';
+      element.setAttribute('aria-hidden', 'true');
+      const ring = document.createElement('span');
+      ring.className = styles.gpsAccuracy ?? '';
+      const dot = document.createElement('span');
+      dot.className = styles.gpsDot ?? '';
+      element.append(ring, dot);
+      userMarker.current = { marker: new Marker({ element, anchor: 'center' }).setLngLat([user.position.lng, user.position.lat]).addTo(map), element };
+    }
+    const current = userMarker.current;
+    current.marker.setLngLat([user.position.lng, user.position.lat]);
+    const updateAccuracy = () => {
+      const latest = userRef.current;
+      if (!latest) return;
+      const diameter = (2 * latest.accuracy) / metersPerPixel(latest.position.lat, map.getZoom());
+      current.element.style.setProperty('--gps-accuracy-size', `${Math.round(diameter)}px`);
+    };
+    updateAccuracy();
+    map.on('zoom', updateAccuracy);
+    return () => {
+      map.off('zoom', updateAccuracy);
+    };
+  }, [user, ready]);
+
+  useEffect(
+    () => () => {
+      userMarker.current?.marker.remove();
+      userMarker.current = null;
+    },
+    [],
+  );
 
   // Đổi VI/EN khi đang mở: cập nhật nhãn ngay
   useEffect(() => {

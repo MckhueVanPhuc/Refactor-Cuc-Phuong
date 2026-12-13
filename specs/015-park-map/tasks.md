@@ -151,12 +151,12 @@ description: "Danh sách task triển khai Bản đồ VQG Cúc Phương (Park M
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T040 [P] [US4] Viết `src/app/map/useGpsWatch.test.ts`: kiểm tra mặc định tắt (không gọi `navigator.geolocation`), bấm bật mới gọi `watchPosition`, gọi `clearWatch` khi đóng bản đồ hoặc `visibilitychange` ẩn trang, phân biệt trong/ngoài `PARK_BOUNDS`, xử lý đủ 3 lỗi (`PERMISSION_DENIED`, `POSITION_UNAVAILABLE`, `TIMEOUT`) (US-MAP-04, FR-MAP-011, FR-MAP-012)
+- [X] T040 [P] [US4] *(2026-12-13: viết cùng lúc với T041, không có bước FAIL trước; bù bằng mutation bỏ `clearWatch` → 3 test FAIL như mong đợi)* Viết `src/app/map/useGpsWatch.test.ts`: kiểm tra mặc định tắt (không gọi `navigator.geolocation`), bấm bật mới gọi `watchPosition`, gọi `clearWatch` khi đóng bản đồ hoặc `visibilitychange` ẩn trang, phân biệt trong/ngoài `PARK_BOUNDS`, xử lý đủ 3 lỗi (`PERMISSION_DENIED`, `POSITION_UNAVAILABLE`, `TIMEOUT`) (US-MAP-04, FR-MAP-011, FR-MAP-012)
 
 ### Implementation for User Story 4
 
-- [ ] T041 [US4] Tạo `src/app/map/useGpsWatch.ts` quản lý trạng thái GPS cục bộ chỉ nằm trong React state (không lưu storage, không log/Sentry) theo T040 (research R-09)
-- [ ] T042 [US4] Tích hợp thanh trạng thái GPS (`"Vị trí đang tắt · Bật vị trí"` / trạng thái đang định vị / lỗi / ngoài khu vực VQG Cúc Phương), nút **Vị trí của tôi** (`flyTo` khi trong Vườn, giữ khung + báo ngắn khi ngoài Vườn), lớp chấm xanh + vòng sai số trên `MapCanvas.tsx`, và truyền khoảng cách ước tính xuống `MapPointCard.tsx`
+- [X] T041 [US4] Tạo `src/app/map/useGpsWatch.ts` quản lý trạng thái GPS cục bộ chỉ nằm trong React state (không lưu storage, không log/Sentry) theo T040 (research R-09)
+- [X] T042 [US4] *(2026-12-13: kiểm bằng Playwright `setGeolocation`: trong Vườn có chấm xanh + vòng sai số + "Cách ước tính 420 m"; Hà Nội báo MSG-MAP-008)* Tích hợp thanh trạng thái GPS (`"Vị trí đang tắt · Bật vị trí"` / trạng thái đang định vị / lỗi / ngoài khu vực VQG Cúc Phương), nút **Vị trí của tôi** (`flyTo` khi trong Vườn, giữ khung + báo ngắn khi ngoài Vườn), lớp chấm xanh + vòng sai số trên `MapCanvas.tsx`, và truyền khoảng cách ước tính xuống `MapPointCard.tsx`
 
 **Checkpoint**: GPS cục bộ hoạt động đầy đủ, tiết kiệm pin và đảm bảo zero-PII.
 
