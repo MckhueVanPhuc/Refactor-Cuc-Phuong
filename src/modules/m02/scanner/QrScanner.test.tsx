@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { en } from '../i18n/en';
 import { vi as viMessages } from '../i18n/vi';
+import { isMapHidden } from '../../../shared/map/index';
 import { fakeM01 } from '../testing/fakeM01Port';
 import { QrScanner, resetScannerMemoryForTest } from './QrScanner';
 
@@ -192,5 +193,15 @@ describe('QrScanner', () => {
 
   it('các bước bật camera không nhắc thanh địa chỉ web (dùng trên điện thoại)', () => {
     for (const step of [...viMessages.scanner.steps, ...en.scanner.steps]) expect(step).not.toMatch(/địa chỉ web|web address/);
+  });
+});
+
+describe('QrScanner và bong bóng bản đồ', () => {
+  it('ẩn bong bóng bản đồ khi camera quét đang mở, hiện lại khi đóng (spec-Map US-MAP-01.6; specs/015 T027)', async () => {
+    const { unmount } = render(<QrScanner onDetected={() => {}} onClose={() => {}} />);
+    expect(isMapHidden()).toBe(true);
+    await waitFor(() => expect(zxing.decode).toHaveBeenCalledTimes(1));
+    unmount();
+    expect(isMapHidden()).toBe(false);
   });
 });

@@ -204,6 +204,13 @@
   --map-bubble-icon-color: var(--color-paper);
   --map-bubble-badge-color: var(--color-m01-amber);
   --map-bubble-shadow: var(--shadow-card);
+  --map-bubble-shadow-drag: var(--shadow-modal);
+  /* Viền giấy: nổi trên nền sáng M01 lẫn nền rừng tối của M02 */
+  --map-bubble-ring: var(--color-paper);
+  /* Vùng kéo: dưới thanh app (cao nhất ở M02: vùng chạm + 2 × space-3) và trên tab bar nổi (+ lề của tab bar);
+     vùng an toàn của thiết bị cộng thêm ở MapBubble.module.css */
+  --map-bubble-zone-top: calc(var(--touch-target) + var(--space-3) * 3);
+  --map-bubble-zone-bottom: calc(var(--tab-bar-height) + var(--space-3) + var(--space-4));
   /* Chấm điểm dừng: chưa quét / đã quét / quầng sáng và sóng ở lần quét đầu */
   --map-point-size: 28px;
   --map-point-icon-size: 16px;

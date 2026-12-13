@@ -84,18 +84,18 @@ description: "Danh sách task triển khai Bản đồ VQG Cúc Phương (Park M
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T021 [P] [US1] Viết `src/app/map/MapBubble.test.tsx`: kiểm tra kéo > 8 px tính là kéo (không mở) và hút mép trái/phải; timer 3s thu lấp ló; chạm lần 1 khi lấp ló chỉ mở rộng + reset 3s; chạm lần 2 mở bản đồ; kéo từ lúc lấp ló di chuyển ngay; `Enter`/`Space` mở bản đồ; nhãn đọc VI/EN (US-MAP-01, FR-MAP-002…004)
-- [ ] T022 [P] [US1] Viết `src/app/map/ParkMapHost.test.tsx`: kiểm tra ẩn ở `/admin/*`, `/scan` và khi `holdMapHidden` đang bật; lỗi bên trong bản đồ bị `MapBoundary` chặn không làm vỡ trang (FR-MAP-001)
+- [X] T021 [P] [US1] Viết `src/app/map/MapBubble.test.tsx`: kiểm tra kéo > 8 px tính là kéo (không mở) và hút mép trái/phải; timer 3s thu lấp ló; chạm lần 1 khi lấp ló chỉ mở rộng + reset 3s; chạm lần 2 mở bản đồ; kéo từ lúc lấp ló di chuyển ngay; `Enter`/`Space` mở bản đồ; nhãn đọc VI/EN (US-MAP-01, FR-MAP-002…004)
+- [X] T022 [P] [US1] Viết `src/app/map/ParkMapHost.test.tsx`: kiểm tra ẩn ở `/admin/*`, `/scan` và khi `holdMapHidden` đang bật; lỗi bên trong bản đồ bị `MapBoundary` chặn không làm vỡ trang (FR-MAP-001)
 
 ### Implementation for User Story 1
 
-- [ ] T023 [US1] Tạo `src/app/map/MapBubble.tsx` và `src/app/map/MapBubble.module.css`: nút tròn SVG < 2 KB (`position: fixed`, không import `maplibre-gl`), Pointer Events `touch-action: none`, vùng kéo giới hạn giữa AppBar và TabBar tính `env(safe-area-inset-*)`, truyền vị trí qua biến CSS `--fab-y-pct` để pass `tokens.lint`, trạng thái lấp ló sau 3s, quy tắc 2 chạm, chấm báo góc khi `hasUnseenVisit === true` (research R-05, R-06)
-- [ ] T024 [US1] Tạo `src/app/map/MapBoundary.tsx` (ErrorBoundary cô lập lỗi WebGL/bản đồ) và khung `src/app/map/ParkMapHost.tsx` đọc `pathname`, ngôn ngữ (`useLanguagePreference` + `resolveDisplayLanguage`), `useMapHidden()` và render `MapBubble`
-- [ ] T025 [US1] Gắn `<ParkMapHost pathname={pathname} />` trong `src/app/App.tsx` ngang hàng với `<MascotHost />`
-- [ ] T026 [P] [US1] Tích hợp `holdMapHidden('dialog')` khi `open === true` trong `src/shared/ui/Dialog.tsx`
-- [ ] T027 [P] [US1] Tích hợp `holdMapHidden('scanner')` khi camera quét đang mở trong `src/modules/m02/scanner/QrScanner.tsx`
-- [ ] T028 [P] [US1] Tích hợp `holdMapHidden('mascotIntro')` khi overlay giới thiệu Mila đang mở trong `src/app/mascot/MascotIntro.tsx`
-- [ ] T029 [P] [US1] Tích hợp `holdMapHidden('languageGate')` khi đang hiện màn chọn ngôn ngữ lần đầu trong `src/modules/m01/language/LanguageGate.tsx`
+- [X] T023 [US1] *(2026-12-13: vị trí truyền qua tỷ lệ `--fab-x`/`--fab-y` trong một vùng kéo cố định; thêm viền giấy `--map-bubble-ring` để nổi trên nền rừng tối của M02; kiểm bằng Playwright: chạm thật qua CDP kéo không cuộn trang, hút mép, nhớ sau reload)* Tạo `src/app/map/MapBubble.tsx` và `src/app/map/MapBubble.module.css`: nút tròn SVG < 2 KB (`position: fixed`, không import `maplibre-gl`), Pointer Events `touch-action: none`, vùng kéo giới hạn giữa AppBar và TabBar tính `env(safe-area-inset-*)`, truyền vị trí qua biến CSS `--fab-y-pct` để pass `tokens.lint`, trạng thái lấp ló sau 3s, quy tắc 2 chạm, chấm báo góc khi `hasUnseenVisit === true` (research R-05, R-06)
+- [X] T024 [US1] Tạo `src/app/map/MapBoundary.tsx` (ErrorBoundary cô lập lỗi WebGL/bản đồ) và khung `src/app/map/ParkMapHost.tsx` đọc `pathname`, ngôn ngữ (`useLanguagePreference` + `resolveDisplayLanguage`), `useMapHidden()` và render `MapBubble`
+- [X] T025 [US1] Gắn `<ParkMapHost pathname={pathname} />` trong `src/app/App.tsx` ngang hàng với `<MascotHost />`
+- [X] T026 [P] [US1] Tích hợp `holdMapHidden('dialog')` khi `open === true` trong `src/shared/ui/Dialog.tsx`
+- [X] T027 [P] [US1] Tích hợp `holdMapHidden('scanner')` khi camera quét đang mở trong `src/modules/m02/scanner/QrScanner.tsx`
+- [X] T028 [P] [US1] Tích hợp `holdMapHidden('mascotIntro')` khi overlay giới thiệu Mila đang mở trong `src/app/mascot/MascotIntro.tsx`
+- [X] T029 [P] [US1] *(giữ ẩn cả lúc đang đọc lựa chọn ngôn ngữ đã lưu, tránh bong bóng chớp trên trang trắng)* Tích hợp `holdMapHidden('languageGate')` khi đang hiện màn chọn ngôn ngữ lần đầu trong `src/modules/m01/language/LanguageGate.tsx`
 
 **Checkpoint**: Bong bóng hoạt động độc lập, pass `npm run lint` và toàn bộ test hiện có của M01/M02/M03/Mascot.
 

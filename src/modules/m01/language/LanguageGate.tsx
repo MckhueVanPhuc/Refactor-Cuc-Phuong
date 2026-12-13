@@ -1,12 +1,13 @@
 // Guard ngôn ngữ của route M01 (US-M01-01 mục 1; visitor-ui-flow §1): chưa có LanguagePreference → panel chọn
 // chặn toàn trang; chọn xong mới vào. Chỉ bọc route M01; trang link QR của M02 không qua gate (BR-M02-024).
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import flagEnUrl from '../../../../assets/icons/flag-en.svg';
 import flagViUrl from '../../../../assets/icons/flag-vi.svg';
 // Logo dùng chung của app: bản sạch của icon.png (validation-report DV-64)
 // Logo WebP đúng cỡ hiển thị (CHG-PERF-2026-12-08-01; bản gốc assets/icons/logo-emblem.png 226 KB giữ nguyên)
 import logoUrl from '../../../../assets/icons/logo-emblem-gate.webp';
 import type { LanguageCode } from '../../../shared/contracts/languagePreference';
+import { holdMapHidden } from '../../../shared/map/index';
 import { emitMascotEvent } from '../../../shared/mascot/index';
 import { messagesFor } from '../i18n';
 import { writeLanguagePreference } from '../storage/languageWriter';
@@ -21,6 +22,10 @@ const CHOICES: readonly { code: LanguageCode; label: string; flagUrl: string }[]
 
 export function LanguageGate({ children }: { children: ReactNode }) {
   const state = useLanguagePreferenceState();
+  // Bong bóng bản đồ ẩn khi màn chọn ngôn ngữ lần đầu chặn trang, kể cả lúc đang đọc lựa chọn đã lưu
+  // (spec-Map US-MAP-01.6; specs/015 T029)
+  const blocking = state.status === 'loading' || !state.value;
+  useEffect(() => (blocking ? holdMapHidden('languageGate') : undefined), [blocking]);
   if (state.status === 'loading') return null;
   if (state.value) return children;
 

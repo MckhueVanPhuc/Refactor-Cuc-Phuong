@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { isMapHidden } from '../map/index';
 import { Dialog } from './Dialog';
 
 function renderDialog() {
@@ -100,5 +101,20 @@ describe('Dialog — tín hiệu cho mascot Mila (specs/005 tasks T022; BR-MAS-0
     expect(seen).toEqual([true, false]);
     off();
     vi.unstubAllEnvs();
+  });
+});
+
+describe('Dialog và bong bóng bản đồ', () => {
+  const dialog = (open: boolean, title: string) => (
+    <Dialog open={open} title={title} safeLabel="Ở lại" confirmLabel="Đồng ý" onSafe={() => {}} onConfirm={() => {}} />
+  );
+
+  it('ẩn bong bóng bản đồ khi hộp thoại mở, hiện lại khi đóng; hai hộp cùng mở thì đóng một vẫn ẩn (spec-Map US-MAP-01.6; specs/015 T026)', () => {
+    const { rerender } = render(<>{dialog(true, 'Một')}{dialog(true, 'Hai')}</>);
+    expect(isMapHidden()).toBe(true);
+    rerender(<>{dialog(false, 'Một')}{dialog(true, 'Hai')}</>);
+    expect(isMapHidden()).toBe(true);
+    rerender(<>{dialog(false, 'Một')}{dialog(false, 'Hai')}</>);
+    expect(isMapHidden()).toBe(false);
   });
 });
