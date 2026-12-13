@@ -182,11 +182,11 @@ description: "Danh sách task triển khai Bản đồ VQG Cúc Phương (Park M
 
 **Purpose**: Hoàn thiện bộ E2E bao phủ cả 5 User Stories, chạy toàn bộ CI, đo lại Lighthouse & CLS, kiểm thử thiết bị thật và lập báo cáo kiểm định.
 
-- [ ] T046 Mở rộng `e2e/park-map.spec.ts` phủ trọn bộ kịch bản: kéo thả bong bóng + hút mép + nhớ vị trí sau reload, lấp ló sau 3s + 2 chạm, ẩn ở `/admin`/`LanguageGate`/`MascotIntro`/camera QR/`Dialog`, đóng bằng nút Back, quét QR #1 vs QR #2 cùng checkpoint (`SC-MAP-003`), và giả lập GPS (`context.setGeolocation`) trong Vườn / ngoài Vườn / từ chối quyền (`SC-MAP-004`)
-- [ ] T047 Chạy toàn bộ cổng kiểm tra tự động: `npm run ci` (`typecheck`, `lint` token, `test`, `build`) và `npm run e2e` — xác nhận 100% PASS không sửa test cũ để "cho qua"
-- [ ] T048 Đo lại Lighthouse Mobile trên bản build Production (`vite build` + `vite preview`): xác nhận điểm Performance không thấp hơn mức 94–97 hiện có và CLS không tăng (`SC-MAP-005`)
-- [ ] T049 Kiểm thử thủ công trên thiết bị thật (Android & iOS): kéo thả 1 ngón không cuộn trang, zoom/xoay 2 ngón, chạm 2 lần, chế độ máy bay + GPS ngoài trời; ghi nhận kết quả thực tế (hoặc `NOT RUN` nếu chưa có máy thật)
-- [ ] T050 Tạo `specs/015-park-map/validation-report.md` tổng hợp bằng chứng test, dung lượng precache/chunk thực đo, và cập nhật trạng thái hoàn tất vào `README.md` và `docs/README.md`
+- [X] T046 *(2026-12-14: 7 kịch bản trong `e2e/park-map.spec.ts`, 7/7 PASS; hộp thoại/camera kiểm bằng component test — DV-MAP-12)* Mở rộng `e2e/park-map.spec.ts` phủ trọn bộ kịch bản: kéo thả bong bóng + hút mép + nhớ vị trí sau reload, lấp ló sau 3s + 2 chạm, ẩn ở `/admin`/`LanguageGate`/`MascotIntro`/camera QR/`Dialog`, đóng bằng nút Back, quét QR #1 vs QR #2 cùng checkpoint (`SC-MAP-003`), và giả lập GPS (`context.setGeolocation`) trong Vườn / ngoài Vườn / từ chối quyền (`SC-MAP-004`)
+- [X] T047 *(2026-12-14: `npm run ci` exit 0; E2E 205 pass, 1 chập chờn PASS khi chạy riêng — validation-report §1)* Chạy toàn bộ cổng kiểm tra tự động: `npm run ci` (`typecheck`, `lint` token, `test`, `build`) và `npm run e2e` — xác nhận 100% PASS không sửa test cũ để "cho qua"
+- [ ] T048 *(2026-12-14: đo CDP cùng cấu hình báo cáo 2026-12-08 — CLS không đổi 0,059, FCP/LCP nhanh hơn; điểm Lighthouse 0–100 chờ PSI trên Production — DV-MAP-04)* Đo lại Lighthouse Mobile trên bản build Production (`vite build` + `vite preview`): xác nhận điểm Performance không thấp hơn mức 94–97 hiện có và CLS không tăng (`SC-MAP-005`)
+- [ ] T049 *(NOT RUN — chưa có máy thật, DV-MAP-05)* Kiểm thử thủ công trên thiết bị thật (Android & iOS): kéo thả 1 ngón không cuộn trang, zoom/xoay 2 ngón, chạm 2 lần, chế độ máy bay + GPS ngoài trời; ghi nhận kết quả thực tế (hoặc `NOT RUN` nếu chưa có máy thật)
+- [X] T050 Tạo `specs/015-park-map/validation-report.md` tổng hợp bằng chứng test, dung lượng precache/chunk thực đo, và cập nhật trạng thái hoàn tất vào `README.md` và `docs/README.md`
 
 ---
 
