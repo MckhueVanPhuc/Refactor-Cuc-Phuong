@@ -21,8 +21,9 @@ import { ensurePmtilesProtocol } from '../../shared/map/pmtilesSource';
 import styles from './MapOverlay.module.css';
 
 const STYLE_URL = '/assets/map/style.json';
-/** Khoảng đệm gọn khi thu về toàn Vườn (giữ trong `TILE_COVERAGE_BOUNDS`, OD-MAP-13). */
-const OVERVIEW_PADDING = 12;
+/** Đệm ngang 0 để mép trái/phải bản đồ luôn sát khung điện thoại; đệm trên để Vườn không bị thanh GPS/chip che. */
+const OVERVIEW_PADDING = { top: 108, bottom: 24, left: 0, right: 0 };
+const OVERVIEW_MAX_PADDING = 0;
 const FLY_ZOOM = 15;
 const POINT_FLY_ZOOM = 14.5;
 /** Nguồn GeoJSON của lớp nhãn `park-point-labels` trong style.json: MapLibre tự né va chạm giữa các nhãn. */
@@ -169,7 +170,7 @@ export function MapCanvas({ points, language, user, renderPoint, onReady, onBear
           bounds: PARK_VIEW_BOUNDS,
           fitBoundsOptions: { padding: OVERVIEW_PADDING },
           // Khóa kéo gọn trong vùng tile có dữ liệu để không hở khoảng trắng mép (OD-MAP-13)
-          maxBounds: overviewMaxBounds(container.current.clientWidth, container.current.clientHeight, OVERVIEW_PADDING),
+          maxBounds: overviewMaxBounds(container.current.clientWidth, container.current.clientHeight, OVERVIEW_MAX_PADDING),
           minZoom: PARK_MIN_ZOOM,
           maxZoom: PARK_MAX_ZOOM,
           attributionControl: false,
@@ -194,14 +195,18 @@ export function MapCanvas({ points, language, user, renderPoint, onReady, onBear
         mapRef.current = current;
         callbacks.current.onReady({
           resetNorth: () => current.resetNorth(),
-          fitPark: () => current.fitBounds(PARK_VIEW_BOUNDS, { padding: OVERVIEW_PADDING, bearing: current.getBearing() }),
+          fitPark: () => {
+            current.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
+            current.fitBounds(PARK_VIEW_BOUNDS, { padding: OVERVIEW_PADDING, bearing: current.getBearing() });
+          },
           flyTo: ({ lat, lng }) => current.flyTo({ center: [lng, lat], zoom: Math.max(current.getZoom(), FLY_ZOOM) }),
           flyToPoint: ({ lat, lng }) => {
             const height = current.getCanvasContainer().clientHeight || 600;
+            // Dùng `offset` thay vì `padding` để không giữ padding đáy trên map instance khi thu về Toàn cảnh
             current.flyTo({
               center: [lng, lat],
               zoom: Math.max(current.getZoom(), POINT_FLY_ZOOM),
-              padding: { top: 112, bottom: Math.round(height * 0.48), left: 16, right: 16 },
+              offset: [0, -Math.round(height * 0.2)],
             });
           },
         });
@@ -214,7 +219,7 @@ export function MapCanvas({ points, language, user, renderPoint, onReady, onBear
       // Xoay máy / đổi cỡ cửa sổ: tính lại khung giới hạn theo tỷ lệ mới
       current.on('resize', () => {
         const canvas = current.getCanvasContainer();
-        current.setMaxBounds(overviewMaxBounds(canvas.clientWidth, canvas.clientHeight, OVERVIEW_PADDING));
+        current.setMaxBounds(overviewMaxBounds(canvas.clientWidth, canvas.clientHeight, OVERVIEW_MAX_PADDING));
       });
     }, fail);
     return () => {

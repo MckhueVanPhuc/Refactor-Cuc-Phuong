@@ -1,8 +1,8 @@
 // US-MAP-03.6, FR-MAP-008: thẻ điểm dừng khi chạm (specs/015-park-map tasks T035).
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import type { MappedParkCheckpoint } from '../../shared/map/index';
-import { MapPointCard } from './MapPointCard';
+import { MapPointCard, SHEET_CLOSE_THRESHOLD } from './MapPointCard';
 import { MapPointMarker } from './MapPointMarker';
 
 const point: MappedParkCheckpoint = {
@@ -18,10 +18,10 @@ describe('MapPointCard', () => {
     expect(screen.getByText('Đã quét QR')).toBeTruthy();
   });
 
-  it('chưa quét và tiếng Anh', () => {
+  it('chưa quét và tiếng Anh: chỉ hiện tên, không hiện chữ "Not scanned yet"', () => {
     render(<MapPointCard point={point} language="en" visited={false} />);
     expect(screen.getByRole('heading', { name: 'Prehistoric Man Cave' })).toBeTruthy();
-    expect(screen.getByText('Not scanned yet')).toBeTruthy();
+    expect(screen.queryByText('Not scanned yet')).toBeNull();
   });
 
   it('không ghi "đã đến"/"tới nơi" và không có nút mở bài thuyết minh', () => {
@@ -53,6 +53,31 @@ describe('MapPointCard', () => {
     expect(screen.getByText('ARCHAEOLOGY · CAVE')).toBeTruthy();
     expect(screen.getByText(/most significant archaeological sites/)).toBeTruthy();
     expect(screen.getByText('Best Time')).toBeTruthy();
+  });
+
+  it('hiển thị ảnh QR trong carousel kèm bộ đếm 1/N và không có nút dấu X', () => {
+    const { container } = render(
+      <MapPointCard
+        point={point}
+        language="vi"
+        visited={false}
+        qrImages={['https://example.test/a.jpg', 'https://example.test/b.jpg']}
+        onClose={() => {}}
+      />,
+    );
+    expect(container.querySelectorAll('img')).toHaveLength(2);
+    expect(screen.getByText('1/2')).toBeTruthy();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('vuốt xuống quá ngưỡng ở thanh kéo sẽ đóng Bottom Sheet', () => {
+    const onClose = vi.fn();
+    const { container } = render(<MapPointCard point={point} language="vi" visited={false} onClose={onClose} />);
+    const handle = container.querySelector('[data-sheet-handle]')!;
+    fireEvent.pointerDown(handle, { pointerId: 1, button: 0, clientY: 200 });
+    fireEvent.pointerMove(handle, { pointerId: 1, clientY: 200 + SHEET_CLOSE_THRESHOLD + 20 });
+    fireEvent.pointerUp(handle, { pointerId: 1, clientY: 200 + SHEET_CLOSE_THRESHOLD + 20 });
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
 

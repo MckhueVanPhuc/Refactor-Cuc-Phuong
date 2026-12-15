@@ -11,17 +11,17 @@ export const PARK_BOUNDS: [[number, number], [number, number]] = [
 ];
 
 /**
- * Ranh giới ô tile thực tế có dữ liệu trong `assets/map/cuc-phuong.pmtiles` (zoom 9–10: x=406/812, y=226/452..453).
- * Kẹp `maxBounds` trong khung này để màn hình điện thoại không bao giờ lộ khoảng trắng ngoài rìa tile (OD-MAP-13).
+ * Ranh giới an toàn nằm hẳn bên trong vùng tile có dữ liệu của `assets/map/cuc-phuong.pmtiles` (co vào khỏi rìa tile
+ * z9–z11 để tránh làm tròn pixel làm lộ dải trắng ở mép trái/dưới trên mọi màn hình điện thoại — OD-MAP-13).
  */
 export const TILE_COVERAGE_BOUNDS: [[number, number], [number, number]] = [
-  [105.46875, 19.97335],
-  [105.8203125, 20.63278],
+  [105.485, 20.02],
+  [105.805, 20.58],
 ];
 
-/** Khung nhìn Toàn cảnh gọn quanh ranh giới VQG và 15 điểm dừng (tránh đẩy mép tây tràn khỏi `TILE_COVERAGE_BOUNDS`). */
+/** Khung nhìn Toàn cảnh gọn quanh ranh giới VQG và 15 điểm dừng (nằm gọn trong `TILE_COVERAGE_BOUNDS`). */
 export const PARK_VIEW_BOUNDS: [[number, number], [number, number]] = [
-  [105.48, 20.22],
+  [105.49, 20.22],
   [105.755, 20.405],
 ];
 

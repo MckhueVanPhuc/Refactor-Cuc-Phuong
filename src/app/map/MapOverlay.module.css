@@ -263,7 +263,7 @@
   }
 }
 
-/* Bottom Sheet chi tiết điểm dừng ở đáy (US-MAP-03.6, OD-MAP-15) */
+/* Bottom Sheet chi tiết điểm dừng ở đáy (US-MAP-03.6, OD-MAP-15): vuốt xuống để đóng giống Google Maps */
 .card {
   position: absolute;
   right: 0;
@@ -278,6 +278,12 @@
   border-radius: var(--map-sheet-radius) var(--map-sheet-radius) 0 0;
   box-shadow: var(--shadow-modal);
   box-sizing: border-box;
+  transform: translateY(calc(var(--sheet-drag, 0) * 100%));
+  transition: transform var(--duration-expand) ease-out;
+}
+
+.card[data-dragging] {
+  transition: none;
 }
 
 .sheetHeader {
@@ -285,12 +291,17 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  padding-bottom: var(--space-1);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
 }
 
 .sheetHandle {
   align-self: center;
   width: var(--map-sheet-handle-width);
   height: var(--map-sheet-handle-height);
+  margin: var(--space-1) 0;
   background: var(--color-m01-line);
   border-radius: var(--map-chip-radius);
 }
@@ -317,30 +328,6 @@
   color: var(--color-m01-forest);
   background: var(--map-tag-surface);
   border-radius: var(--map-chip-radius);
-}
-
-.sheetClose {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: var(--touch-target);
-  height: var(--touch-target);
-  margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0;
-  padding: 0;
-  color: var(--color-m01-secondary);
-  background: transparent;
-  border: none;
-  border-radius: 50%;
-  cursor: pointer;
-}
-
-.sheetClose:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-m01-forest);
-  outline-offset: var(--focus-ring-offset);
-}
-
-.sheetCloseIcon {
-  --icon-size: var(--space-5);
 }
 
 .sheetBody {
@@ -393,16 +380,24 @@
 
 .tagList {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: var(--space-2);
   margin: var(--space-3) 0 0;
   padding: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
   list-style: none;
 }
 
+.tagList::-webkit-scrollbar {
+  display: none;
+}
+
 .tag {
+  flex: none;
   padding: var(--space-1) var(--space-3);
   font-size: var(--font-size-meta);
+  white-space: nowrap;
   color: var(--color-m01-ink);
   background: var(--color-white);
   border: var(--border-width-thin) solid var(--color-m01-line);
