@@ -51,10 +51,12 @@ export function MapPointCard({ point, language, visited, distance, onClose }: Pr
         <div className={styles.sheetTopRow}>
           <div className={styles.sheetMeta}>
             {detail?.category && <span className={styles.categoryPill}>{detail.category[language]}</span>}
-            <p className={styles.cardStatus} data-visited={visited ? 'true' : undefined}>
-              {visited && <TintIcon name="check" className={styles.cardStatusIcon} />}
-              {visited ? messages.scanned : messages.notScanned}
-            </p>
+            {visited && (
+              <p className={styles.cardStatus} data-visited="true">
+                <TintIcon name="check" className={styles.cardStatusIcon} />
+                {messages.scanned}
+              </p>
+            )}
           </div>
           {onClose && (
             <button type="button" className={styles.sheetClose} aria-label={messages.closeCard} onClick={onClose}>

@@ -18,10 +18,10 @@ describe('MapPointCard', () => {
     expect(screen.getByText('Đã quét QR')).toBeTruthy();
   });
 
-  it('chưa quét và tiếng Anh', () => {
+  it('chưa quét và tiếng Anh: chỉ hiện tên, không hiện chữ "Not scanned yet"', () => {
     render(<MapPointCard point={point} language="en" visited={false} />);
     expect(screen.getByRole('heading', { name: 'Prehistoric Man Cave' })).toBeTruthy();
-    expect(screen.getByText('Not scanned yet')).toBeTruthy();
+    expect(screen.queryByText('Not scanned yet')).toBeNull();
   });
 
   it('không ghi "đã đến"/"tới nơi" và không có nút mở bài thuyết minh', () => {

@@ -81,7 +81,7 @@ Ngoài phạm vi:
    - Quét thêm mã QR khác cùng điểm dừng đó (hoặc quét lại mã cũ) **không** bật lại chấm báo và **không** chạy lại sóng; điểm giữ nguyên trạng thái đã sáng.
 5. Nếu công tắc "Hiệu ứng chuyển động" tắt hoặc thiết bị bật giảm chuyển động, chấm chỉ đổi màu/sáng, không chạy hiệu ứng sóng.
 6. Chạm vào một điểm dừng trên bản đồ (hoặc chọn trên thanh cuộn ngang ở đầu màn hình) sẽ phóng tới điểm đó (căn marker lên nửa trên để không bị che) và mở **bottom sheet chi tiết** ở đáy màn hình:
-   - Luôn hiển thị: nút Đóng, tên điểm dừng (VI/EN), trạng thái `"Đã quét QR"` hoặc `"Chưa quét"` (không ghi `"đã đến"`), và khoảng cách đường chim bay ước tính nếu GPS đang bật.
+   - Luôn hiển thị: nút Đóng, tên điểm dừng (VI/EN), trạng thái `"Đã quét QR"` khi điểm đã quét (ẩn khi chưa quét, không ghi `"đã đến"`), và khoảng cách đường chim bay ước tính nếu GPS đang bật.
    - Khi điểm dừng đã được điền dữ liệu tĩnh song ngữ (triển khai mẫu trước cho 3 điểm: **Khu hồ Mạc**, **Động Người Xưa**, **Rừng nguyên sinh cây Đăng** — `OD-MAP-15`): hiển thị thêm nhãn phân loại/giờ mở cửa (nếu có), chip hoạt động nổi bật, thư viện ảnh lướt ngang kèm bộ đếm `1/N` (từ ảnh các QR của điểm dừng gắn tĩnh offline), đoạn mô tả giới thiệu song ngữ VI/EN, và lưới thông tin nhanh 2×2 (Thời điểm đẹp nhất, Độ khó, Vé/Ghi chú, Tiện ích — trường nào không có thì ẩn sạch, không hiện placeholder).
    - Không có nút mở màn thuyết minh live M02 của từng mã QR.
 7. Khi không có phiên đang chạy (chưa bắt đầu, khách tự do, hoặc phiên vừa tự đóng sau 24 giờ theo `BR-M02-022`), mọi điểm ở trạng thái thường.
