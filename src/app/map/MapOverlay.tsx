@@ -9,6 +9,7 @@ import { MapCanvas, type MapCanvasHandle } from './MapCanvas';
 import { MapCheckpointBar } from './MapCheckpointBar';
 import { MapPointCard } from './MapPointCard';
 import { MapPointMarker } from './MapPointMarker';
+import { useCheckpointQrPhotos } from './useCheckpointQrPhotos';
 import { useGpsWatch, type GpsState } from './useGpsWatch';
 import styles from './MapOverlay.module.css';
 
@@ -52,6 +53,7 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds }: Props) {
   const visited = new Set(visitedIds);
   const pulsing = new Set(pulseIds);
   const selected = MAPPED_CHECKPOINTS.find((point) => point.checkpointId === selectedId) ?? null;
+  const qrPhotos = useCheckpointQrPhotos();
   const gps = useGpsWatch();
   const user = gps.state.status === 'on' ? { position: gps.state.position, accuracy: gps.state.accuracy } : null;
   // Bấm "Vị trí của tôi" khi chưa có vị trí: bay tới ở lần đo đầu tiên nếu trong Vườn (US-MAP-04, OD-MAP-08)
@@ -152,6 +154,7 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds }: Props) {
                 visited={visited.has(point.checkpointId)}
                 pulse={pulsing.has(point.checkpointId)}
                 selected={point.checkpointId === selectedId}
+                photoUrl={qrPhotos.get(point.checkpointId)?.[0]}
                 onSelect={selectPointById}
               />
             )}
@@ -207,6 +210,7 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds }: Props) {
             language={language}
             visited={visited.has(selected.checkpointId)}
             distance={distance}
+            qrImages={qrPhotos.get(selected.checkpointId)}
             onClose={() => setSelectedId(null)}
           />
         )}

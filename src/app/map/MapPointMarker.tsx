@@ -14,14 +14,16 @@ type Props = {
   visited: boolean;
   pulse: boolean;
   selected: boolean;
+  /** Ảnh đại diện lấy từ QR của điểm dừng (ưu tiên ảnh tĩnh, sau đó ảnh QR đọc từ nguồn công khai). */
+  photoUrl?: string | undefined;
   onSelect: (checkpointId: string) => void;
 };
 
-export function MapPointMarker({ point, language, visited, pulse, selected, onSelect }: Props) {
+export function MapPointMarker({ point, language, visited, pulse, selected, photoUrl, onSelect }: Props) {
   const messages = mapMessages(language);
   const name = point.name[language];
   const detail = getCheckpointDetail(point.checkpointId);
-  const thumbnail = detail?.thumbnail;
+  const thumbnail = detail?.thumbnail ?? photoUrl;
   const onClick = (event: MouseEvent<HTMLButtonElement>) => {
     // Không để MapLibre coi là chạm nền bản đồ (chạm nền đóng thẻ)
     event.stopPropagation();

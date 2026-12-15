@@ -20,6 +20,10 @@ vi.mock('./MapCanvas', () => ({
   ),
 }));
 
+vi.mock('./useCheckpointQrPhotos', () => ({
+  useCheckpointQrPhotos: () => new Map(),
+}));
+
 afterEach(() => {
   resetMapHiddenForTest();
   resetSeenVisitsForTest();
@@ -146,7 +150,10 @@ describe('ParkMapHost — lượt ghé M02, chấm báo và sóng 1 lần (T036;
   const badge = () => screen.queryByRole('button', { name: 'Mở bản đồ' })?.querySelector('[data-map-badge]') ?? null;
   const open = async () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Mở bản đồ' }), { detail: 1 });
-    await screen.findByRole('dialog', { name: 'Bản đồ VQG Cúc Phương' });
+    await waitFor(() => {
+      const dialog = screen.getByRole('dialog', { name: 'Bản đồ VQG Cúc Phương' });
+      expect(dialog.getAttribute('aria-busy')).toBeNull();
+    });
   };
   const close = async () => {
     fireEvent.click(screen.getByRole('button', { name: 'Đóng bản đồ' }));

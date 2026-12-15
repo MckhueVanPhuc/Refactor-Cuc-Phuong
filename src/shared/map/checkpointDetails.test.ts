@@ -1,8 +1,8 @@
-// Kiểm tra dữ liệu giới thiệu tĩnh song ngữ của Park Map (specs/015-park-map/refactor-plan.md R11, Playbook Phase E).
+// Kiểm tra dữ liệu giới thiệu tĩnh song ngữ của Park Map (specs/015-park-map/refactor-plan.md).
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { PARK_CHECKPOINTS } from './checkpoints';
+import { MAPPED_CHECKPOINTS, PARK_CHECKPOINTS } from './checkpoints';
 import { CHECKPOINT_DETAILS, checkpointDetailSchema, FEATURED_CHECKPOINT_IDS, getCheckpointDetail } from './checkpointDetails';
 
 const root = process.cwd();
@@ -15,10 +15,13 @@ describe('CHECKPOINT_DETAILS', () => {
     }
   });
 
-  it('3 điểm dừng mẫu đều có đầy đủ nội dung song ngữ VI/EN hợp lệ', () => {
+  it('toàn bộ 15 điểm dừng có tọa độ (gồm 3 điểm mẫu) đều có đầy đủ nội dung song ngữ VI/EN hợp lệ', () => {
     for (const id of FEATURED_CHECKPOINT_IDS) {
-      const detail = getCheckpointDetail(id);
-      expect(detail).toBeDefined();
+      expect(getCheckpointDetail(id)).toBeDefined();
+    }
+    for (const point of MAPPED_CHECKPOINTS) {
+      const detail = getCheckpointDetail(point.checkpointId);
+      expect(detail, `Thiếu nội dung cho ${point.name.vi}`).toBeDefined();
       expect(() => checkpointDetailSchema.parse(detail)).not.toThrow();
       expect(detail!.paragraphs.length).toBeGreaterThan(0);
     }

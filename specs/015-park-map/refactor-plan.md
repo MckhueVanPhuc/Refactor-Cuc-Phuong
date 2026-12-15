@@ -205,9 +205,9 @@ export const CHECKPOINT_DETAILS: Readonly<Record<string, CheckpointDetail>> = { 
 
 > Chỉ cần thao tác trên **2 nơi duy nhất**: thư mục `assets/map/checkpoints/<slug>/` và file `src/shared/map/checkpointDetails.ts`. Không cần sửa bất kỳ component UI nào.
 
-- [ ] **R16** Nhóm 1 — Khu Trụ sở & Bảo tồn (5 điểm): `trung-tam-du-khach`, `bao-tang-cuc-phuong`, `trung-tam-bao-ton-rua`, `cuu-ho-linh-truong`, `thu-an-thit-va-te-te`.
-- [ ] **R17** Nhóm 2 — Khu trung tâm Bống & Cổ thụ (4 điểm): `trung-tam-bong`, `vuon-thuc-vat`, `cay-cho-ngan-nam`, `cay-sau-co-thu`.
-- [ ] **R18** Nhóm 3 — Đỉnh, Hang & Bản Mường (3 điểm): `dinh-may-bac`, `dong-son-cung`, `ban-khanh`.
+- [x] **R16** Nhóm 1 — Khu Trụ sở & Bảo tồn (5 điểm): `trung-tam-du-khach`, `bao-tang-cuc-phuong`, `trung-tam-bao-ton-rua`, `cuu-ho-linh-truong`, `thu-an-thit-va-te-te`.
+- [x] **R17** Nhóm 2 — Khu trung tâm Bống & Cổ thụ (4 điểm): `trung-tam-bong`, `vuon-thuc-vat`, `cay-cho-ngan-nam`, `cay-sau-co-thu`.
+- [x] **R18** Nhóm 3 — Đỉnh, Hang & Bản Mường (3 điểm): `dinh-may-bac`, `dong-son-cung`, `ban-khanh`.
 
 #### Hướng dẫn từng bước cho bạn cùng nhóm (Playbook)
 1. Chọn điểm dừng trong bảng §3.2, lấy đúng **`slug`** và **`checkpointId`**.
