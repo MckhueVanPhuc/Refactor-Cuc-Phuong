@@ -22,9 +22,8 @@
   width: var(--size);
   height: var(--size);
   padding: 0;
-  color: var(--map-bubble-icon-color);
-  background: var(--map-bubble-surface);
-  border: var(--border-width-thick) solid var(--map-bubble-ring);
+  background: transparent;
+  border: none;
   border-radius: 50%;
   box-sizing: border-box;
   box-shadow: var(--map-bubble-shadow);
@@ -36,35 +35,37 @@
   transition:
     top var(--duration-expand) ease-out,
     left var(--duration-expand) ease-out,
-    transform var(--duration-map-peek) ease-out,
-    box-shadow var(--duration-press) ease-out;
+    opacity var(--duration-map-peek) ease-out,
+    box-shadow var(--duration-map-peek) ease-out;
 }
 
-/* Lấp ló: trượt một nửa ra sau mép màn (US-MAP-01.4) */
-.bubble[data-peek][data-side='left'] {
-  transform: translateX(calc(-50% - var(--gap)));
+/* Nghỉ sau 3 s: đứng nguyên vị trí ở mép và mờ nhẹ tại chỗ (US-MAP-01.4, OD-MAP-12) */
+.bubble[data-idle] {
+  opacity: var(--map-bubble-idle-opacity);
+  box-shadow: var(--map-bubble-idle-shadow);
 }
 
-.bubble[data-peek][data-side='right'] {
-  transform: translateX(calc(50% + var(--gap)));
-}
-
-/* Đang kéo: nhấc lên, đi theo tay không trễ */
+/* Đang kéo: nhấc lên, sáng rõ và đi theo tay không trễ */
 .bubble[data-dragging] {
+  opacity: 1;
   box-shadow: var(--map-bubble-shadow-drag);
   cursor: grabbing;
   transition: box-shadow var(--duration-press) ease-out;
 }
 
-/* Bàn phím: luôn hiện đầy đủ khi focus */
+/* Bàn phím: luôn sáng rõ khi focus */
 .bubble:focus-visible {
-  transform: none;
+  opacity: 1;
   outline: var(--focus-ring-width) solid var(--color-m01-forest);
   outline-offset: var(--focus-ring-offset);
 }
 
 .icon {
-  --icon-size: var(--map-bubble-icon-size);
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  pointer-events: none;
 }
 
 /* Chấm báo điểm mới: ở góc phía trong màn để vẫn thấy khi lấp ló */

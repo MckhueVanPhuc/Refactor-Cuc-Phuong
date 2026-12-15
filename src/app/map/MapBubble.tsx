@@ -1,14 +1,16 @@
-// Bong bóng bản đồ (spec-Map US-MAP-01, FR-MAP-002…004, BR-MAP-05; specs/015-park-map tasks T023; research R-05, R-06).
+// Bong bóng bản đồ (spec-Map v1.2 US-MAP-01, FR-MAP-002…004, BR-MAP-05, OD-MAP-12; specs/015-park-map refactor R06).
 // Nút nhẹ trong chunk trang đầu: không import maplibre-gl. Nằm trong một "vùng kéo" cố định giữa thanh app và tab bar;
 // vị trí là tỷ lệ trong vùng (biến CSS `--fab-x`, `--fab-y`), không literal px. `position: fixed`, không chiếm chỗ
-// trong layout (CLS = 0).
+// trong layout (CLS = 0). Sau 3 s không tương tác tự mờ nhẹ tại chỗ (không núp nửa ra mép); chạm 1 lần mở bản đồ ngay.
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
+import mapBubbleIconUrl from '../../../assets/icons/map-bubble-icon.png';
 import { clampYRatio, readFabPosition, writeFabPosition, type FabPosition } from '../../shared/map/index';
-import { TintIcon } from '../../shared/ui/Icon';
 import styles from './MapBubble.module.css';
 
-/** Không thao tác trong 3 s thì thu lấp ló (US-MAP-01.4). */
+/** Không thao tác trong 3 s thì mờ nhẹ tại chỗ (US-MAP-01.4, OD-MAP-12). */
 export const PEEK_DELAY_MS = 3000;
+/** Alias rõ nghĩa cho trạng thái nghỉ mờ tại chỗ. */
+export const IDLE_DELAY_MS = PEEK_DELAY_MS;
 /** Di chuyển tay quá ngưỡng (px màn hình) mới tính là kéo; dưới ngưỡng là chạm (US-MAP-01.5). */
 export const DRAG_THRESHOLD = 8;
 
@@ -31,20 +33,20 @@ export function MapBubble({ label, badge, autoFocus = false, onOpen }: Props) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [position, setPosition] = useState<FabPosition>(readFabPosition);
   const [dragPoint, setDragPoint] = useState<Point | null>(null);
-  const [peek, setPeek] = useState(false);
+  const [idle, setIdle] = useState(false);
   const drag = useRef<DragState | null>(null);
   const suppressClick = useRef(false);
   const timer = useRef<number | undefined>(undefined);
 
-  const schedulePeek = useCallback(() => {
+  const scheduleIdle = useCallback(() => {
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setPeek(true), PEEK_DELAY_MS);
+    timer.current = window.setTimeout(() => setIdle(true), IDLE_DELAY_MS);
   }, []);
 
   useEffect(() => {
-    schedulePeek();
+    scheduleIdle();
     return () => window.clearTimeout(timer.current);
-  }, [schedulePeek]);
+  }, [scheduleIdle]);
 
   useEffect(() => {
     if (autoFocus) buttonRef.current?.focus();
@@ -67,6 +69,7 @@ export function MapBubble({ label, badge, autoFocus = false, onOpen }: Props) {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     drag.current = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, moved: false };
     window.clearTimeout(timer.current);
+    setIdle(false);
     try {
       event.currentTarget.setPointerCapture(event.pointerId);
     } catch {
@@ -79,7 +82,7 @@ export function MapBubble({ label, badge, autoFocus = false, onOpen }: Props) {
     if (!current || current.pointerId !== event.pointerId) return;
     if (!current.moved && Math.hypot(event.clientX - current.startX, event.clientY - current.startY) <= DRAG_THRESHOLD) return;
     current.moved = true;
-    setPeek(false);
+    setIdle(false);
     const point = pointAt(event.clientX, event.clientY);
     if (point) setDragPoint(point);
   }
@@ -98,24 +101,16 @@ export function MapBubble({ label, badge, autoFocus = false, onOpen }: Props) {
       }
       setDragPoint(null);
     }
-    schedulePeek();
+    scheduleIdle();
   }
 
-  function onClick(event: MouseEvent<HTMLButtonElement>) {
+  function onClick(_event: MouseEvent<HTMLButtonElement>) {
     if (suppressClick.current) {
       suppressClick.current = false;
       return;
     }
-    // Click do Enter/Space (detail = 0) mở thẳng: bàn phím không có trạng thái lấp ló (FR-MAP-004)
-    if (event.detail === 0) {
-      onOpen();
-      return;
-    }
-    if (peek) {
-      setPeek(false);
-      schedulePeek();
-      return;
-    }
+    // Không còn núp nửa vào mép: chạm 1 lần mở thẳng bản đồ (OD-MAP-12)
+    setIdle(false);
     onOpen();
   }
 
@@ -134,7 +129,7 @@ export function MapBubble({ label, badge, autoFocus = false, onOpen }: Props) {
         style={style}
         aria-label={label}
         data-side={position.side}
-        data-peek={peek && !dragging ? 'true' : undefined}
+        data-idle={idle && !dragging ? 'true' : undefined}
         data-dragging={dragging ? 'true' : undefined}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -142,7 +137,7 @@ export function MapBubble({ label, badge, autoFocus = false, onOpen }: Props) {
         onPointerCancel={(event) => finishDrag(event, true)}
         onClick={onClick}
       >
-        <TintIcon name="map-bubble" className={styles.icon} />
+        <img src={mapBubbleIconUrl} alt="" aria-hidden="true" className={styles.icon} draggable={false} />
         {badge && <span className={styles.badge} data-map-badge="" />}
       </button>
     </div>

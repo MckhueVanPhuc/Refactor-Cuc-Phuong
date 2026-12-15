@@ -34,7 +34,7 @@
       "source": "protomaps",
       "source-layer": "landuse",
       "filter": ["in", ["get", "kind"], ["literal", ["forest", "wood", "nature_reserve", "national_park", "protected_area", "park"]]],
-      "paint": { "fill-color": "#dfe8d2" }
+      "paint": { "fill-color": "#cfe2be" }
     },
     {
       "id": "landuse-urban",
@@ -67,9 +67,9 @@
       "source-layer": "landuse",
       "filter": ["in", ["get", "kind"], ["literal", ["park", "national_park", "protected_area", "nature_reserve"]]],
       "paint": {
-        "line-color": "#2d5016",
-        "line-opacity": 0.7,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1, 15, 2.5],
+        "line-color": "#1e4b26",
+        "line-opacity": 0.85,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.5, 15, 3],
         "line-dasharray": [3, 2]
       }
     },
@@ -78,7 +78,7 @@
       "type": "line",
       "source": "protomaps",
       "source-layer": "boundaries",
-      "paint": { "line-color": "#b4ad9f", "line-width": 0.8, "line-dasharray": [4, 2] }
+      "paint": { "line-color": "#a29a8b", "line-width": 0.9, "line-dasharray": [4, 2] }
     },
     {
       "id": "buildings",
@@ -86,7 +86,7 @@
       "source": "protomaps",
       "source-layer": "buildings",
       "minzoom": 14,
-      "paint": { "fill-color": "#dbdfd4" }
+      "paint": { "fill-color": "#ced4c5" }
     },
     {
       "id": "roads-path",
@@ -95,9 +95,9 @@
       "source-layer": "roads",
       "filter": ["==", ["get", "kind"], "path"],
       "paint": {
-        "line-color": "#8a6a3d",
-        "line-width": ["interpolate", ["linear"], ["zoom"], 12, 0.8, 15, 2],
-        "line-dasharray": [2, 1.5]
+        "line-color": "#8c5628",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 11, 1, 15, 2.6],
+        "line-dasharray": [2.2, 1.6]
       }
     },
     {
@@ -107,7 +107,7 @@
       "source-layer": "roads",
       "filter": ["in", ["get", "kind"], ["literal", ["minor_road", "other"]]],
       "layout": { "line-cap": "round", "line-join": "round" },
-      "paint": { "line-color": "#d6d0c2", "line-width": ["interpolate", ["linear"], ["zoom"], 11, 1.2, 15, 6] }
+      "paint": { "line-color": "#c0b8a6", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.4, 15, 6.8] }
     },
     {
       "id": "roads-minor",
@@ -116,7 +116,7 @@
       "source-layer": "roads",
       "filter": ["in", ["get", "kind"], ["literal", ["minor_road", "other"]]],
       "layout": { "line-cap": "round", "line-join": "round" },
-      "paint": { "line-color": "#ffffff", "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0.6, 15, 4.5] }
+      "paint": { "line-color": "#ffffff", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.8, 15, 5] }
     },
     {
       "id": "roads-major-casing",
@@ -125,7 +125,7 @@
       "source-layer": "roads",
       "filter": ["in", ["get", "kind"], ["literal", ["major_road", "highway"]]],
       "layout": { "line-cap": "round", "line-join": "round" },
-      "paint": { "line-color": "#c9b48a", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.6, 15, 9] }
+      "paint": { "line-color": "#b89c6a", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 2, 15, 10] }
     },
     {
       "id": "roads-major",
@@ -134,7 +134,7 @@
       "source-layer": "roads",
       "filter": ["in", ["get", "kind"], ["literal", ["major_road", "highway"]]],
       "layout": { "line-cap": "round", "line-join": "round" },
-      "paint": { "line-color": "#fbf3dc", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1, 15, 7] }
+      "paint": { "line-color": "#fcf2d4", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.2, 15, 7.6] }
     },
     {
       "id": "water-label",
@@ -143,8 +143,8 @@
       "source-layer": "water",
       "minzoom": 13,
       "filter": ["all", ["has", "name"], ["==", ["geometry-type"], "Polygon"]],
-      "layout": { "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"], "text-size": 11 },
-      "paint": { "text-color": "#4a7891", "text-halo-color": "#ffffff", "text-halo-width": 1 }
+      "layout": { "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"], "text-size": 12 },
+      "paint": { "text-color": "#2f5f78", "text-halo-color": "#ffffff", "text-halo-width": 1.6 }
     },
     {
       "id": "waterway-label",
@@ -153,8 +153,8 @@
       "source-layer": "water",
       "minzoom": 13,
       "filter": ["all", ["has", "name"], ["==", ["geometry-type"], "LineString"]],
-      "layout": { "symbol-placement": "line", "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"], "text-size": 11 },
-      "paint": { "text-color": "#4a7891", "text-halo-color": "#ffffff", "text-halo-width": 1 }
+      "layout": { "symbol-placement": "line", "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"], "text-size": 12 },
+      "paint": { "text-color": "#2f5f78", "text-halo-color": "#ffffff", "text-halo-width": 1.6 }
     },
     {
       "id": "roads-label",
@@ -167,9 +167,9 @@
         "symbol-placement": "line",
         "text-field": ["get", "name"],
         "text-font": ["Noto Sans Regular"],
-        "text-size": 11
+        "text-size": 12
       },
-      "paint": { "text-color": "#596457", "text-halo-color": "#ffffff", "text-halo-width": 1.2 }
+      "paint": { "text-color": "#28362c", "text-halo-color": "#ffffff", "text-halo-width": 1.8 }
     },
     {
       "id": "places-label",
@@ -180,27 +180,27 @@
       "layout": {
         "text-field": ["get", "name"],
         "text-font": ["Noto Sans Regular"],
-        "text-size": ["interpolate", ["linear"], ["zoom"], 10, 11, 15, 14],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 10, 12, 15, 14.5],
         "text-max-width": 8
       },
-      "paint": { "text-color": "#1c2922", "text-halo-color": "#f8f5f0", "text-halo-width": 1.5 }
+      "paint": { "text-color": "#16241c", "text-halo-color": "#f8f5f0", "text-halo-width": 1.8 }
     },
     {
       "id": "park-point-labels",
       "type": "symbol",
       "source": "park-points",
-      "minzoom": 12,
+      "minzoom": 11.5,
       "layout": {
         "text-field": ["get", "label"],
         "text-font": ["Noto Sans Regular"],
         "text-size": 13,
-        "text-max-width": 9,
+        "text-max-width": 10,
         "text-variable-anchor": ["top", "bottom", "right", "left"],
-        "text-radial-offset": 1.5,
+        "text-radial-offset": 1.7,
         "text-justify": "auto",
-        "text-padding": 2
+        "text-padding": 3
       },
-      "paint": { "text-color": "#1c2922", "text-halo-color": "#ffffff", "text-halo-width": 1.6 }
+      "paint": { "text-color": "#16241c", "text-halo-color": "#ffffff", "text-halo-width": 2 }
     }
   ]
 }

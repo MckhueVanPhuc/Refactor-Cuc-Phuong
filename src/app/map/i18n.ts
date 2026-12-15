@@ -19,6 +19,13 @@ export type MapMessages = {
   /** MSG-MAP-012 */ notScanned: string;
   /** MSG-MAP-013 */ approxDistance: (distance: string) => string;
   /** MSG-MAP-014 */ mapUnavailable: string;
+  /** MSG-MAP-015 */ allCheckpoints: string;
+  /** MSG-MAP-015 */ checkpointsNav: string;
+  /** MSG-MAP-015 */ closeCard: string;
+  /** MSG-MAP-015 */ bestTime: string;
+  /** MSG-MAP-015 */ difficulty: string;
+  /** MSG-MAP-015 */ ticket: string;
+  /** MSG-MAP-015 */ facilities: string;
 };
 
 const MESSAGES: Record<MapLanguage, MapMessages> = {
@@ -40,6 +47,13 @@ const MESSAGES: Record<MapLanguage, MapMessages> = {
     notScanned: 'Chưa quét',
     approxDistance: (distance) => `Cách ước tính ${distance}`,
     mapUnavailable: 'Thiết bị không hiển thị được bản đồ lúc này',
+    allCheckpoints: 'Tất cả',
+    checkpointsNav: 'Chọn nhanh điểm dừng',
+    closeCard: 'Đóng thông tin điểm dừng',
+    bestTime: 'Thời điểm đẹp nhất',
+    difficulty: 'Độ khó',
+    ticket: 'Vé tham quan',
+    facilities: 'Tiện ích',
   },
   en: {
     openMap: 'Open map',
@@ -59,6 +73,13 @@ const MESSAGES: Record<MapLanguage, MapMessages> = {
     notScanned: 'Not scanned yet',
     approxDistance: (distance) => `Approx. ${distance} away`,
     mapUnavailable: 'Map cannot be displayed on this device right now',
+    allCheckpoints: 'All',
+    checkpointsNav: 'Quick-jump checkpoints',
+    closeCard: 'Close checkpoint details',
+    bestTime: 'Best Time',
+    difficulty: 'Difficulty',
+    ticket: 'Ticket',
+    facilities: 'Facilities',
   },
 };
 

@@ -2,10 +2,11 @@
 // `map`. Lớp phủ modal render vào body, khóa phần còn lại của app (`inert`) và giữ nguyên màn bên dưới.
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { formatApproxDistance, haversineMeters, MAPPED_CHECKPOINTS, type MapLanguage } from '../../shared/map/index';
+import { formatApproxDistance, haversineMeters, MAPPED_CHECKPOINTS, type MapLanguage, type MappedParkCheckpoint } from '../../shared/map/index';
 import { TintIcon } from '../../shared/ui/Icon';
 import { mapMessages, type MapMessages } from './i18n';
 import { MapCanvas, type MapCanvasHandle } from './MapCanvas';
+import { MapCheckpointBar } from './MapCheckpointBar';
 import { MapPointCard } from './MapPointCard';
 import { MapPointMarker } from './MapPointMarker';
 import { useGpsWatch, type GpsState } from './useGpsWatch';
@@ -61,6 +62,22 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds }: Props) {
     flyPending.current = false;
     if (gps.state.inside) handle.flyTo(gps.state.position);
   }, [gps.state, handle]);
+
+  function selectPoint(point: MappedParkCheckpoint) {
+    setSelectedId(point.checkpointId);
+    handle?.flyToPoint(point.position);
+  }
+
+  function selectPointById(checkpointId: string) {
+    const point = MAPPED_CHECKPOINTS.find((item) => item.checkpointId === checkpointId);
+    if (point) selectPoint(point);
+    else setSelectedId(checkpointId);
+  }
+
+  function selectAll() {
+    setSelectedId(null);
+    handle?.fitPark();
+  }
 
   function locate() {
     if (gps.state.status === 'on') {
@@ -118,19 +135,6 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds }: Props) {
           <TintIcon name="close" className={styles.closeIcon} />
         </button>
       </header>
-      {!failed && (
-        <div className={styles.gpsBar} role="status" data-gps={gps.state.status}>
-          <span>{gpsStatusText(gps.state, messages)}</span>
-          {gps.state.status === 'off' && (
-            <>
-              <span aria-hidden="true">·</span>
-              <button type="button" className={styles.gpsTurnOn} onClick={gps.enable}>
-                {messages.turnOnLocation}
-              </button>
-            </>
-          )}
-        </div>
-      )}
       <div className={styles.stage} data-card={selected ? 'true' : undefined}>
         {failed ? (
           <p className={styles.error} role="alert">
@@ -148,7 +152,7 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds }: Props) {
                 visited={visited.has(point.checkpointId)}
                 pulse={pulsing.has(point.checkpointId)}
                 selected={point.checkpointId === selectedId}
-                onSelect={setSelectedId}
+                onSelect={selectPointById}
               />
             )}
             onReady={setHandle}
@@ -156,6 +160,30 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds }: Props) {
             onBackgroundClick={() => setSelectedId(null)}
             onError={() => setFailed(true)}
           />
+        )}
+        {!failed && (
+          <div className={styles.topStack}>
+            <div className={styles.gpsBar} role="status" data-gps={gps.state.status}>
+              <TintIcon name="map-pin" className={styles.gpsIcon} />
+              <span>{gpsStatusText(gps.state, messages)}</span>
+              {gps.state.status === 'off' && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <button type="button" className={styles.gpsTurnOn} onClick={gps.enable}>
+                    {messages.turnOnLocation}
+                  </button>
+                </>
+              )}
+            </div>
+            <MapCheckpointBar
+              points={MAPPED_CHECKPOINTS}
+              language={language}
+              selectedId={selectedId}
+              visited={visited}
+              onSelectAll={selectAll}
+              onSelectPoint={selectPoint}
+            />
+          </div>
         )}
         {!failed && handle && (
           <div className={styles.controls}>
@@ -167,12 +195,21 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds }: Props) {
             <button type="button" className={styles.control} aria-label={messages.myLocation} onClick={locate}>
               <TintIcon name="map-locate" className={styles.controlIcon} />
             </button>
-            <button type="button" className={styles.control} aria-label={messages.overview} onClick={handle.fitPark}>
+            <button type="button" className={styles.control} aria-label={messages.overview} onClick={selectAll}>
               <TintIcon name="map-overview" className={styles.controlIcon} />
             </button>
           </div>
         )}
-        {!failed && selected && <MapPointCard point={selected} language={language} visited={visited.has(selected.checkpointId)} distance={distance} />}
+        {!failed && selected && (
+          <MapPointCard
+            key={selected.checkpointId}
+            point={selected}
+            language={language}
+            visited={visited.has(selected.checkpointId)}
+            distance={distance}
+            onClose={() => setSelectedId(null)}
+          />
+        )}
         <p className={styles.attribution}>© OpenStreetMap</p>
       </div>
     </div>,

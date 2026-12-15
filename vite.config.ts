@@ -162,7 +162,7 @@ export default defineConfig(({ mode }) => {
           // Logo WebP (CHG-PERF-2026-12-08-01) vào precache để thanh app vẫn có logo khi offline (bản PNG cũ được precache qua `png`)
           // Ảnh Mila: cỡ nhỏ vào precache (240; avatar 96), cỡ lớn 480/192 nạp khi cần (specs/005 research R-09; MAS-NFR-01)
           // Park Map: PMTiles, glyphs tiếng Việt và style tải sẵn cho mọi khách ở lần mở đầu (OD-MAP-06; specs/015 R-05)
-          globPatterns: ['**/*.{js,css,html,woff,woff2,png,svg,ico,webmanifest}', 'assets/ma-*-240-*.webp', 'assets/ma-11-avatar-96-*.webp', 'assets/logo-emblem-*.webp', 'assets/map/**/*.{pmtiles,pbf,json}'],
+          globPatterns: ['**/*.{js,css,html,woff,woff2,png,svg,ico,webmanifest}', 'assets/ma-*-240-*.webp', 'assets/ma-11-avatar-96-*.webp', 'assets/logo-emblem-*.webp', 'assets/map/**/*.{pmtiles,pbf,json,webp}'],
           // Chunk `map` (maplibre-gl) và cuc-phuong.pmtiles vượt mức 2 MiB mặc định của Workbox (specs/015 R-05)
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
           // M03 chỉ online: không precache màn quản trị và thư viện in QR (M03 R-24)
