@@ -1,24 +1,24 @@
 # Feature Specification: Bản đồ VQG Cúc Phương (Park Map)
 
-**Feature Branch**: `015-park-map` | **Created**: 2026-12-11 | **Status**: Ready for implementation (Change Brief APPROVED 2026-12-11; 2 mục đầu vào đã xong 2026-12-13: danh sách 17 điểm dừng ở `spec-Map.md` §5.3 và cài `maplibre-gl` 6.20.0, `pmtiles` 4.5.0)
-**Input**: [spec-Map.md](../../docs/spec/spec-Map.md) v1.0, [change-brief-CHG-MAP-2026-12-11-01.md](change-brief-CHG-MAP-2026-12-11-01.md)
+**Feature Branch**: `015-park-map` | **Created**: 2026-12-11 | **Updated**: 2026-12-15 (v1.2 refactor UX/UI & nội dung mẫu 3 điểm dừng — xem [refactor-plan.md](refactor-plan.md)) | **Status**: Shipped v1.1; Refactor v1.2 planned
+**Input**: [spec-Map.md](../../docs/spec/spec-Map.md) v1.2, [change-brief-CHG-MAP-2026-12-11-01.md](change-brief-CHG-MAP-2026-12-11-01.md)
 
 ## User Scenarios & Testing
 
-### User Story 1 — Bong bóng kéo thả lấp ló & 2 chạm (Priority: P1) 🎯 MVP
-- **Nguồn:** `spec-Map` US-MAP-01 (`FR-MAP-001`…`004`, `BR-MAP-05`, `SC-MAP-002`).
-- **Hành vi:** Bong bóng tròn icon bản đồ nổi cố định trên các màn du khách M01/M02, kéo thả 1 ngón trong vùng giữa AppBar và TabBar, thả tay hút vào mép trái/phải gần nhất và nhớ vị trí trên trình duyệt; không có thao tác kéo để tắt. Sau 3s không tương tác tự thu lộ một nửa (lấp ló); khi đang lấp ló: chạm 1 (`< 8 px`) hiện đầy đủ + reset 3s, chạm 2 mới mở bản đồ; kéo ngay từ trạng thái lấp ló thì mở rộng và di chuyển theo tay. Ẩn ở `/admin/*`, `LanguageGate`, `MascotIntro`, camera quét QR (`/scan` và scanner trên `/trip`), và khi có `Dialog` mở.
-- **Kiểm chứng độc lập:** Test kéo/hút mép/nhớ vị trí, timer 3s + 2 chạm, bàn phím, và ẩn theo đủ 5 ngữ cảnh mà không cần mở WebGL map.
+### User Story 1 — Bong bóng kéo thả & tự mờ nhẹ tại chỗ (Priority: P1) 🎯 MVP
+- **Nguồn:** `spec-Map` US-MAP-01 (`FR-MAP-001`…`004`, `BR-MAP-05`, `SC-MAP-002`, `OD-MAP-12`).
+- **Hành vi:** Bong bóng tròn dùng ảnh `assets/icons/map-bubble-icon.png` nổi cố định trên các màn du khách M01/M02, kéo thả 1 ngón trong vùng giữa AppBar và TabBar, thả tay hút vào mép trái/phải gần nhất và nhớ vị trí trên trình duyệt; không có thao tác kéo để tắt. Sau 3s không tương tác đứng nguyên vị trí ở mép và mờ nhẹ tại chỗ (`opacity` giảm + bóng mờ, không trượt núp nửa ra khỏi mép); tương tác (chạm hoặc kéo) làm bong bóng sáng rõ lại ngay. Ẩn ở `/admin/*`, `LanguageGate`, `MascotIntro`, camera quét QR (`/scan` và scanner trên `/trip`), và khi có `Dialog` mở.
+- **Kiểm chứng độc lập:** Test kéo/hút mép/nhớ vị trí, timer 3s mờ tại chỗ (không dịch `translateX` ra khỏi màn hình), bàn phím, và ẩn theo đủ 5 ngữ cảnh mà không cần mở WebGL map.
 
 ### User Story 2 — Bản đồ VQG Cúc Phương toàn màn hình (Priority: P1)
-- **Nguồn:** `spec-Map` US-MAP-02 (`FR-MAP-005`…`007`).
-- **Hành vi:** Chạm mở nạp lazy màn bản đồ vector phủ toàn màn hình, giữ nguyên trạng thái màn cũ; đóng bằng nút Đóng, `Esc` hoặc nút Back thiết bị. Khóa khung kéo trong `maxBounds` vùng VQG Cúc Phương; hỗ trợ kéo 1 ngón, zoom/xoay 2 ngón, chạm 2 lần phóng to; không có nút `+/-`; có 3 nút La bàn (chỉ hiện khi `bearing ≠ 0`), Vị trí của tôi, Toàn cảnh; nhãn VI/EN theo ngôn ngữ hiện hành; hiện `"© OpenStreetMap"`.
-- **Kiểm chứng độc lập:** Mở/đóng bản đồ bằng nút và nút Back, kiểm tra không có `+/-`, kiểm tra La bàn/Toàn cảnh/nguồn OSM và fallback khi WebGL lỗi (`MSG-MAP-014`).
+- **Nguồn:** `spec-Map` US-MAP-02 (`FR-MAP-005`…`007`, `OD-MAP-13`, `OD-MAP-14`).
+- **Hành vi:** Chạm mở nạp lazy màn bản đồ vector phủ toàn màn hình, giữ nguyên trạng thái màn cũ; đóng bằng nút Đóng, `Esc` hoặc nút Back thiết bị. Khung nhìn và `maxBounds` kẹp gọn trong vùng tile có dữ liệu để không thừa khoảng trắng mép trên điện thoại; nâng độ nét/tương phản màu & chữ; hỗ trợ kéo 1 ngón, zoom/xoay 2 ngón, chạm 2 lần phóng to; không có nút `+/-`; có thanh GPS nổi, thanh cuộn ngang chọn nhanh điểm dừng (chạm là phóng tới điểm và mở thẻ chi tiết), và 3 nút La bàn (chỉ hiện khi `bearing ≠ 0`), Vị trí của tôi, Toàn cảnh; nhãn VI/EN theo ngôn ngữ hiện hành; hiện `"© OpenStreetMap"`.
+- **Kiểm chứng độc lập:** Mở/đóng bản đồ bằng nút và nút Back, kiểm tra không thừa khoảng trắng mép, thanh chọn nhanh phóng đúng điểm, không có `+/-`, La bàn/Toàn cảnh/nguồn OSM và fallback khi WebGL lỗi (`MSG-MAP-014`).
 
-### User Story 3 — 17 điểm dừng tĩnh & hiệu ứng 1 lần ở QR đầu tiên (Priority: P1)
-- **Nguồn:** `spec-Map` US-MAP-03 (`FR-MAP-008`…`010`, `BR-MAP-01`, `BR-MAP-03`, `BR-MAP-04`, `SC-MAP-003`).
-- **Hành vi:** Hiển thị cố định các điểm dừng tĩnh có tọa độ trong 17 điểm của `spec-Map.md` §5.3 (icon lá + nhãn tên VI/EN, không số thứ tự). Đọc `PlaySession` (`DANG_DIEN_RA`) và `CheckpointVisit` từ M02 (read-only), khớp chính xác theo `checkpointId` của `CheckpointVisit` (OD-MAP-10; đổi tên điểm dừng ở M03 không làm mất khớp). Điểm đã quét sáng + dấu tích + quầng sáng. Lần đầu mỗi điểm dừng có lượt ghé (QR bất kỳ đầu tiên): bong bóng hiện chấm báo nhỏ; mở bản đồ chấm báo tắt và điểm đó chạy sóng 2–3 nhịp (1 lần duy nhất; tắt khi giảm chuyển động). QR thứ 2+ của cùng điểm dừng không kích hoạt lại. Chạm vào điểm mở thẻ nhỏ ở đáy hiện tên, `"Đã quét QR"` / `"Chưa quét"` (không ghi "đã đến"), khoảng cách ước tính nếu GPS bật, không có nút mở bài thuyết minh.
-- **Kiểm chứng độc lập:** Quét QR #1 vs QR #2 của cùng checkpoint và kiểm tra trạng thái chấm báo + sóng + thẻ điểm dừng.
+### User Story 3 — 17 điểm dừng tĩnh, thẻ chi tiết song ngữ & hiệu ứng 1 lần ở QR đầu tiên (Priority: P1)
+- **Nguồn:** `spec-Map` US-MAP-03 (`FR-MAP-008`…`010`, `BR-MAP-01`, `BR-MAP-03`, `BR-MAP-04`, `SC-MAP-003`, `SC-MAP-006`, `OD-MAP-15`).
+- **Hành vi:** Hiển thị cố định các điểm dừng tĩnh có tọa độ trong 17 điểm của `spec-Map.md` §5.3 dạng marker pin ảnh đại diện gắn tĩnh từ QR (fallback icon lá khi chưa có ảnh) + nhãn tên VI/EN, không số thứ tự. Đọc `PlaySession` (`DANG_DIEN_RA`) và `CheckpointVisit` từ M02 (read-only), khớp chính xác theo `checkpointId` của `CheckpointVisit` (OD-MAP-10). Điểm đã quét sáng + dấu tích + quầng sáng. Lần đầu mỗi điểm dừng có lượt ghé (QR bất kỳ đầu tiên): bong bóng hiện chấm báo nhỏ; mở bản đồ chấm báo tắt và điểm đó chạy sóng 2–3 nhịp (1 lần duy nhất; tắt khi giảm chuyển động). QR thứ 2+ của cùng điểm dừng không kích hoạt lại. Chạm vào điểm (hoặc chọn trên thanh cuộn ngang) phóng tới điểm và mở bottom sheet chi tiết hiện tên, `"Đã quét QR"` / `"Chưa quét"` (không ghi "đã đến"), khoảng cách ước tính nếu GPS bật, kèm thư viện ảnh QR gắn tĩnh, chip tiện ích, mô tả và lưới thông tin nhanh 2×2 song ngữ VI/EN cho các điểm đã cấu hình (làm mẫu trước 3 điểm: Khu hồ Mạc, Động Người Xưa, Rừng nguyên sinh cây Đăng); không mở màn thuyết minh live M02.
+- **Kiểm chứng độc lập:** Quét QR #1 vs QR #2 của cùng checkpoint và kiểm tra trạng thái chấm báo + sóng + bottom sheet song ngữ VI/EN cho 3 điểm mẫu và điểm chưa có mô tả chi tiết.
 
 ### User Story 4 — Định vị GPS cục bộ (Priority: P2)
 - **Nguồn:** `spec-Map` US-MAP-04 (`FR-MAP-011`, `FR-MAP-012`, `BR-MAP-02`, `SC-MAP-004`).
@@ -41,6 +41,6 @@
 
 - Functional Requirements: `FR-MAP-001`…`FR-MAP-013` ([spec-Map.md](../../docs/spec/spec-Map.md) §5.1).
 - Business Rules: `BR-MAP-01`…`BR-MAP-05` ([spec-Map.md](../../docs/spec/spec-Map.md) §5.2).
-- Message Catalog: `MSG-MAP-001`…`MSG-MAP-014` ([spec-Map.md](../../docs/spec/spec-Map.md) §5.4).
-- Success Criteria: `SC-MAP-001`…`SC-MAP-005` ([spec-Map.md](../../docs/spec/spec-Map.md) §6).
+- Message Catalog: `MSG-MAP-001`…`MSG-MAP-015` ([spec-Map.md](../../docs/spec/spec-Map.md) §5.4).
+- Success Criteria: `SC-MAP-001`…`SC-MAP-006` ([spec-Map.md](../../docs/spec/spec-Map.md) §6).
 - Open Data: danh sách 17 điểm dừng (`checkpointId`, tên VI/EN, lat, lng) tại `spec-Map.md` §5.3; 2 điểm còn `[NEEDS CLARIFICATION]` tọa độ (OD-MAP-11)

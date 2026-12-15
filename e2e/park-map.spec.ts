@@ -9,19 +9,10 @@ const bubbleOf = (page: Page) => page.getByRole('button', { name: 'Mở bản đ
 const mapDialog = (page: Page) => page.getByRole('dialog', { name: 'Bản đồ VQG Cúc Phương' });
 
 /**
- * Bong bóng có thể đang lấp ló (sau 3 s): chạm 1 chỉ hiện đủ (bong bóng còn đó), chạm 2 mới mở; mở thì bong bóng ẩn.
- * Khi lấp ló, tâm bong bóng nằm đúng mép màn hình: chạm vào nửa còn lộ như du khách, không chạm vào tâm.
+ * Bong bóng đứng nguyên trong mép (mờ nhẹ sau 3 s, không núp nửa): chạm 1 lần mở thẳng màn bản đồ (OD-MAP-12).
  */
 async function openMap(page: Page): Promise<void> {
-  const bubble = bubbleOf(page);
-  const tapVisibleHalf = async () => {
-    const box = (await bubble.boundingBox())!;
-    const side = await bubble.getAttribute('data-side');
-    await bubble.click({ position: { x: side === 'right' ? box.width * 0.2 : box.width * 0.8, y: box.height / 2 } });
-  };
-  await tapVisibleHalf();
-  await page.waitForTimeout(300);
-  if (await bubble.isVisible()) await tapVisibleHalf();
+  await bubbleOf(page).click();
   await expect(mapDialog(page)).toBeVisible();
 }
 
@@ -114,7 +105,7 @@ test('SC-MAP-001 — offline: mở bản đồ từ precache, đủ 15 điểm d
   await context.setOffline(false);
 });
 
-test('US-MAP-01 — kéo thả hút mép trái và nhớ sau khi tải lại; lấp ló sau 3 s, chạm 1 hiện đủ, chạm 2 mở', async ({ page }) => {
+test('US-MAP-01 — kéo thả hút mép trái và nhớ sau khi tải lại; mờ nhẹ tại chỗ sau 3 s, 1 chạm mở ngay', async ({ page }) => {
   await readyOnCatalog(page);
   const box = (await bubbleOf(page).boundingBox())!;
   await page.mouse.move(box.x + box.width * 0.3, box.y + box.height / 2);
@@ -127,13 +118,12 @@ test('US-MAP-01 — kéo thả hút mép trái và nhớ sau khi tải lại; l�
   await page.reload();
   await expect(bubbleOf(page)).toHaveAttribute('data-side', 'left');
 
-  await expect(bubbleOf(page)).toHaveAttribute('data-peek', 'true', { timeout: 6_000 });
-  const peeked = (await bubbleOf(page).boundingBox())!;
-  await page.mouse.click(peeked.x + peeked.width * 0.8, peeked.y + peeked.height / 2);
-  await expect(bubbleOf(page)).not.toHaveAttribute('data-peek', 'true');
-  await expect(mapDialog(page)).toHaveCount(0);
+  await expect(bubbleOf(page)).toHaveAttribute('data-idle', 'true', { timeout: 6_000 });
   await bubbleOf(page).click();
   await expect(mapDialog(page)).toBeVisible();
+  await page.getByRole('button', { name: 'Khu hồ Mạc' }).click();
+  await expect(page.getByRole('heading', { name: 'Khu hồ Mạc' })).toBeVisible();
+  await expect(page.getByText(/Hồ nước tự nhiên yên bình/)).toBeVisible();
 });
 
 test('US-MAP-01.6 — bong bóng ẩn ở màn chọn ngôn ngữ, INTRO của Mila, /admin và /scan', async ({ page }) => {

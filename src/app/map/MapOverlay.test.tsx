@@ -8,7 +8,7 @@ import { MapOverlay } from './MapOverlay';
 
 const canvas = vi.hoisted(() => ({
   props: undefined as undefined | MapCanvasProps,
-  handle: { resetNorth: vi.fn(), fitPark: vi.fn(), flyTo: vi.fn() },
+  handle: { resetNorth: vi.fn(), fitPark: vi.fn(), flyTo: vi.fn(), flyToPoint: vi.fn() },
 }));
 
 vi.mock('./MapCanvas', () => ({
@@ -86,6 +86,18 @@ describe('MapOverlay', () => {
     ready();
     fireEvent.click(screen.getByRole('button', { name: 'Toàn cảnh' }));
     expect(canvas.handle.fitPark).toHaveBeenCalledTimes(1);
+  });
+
+  it('thanh chọn nhanh điểm dừng: bấm điểm phóng tới điểm và mở giới thiệu; bấm Tất cả thu về Toàn cảnh (OD-MAP-14)', () => {
+    renderOverlay('vi');
+    ready();
+    fireEvent.click(screen.getByRole('button', { name: 'Khu hồ Mạc' }));
+    expect(canvas.handle.flyToPoint).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('heading', { name: 'Khu hồ Mạc' })).toBeTruthy();
+    expect(screen.getByText(/Hồ nước tự nhiên yên bình/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Tất cả' }));
+    expect(canvas.handle.fitPark).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('heading', { name: 'Khu hồ Mạc' })).toBeNull();
   });
 
   it('nhãn tiếng Anh theo ngôn ngữ', () => {

@@ -1,6 +1,6 @@
 // US-MAP-04.4 (ngoài khung Vườn) và US-MAP-03.6 (khoảng cách chim bay ước tính) (specs/015-park-map tasks T011).
 import { describe, expect, it } from 'vitest';
-import { isInsideParkBounds, overviewMaxBounds, PARK_BOUNDS, PARK_CENTER } from './bounds';
+import { isInsideParkBounds, overviewMaxBounds, PARK_BOUNDS, PARK_CENTER, PARK_VIEW_BOUNDS, TILE_COVERAGE_BOUNDS } from './bounds';
 import { formatApproxDistance, haversineMeters } from './distance';
 
 describe('isInsideParkBounds', () => {
@@ -64,32 +64,38 @@ describe('formatApproxDistance', () => {
 });
 
 describe('overviewMaxBounds', () => {
-  const [[west, south], [east, north]] = PARK_BOUNDS;
+  const [[tileW, tileS], [tileE, tileN]] = TILE_COVERAGE_BOUNDS;
+  const [[viewW, viewS], [viewE, viewN]] = PARK_VIEW_BOUNDS;
 
-  it('luôn chứa trọn khung Vườn', () => {
+  it('luôn nằm gọn trong vùng tile có dữ liệu (không hở khoảng trắng) và chứa trọn khung nhìn Vườn', () => {
     for (const [width, height] of [[390, 724], [844, 340], [1280, 720]] as const) {
-      const [[w, s], [e, n]] = overviewMaxBounds(width, height, 24);
-      expect(w).toBeLessThanOrEqual(west);
-      expect(s).toBeLessThanOrEqual(south);
-      expect(e).toBeGreaterThanOrEqual(east);
-      expect(n).toBeGreaterThanOrEqual(north);
+      const [[w, s], [e, n]] = overviewMaxBounds(width, height, 12);
+      expect(w).toBeGreaterThanOrEqual(tileW);
+      expect(s).toBeGreaterThanOrEqual(tileS);
+      expect(e).toBeLessThanOrEqual(tileE);
+      expect(n).toBeLessThanOrEqual(tileN);
+      expect(w).toBeLessThanOrEqual(viewW);
+      expect(s).toBeLessThanOrEqual(viewS);
+      expect(e).toBeGreaterThanOrEqual(viewE);
+      expect(n).toBeGreaterThanOrEqual(viewN);
     }
   });
 
-  it('điện thoại dọc: nới theo chiều dọc để thu nhỏ được tới hết chiều ngang của Vườn', () => {
-    const [[w, s], [e, n]] = overviewMaxBounds(390, 724, 24);
-    expect(n - s).toBeGreaterThan(north - south);
-    expect(w).toBeCloseTo(west, 1);
-    expect(e).toBeCloseTo(east, 1);
+  it('điện thoại dọc: nới theo chiều dọc trong phạm vi tile để thu nhỏ được tới hết chiều ngang của Vườn', () => {
+    const [[w, s], [e, n]] = overviewMaxBounds(390, 724, 12);
+    expect(n - s).toBeGreaterThan(viewN - viewS);
+    expect(w).toBeGreaterThanOrEqual(tileW);
+    expect(e).toBeLessThanOrEqual(tileE);
   });
 
-  it('màn ngang: nới theo chiều ngang', () => {
-    const [[w, s], [e, n]] = overviewMaxBounds(844, 340, 24);
-    expect(e - w).toBeGreaterThan(east - west);
-    expect(n - s).toBeCloseTo(north - south, 1);
+  it('màn ngang: kẹp trong giới hạn tile', () => {
+    const [[w, s], [e, n]] = overviewMaxBounds(844, 340, 12);
+    expect(w).toBeGreaterThanOrEqual(tileW);
+    expect(e).toBeLessThanOrEqual(tileE);
+    expect(n - s).toBeCloseTo(viewN - viewS, 1);
   });
 
-  it('khung nhìn không hợp lệ thì dùng khung Vườn', () => {
-    expect(overviewMaxBounds(0, 0, 24)).toEqual(PARK_BOUNDS);
+  it('khung nhìn không hợp lệ thì dùng vùng tile', () => {
+    expect(overviewMaxBounds(0, 0, 12)).toEqual(TILE_COVERAGE_BOUNDS);
   });
 });

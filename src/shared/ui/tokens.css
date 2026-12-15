@@ -194,11 +194,12 @@
 
   /* Park Map (spec-Map; specs/015-park-map research R-05, R-06). design-system chưa có mục riêng:
      dựng từ token sẵn có, không thêm màu mới */
-  /* Bong bóng: cỡ = vùng chạm CTA M01; lấp ló = lộ một nửa ở mép; chấm báo điểm mới ở góc */
+  /* Bong bóng: cỡ = vùng chạm CTA M01; nghỉ sau 3s mờ nhẹ tại chỗ (OD-MAP-12); chấm báo điểm mới ở góc */
   --map-bubble-size: var(--touch-target-m01-primary);
   --map-bubble-icon-size: 24px;
   --map-bubble-edge-gap: var(--space-3);
-  --map-bubble-peek-offset: 50%;
+  --map-bubble-idle-opacity: 0.55;
+  --map-bubble-idle-shadow: 0 2px 6px color-mix(in srgb, var(--color-m01-deep) 16%, transparent);
   --map-bubble-badge-size: 12px;
   --map-bubble-surface: var(--color-m01-forest);
   --map-bubble-icon-color: var(--color-paper);
@@ -211,9 +212,13 @@
      vùng an toàn của thiết bị cộng thêm ở MapBubble.module.css */
   --map-bubble-zone-top: calc(var(--touch-target) + var(--space-3) * 3);
   --map-bubble-zone-bottom: calc(var(--tab-bar-height) + var(--space-3) + var(--space-4));
-  /* Chấm điểm dừng: chưa quét / đã quét / quầng sáng và sóng ở lần quét đầu */
+  /* Chấm điểm dừng & marker ảnh đại diện (OD-MAP-15): chưa quét / đã quét / quầng sáng và sóng ở lần quét đầu */
   --map-point-size: 28px;
   --map-point-icon-size: 16px;
+  --map-pin-size: 40px;
+  --map-pin-selected-size: 56px;
+  --map-pin-badge-size: 16px;
+  --map-pin-badge-icon-size: 10px;
   --map-point-surface: var(--color-white);
   --map-point-border: var(--color-m01-forest);
   --map-point-icon-color: var(--color-m01-forest);
@@ -229,8 +234,26 @@
   --map-gps-dot-border: var(--color-white);
   --map-gps-accuracy-fill: color-mix(in srgb, var(--color-info) 14%, transparent);
   --map-gps-accuracy-border: color-mix(in srgb, var(--color-info) 40%, transparent);
-  /* Thẻ điểm dừng ở đáy và thanh trạng thái GPS */
+  /* Thanh GPS nổi & thanh cuộn ngang chọn nhanh điểm dừng (OD-MAP-14) */
+  --map-gps-pill-radius: 999px;
+  --map-gps-pill-surface: color-mix(in srgb, var(--color-paper) 96%, transparent);
+  --map-chip-height: 36px;
+  --map-chip-radius: 999px;
+  --map-chip-surface: color-mix(in srgb, var(--color-white) 94%, transparent);
+  --map-chip-border: color-mix(in srgb, var(--color-m01-forest) 18%, transparent);
+  --map-chip-active-surface: var(--color-m01-forest);
+  --map-chip-active-text: var(--color-paper);
+  /* Bottom sheet chi tiết điểm dừng ở đáy (OD-MAP-15) */
   --map-card-min-height: 96px;
+  --map-sheet-max-height: 62dvh;
+  --map-sheet-radius: 20px;
+  --map-sheet-handle-width: 36px;
+  --map-sheet-handle-height: 4px;
+  --map-carousel-height: 180px;
+  --map-carousel-radius: 14px;
+  --map-carousel-badge-surface: color-mix(in srgb, var(--color-m01-deep) 74%, transparent);
+  --map-fact-radius: 12px;
+  --map-tag-surface: color-mix(in srgb, var(--color-m01-forest) 10%, transparent);
   --map-control-size: var(--touch-target);
   --map-control-surface: var(--color-white);
   --map-control-icon-color: var(--color-m01-forest);

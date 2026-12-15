@@ -37,6 +37,23 @@ describe('MapPointCard', () => {
     rerender(<MapPointCard point={point} language="vi" visited={false} distance="1,2 km" />);
     expect(screen.getByText('Cách ước tính 1,2 km')).toBeTruthy();
   });
+
+  it('điểm dừng mẫu có nội dung giới thiệu tĩnh: đổi song ngữ VI/EN theo ngôn ngữ chọn (OD-MAP-15)', () => {
+    const cavePoint: MappedParkCheckpoint = {
+      checkpointId: '9e7d1a73-50a9-4fc9-9125-880c7700a29c',
+      name: { vi: 'Động Người Xưa', en: 'Prehistoric Man Cave' },
+      position: { lat: 20.29362, lng: 105.66837 },
+    };
+    const { rerender } = render(<MapPointCard point={cavePoint} language="vi" visited={false} />);
+    expect(screen.getByText('KHẢO CỔ · HANG ĐỘNG')).toBeTruthy();
+    expect(screen.getByText(/Di chỉ khảo cổ học quan trọng/)).toBeTruthy();
+    expect(screen.getByText('Thời điểm đẹp nhất')).toBeTruthy();
+
+    rerender(<MapPointCard point={cavePoint} language="en" visited />);
+    expect(screen.getByText('ARCHAEOLOGY · CAVE')).toBeTruthy();
+    expect(screen.getByText(/most significant archaeological sites/)).toBeTruthy();
+    expect(screen.getByText('Best Time')).toBeTruthy();
+  });
 });
 
 describe('MapPointMarker', () => {

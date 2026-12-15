@@ -10,9 +10,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import {
   overviewMaxBounds,
-  PARK_BOUNDS,
   PARK_MAX_ZOOM,
   PARK_MIN_ZOOM,
+  PARK_VIEW_BOUNDS,
   type LatLng,
   type MapLanguage,
   type MappedParkCheckpoint,
@@ -21,9 +21,10 @@ import { ensurePmtilesProtocol } from '../../shared/map/pmtilesSource';
 import styles from './MapOverlay.module.css';
 
 const STYLE_URL = '/assets/map/style.json';
-/** Khoảng đệm khi thu về toàn Vườn (đơn vị điểm ảnh CSS của MapLibre). */
-const OVERVIEW_PADDING = 24;
+/** Khoảng đệm gọn khi thu về toàn Vườn (giữ trong `TILE_COVERAGE_BOUNDS`, OD-MAP-13). */
+const OVERVIEW_PADDING = 12;
 const FLY_ZOOM = 15;
+const POINT_FLY_ZOOM = 14.5;
 /** Nguồn GeoJSON của lớp nhãn `park-point-labels` trong style.json: MapLibre tự né va chạm giữa các nhãn. */
 const POINT_SOURCE = 'park-points';
 
@@ -44,6 +45,8 @@ export type MapCanvasHandle = {
   resetNorth: () => void;
   fitPark: () => void;
   flyTo: (position: LatLng) => void;
+  /** Phóng tới một điểm dừng và đẩy tâm lên nửa trên để không bị Bottom Sheet che (OD-MAP-14). */
+  flyToPoint: (position: LatLng) => void;
 };
 
 export type MapCanvasProps = {
@@ -163,9 +166,9 @@ export function MapCanvas({ points, language, user, renderPoint, onReady, onBear
           container: container.current,
           style: absolute(STYLE_URL),
           transformRequest: (url) => ({ url: absolute(url) }),
-          bounds: PARK_BOUNDS,
+          bounds: PARK_VIEW_BOUNDS,
           fitBoundsOptions: { padding: OVERVIEW_PADDING },
-          // Khóa kéo trong khung Vườn nhưng vẫn thu nhỏ được tới Toàn cảnh trên mọi tỷ lệ màn (US-MAP-02.3)
+          // Khóa kéo gọn trong vùng tile có dữ liệu để không hở khoảng trắng mép (OD-MAP-13)
           maxBounds: overviewMaxBounds(container.current.clientWidth, container.current.clientHeight, OVERVIEW_PADDING),
           minZoom: PARK_MIN_ZOOM,
           maxZoom: PARK_MAX_ZOOM,
@@ -191,8 +194,16 @@ export function MapCanvas({ points, language, user, renderPoint, onReady, onBear
         mapRef.current = current;
         callbacks.current.onReady({
           resetNorth: () => current.resetNorth(),
-          fitPark: () => current.fitBounds(PARK_BOUNDS, { padding: OVERVIEW_PADDING, bearing: current.getBearing() }),
+          fitPark: () => current.fitBounds(PARK_VIEW_BOUNDS, { padding: OVERVIEW_PADDING, bearing: current.getBearing() }),
           flyTo: ({ lat, lng }) => current.flyTo({ center: [lng, lat], zoom: Math.max(current.getZoom(), FLY_ZOOM) }),
+          flyToPoint: ({ lat, lng }) => {
+            const height = current.getCanvasContainer().clientHeight || 600;
+            current.flyTo({
+              center: [lng, lat],
+              zoom: Math.max(current.getZoom(), POINT_FLY_ZOOM),
+              padding: { top: 112, bottom: Math.round(height * 0.48), left: 16, right: 16 },
+            });
+          },
         });
       });
       current.on('error', () => {

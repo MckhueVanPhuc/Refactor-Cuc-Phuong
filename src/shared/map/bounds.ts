@@ -4,18 +4,33 @@
 
 export type LatLng = { lat: number; lng: number };
 
-/** `[[tây, nam], [đông, bắc]]` theo thứ tự kinh độ, vĩ độ của MapLibre. */
+/** Khung kiểm tra GPS trong/ngoài VQG Cúc Phương (US-MAP-04.4): `[[tây, nam], [đông, bắc]]`. */
 export const PARK_BOUNDS: [[number, number], [number, number]] = [
   [105.47, 20.18],
   [105.8, 20.42],
 ];
 
+/**
+ * Ranh giới ô tile thực tế có dữ liệu trong `assets/map/cuc-phuong.pmtiles` (zoom 9–10: x=406/812, y=226/452..453).
+ * Kẹp `maxBounds` trong khung này để màn hình điện thoại không bao giờ lộ khoảng trắng ngoài rìa tile (OD-MAP-13).
+ */
+export const TILE_COVERAGE_BOUNDS: [[number, number], [number, number]] = [
+  [105.46875, 19.97335],
+  [105.8203125, 20.63278],
+];
+
+/** Khung nhìn Toàn cảnh gọn quanh ranh giới VQG và 15 điểm dừng (tránh đẩy mép tây tràn khỏi `TILE_COVERAGE_BOUNDS`). */
+export const PARK_VIEW_BOUNDS: [[number, number], [number, number]] = [
+  [105.48, 20.22],
+  [105.755, 20.405],
+];
+
 /** `[kinh độ, vĩ độ]` tâm khung. */
 export const PARK_CENTER: [number, number] = [105.635, 20.3];
 export const PARK_DEFAULT_ZOOM = 11;
-/** PMTiles có dữ liệu zoom 9–15 (toàn cảnh trên điện thoại dọc cần ~9,7); trên 15 MapLibre phóng từ tile 15 (research R-01). */
+/** PMTiles có dữ liệu zoom 9–15 (toàn cảnh trên điện thoại dọc cần ~9,7); giới hạn 16,5 tránh overzoom quá trống (OD-MAP-13). */
 export const PARK_MIN_ZOOM = 9;
-export const PARK_MAX_ZOOM = 18;
+export const PARK_MAX_ZOOM = 16.5;
 
 export function isInsideParkBounds({ lat, lng }: LatLng): boolean {
   const [[west, south], [east, north]] = PARK_BOUNDS;
@@ -34,26 +49,31 @@ const latOf = (y: number) => (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180)
 const SLACK = 1.02;
 
 /**
- * Khung giới hạn kéo (`maxBounds`) cho một khung nhìn `width × height` (điểm ảnh CSS): khung Vườn hợp với vùng thấy được
- * khi thu về Toàn cảnh (`fitBounds(PARK_BOUNDS, padding)`). Nếu chỉ dùng PARK_BOUNDS, điện thoại dọc không thu nhỏ được
- * tới mức thấy hết chiều ngang của Vườn (US-MAP-02.3, US-MAP-02.5).
+ * Khung giới hạn kéo (`maxBounds`) cho một khung nhìn `width × height` (điểm ảnh CSS): luôn nằm gọn trong
+ * `TILE_COVERAGE_BOUNDS` để không lộ khoảng trắng ngoài rìa dữ liệu PMTiles trên điện thoại dọc (OD-MAP-13),
+ * đồng thời đủ rộng theo chiều dọc để thu nhỏ được tới Toàn cảnh của Vườn (`PARK_VIEW_BOUNDS`).
  */
 export function overviewMaxBounds(width: number, height: number, padding: number): [[number, number], [number, number]] {
-  const [[west, south], [east, north]] = PARK_BOUNDS;
+  const [[tileW, tileS], [tileE, tileN]] = TILE_COVERAGE_BOUNDS;
+  const [[west, south], [east, north]] = PARK_VIEW_BOUNDS;
   const x0 = mercatorX(west);
   const x1 = mercatorX(east);
   const y0 = mercatorY(north);
   const y1 = mercatorY(south);
   const usableWidth = width - padding * 2;
   const usableHeight = height - padding * 2;
-  if (!(usableWidth > 0 && usableHeight > 0)) return PARK_BOUNDS;
+  if (!(usableWidth > 0 && usableHeight > 0)) return TILE_COVERAGE_BOUNDS;
   const scale = Math.min(usableWidth / (x1 - x0), usableHeight / (y1 - y0));
   const halfWidth = ((width / scale) * SLACK) / 2;
   const halfHeight = ((height / scale) * SLACK) / 2;
   const cx = (x0 + x1) / 2;
   const cy = (y0 + y1) / 2;
+  const minW = Math.max(tileW, lngOf(Math.min(x0, cx - halfWidth)));
+  const maxE = Math.min(tileE, lngOf(Math.max(x1, cx + halfWidth)));
+  const minS = Math.max(tileS, latOf(Math.max(y1, cy + halfHeight)));
+  const maxN = Math.min(tileN, latOf(Math.min(y0, cy - halfHeight)));
   return [
-    [lngOf(Math.min(x0, cx - halfWidth)), latOf(Math.max(y1, cy + halfHeight))],
-    [lngOf(Math.max(x1, cx + halfWidth)), latOf(Math.min(y0, cy - halfHeight))],
+    [minW, minS],
+    [maxE, maxN],
   ];
 }

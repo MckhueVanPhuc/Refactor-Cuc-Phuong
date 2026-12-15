@@ -156,6 +156,63 @@
   --icon-size: var(--map-point-icon-size);
 }
 
+.pointPhoto {
+  width: var(--map-pin-size);
+  height: var(--map-pin-size);
+}
+
+.pinFrame {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: var(--border-width-thick);
+  background: var(--color-white);
+  border: var(--border-width-thick) solid var(--map-point-border);
+  border-radius: 50% 50% 50% 0;
+  box-sizing: border-box;
+  box-shadow: var(--shadow-card);
+  transform: rotate(-45deg);
+}
+
+.pinImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  transform: rotate(45deg);
+}
+
+.point[data-visited] .pinFrame {
+  border-color: var(--map-point-visited-surface);
+  box-shadow: 0 0 0 var(--map-point-glow-size) var(--map-point-glow);
+}
+
+.point[data-selected] .pinFrame {
+  transform: rotate(-45deg) scale(1.2);
+}
+
+.pinVisitedBadge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: var(--map-pin-badge-size);
+  height: var(--map-pin-badge-size);
+  color: var(--map-point-visited-icon-color);
+  background: var(--map-point-visited-surface);
+  border: var(--border-width-thin) solid var(--color-white);
+  border-radius: 50%;
+  transform: rotate(45deg);
+}
+
+.pinVisitedIcon {
+  --icon-size: var(--map-pin-badge-icon-size);
+}
+
 .point[data-visited] .pointDot {
   color: var(--map-point-visited-icon-color);
   background: var(--map-point-visited-surface);
@@ -206,22 +263,95 @@
   }
 }
 
-/* Thẻ điểm dừng ở đáy (US-MAP-03.6) */
+/* Bottom Sheet chi tiết điểm dừng ở đáy (US-MAP-03.6, OD-MAP-15) */
 .card {
   position: absolute;
-  right: var(--space-3);
-  bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
-  left: var(--space-3);
-  min-height: var(--map-card-min-height);
-  padding: var(--space-4) var(--space-5);
-  background: var(--color-white);
-  border-radius: var(--radius-lg);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  max-height: var(--map-sheet-max-height);
+  padding: var(--space-2) var(--space-5) calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+  background: var(--color-paper);
+  border-radius: var(--map-sheet-radius) var(--map-sheet-radius) 0 0;
   box-shadow: var(--shadow-modal);
   box-sizing: border-box;
 }
 
+.sheetHeader {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sheetHandle {
+  align-self: center;
+  width: var(--map-sheet-handle-width);
+  height: var(--map-sheet-handle-height);
+  background: var(--color-m01-line);
+  border-radius: var(--map-chip-radius);
+}
+
+.sheetTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.sheetMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.categoryPill {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--map-attribution-font-size);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.04em;
+  color: var(--color-m01-forest);
+  background: var(--map-tag-surface);
+  border-radius: var(--map-chip-radius);
+}
+
+.sheetClose {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0;
+  padding: 0;
+  color: var(--color-m01-secondary);
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.sheetClose:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-m01-forest);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.sheetCloseIcon {
+  --icon-size: var(--space-5);
+}
+
+.sheetBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-top: var(--space-1);
+}
+
 .cardTitle {
-  margin: 0 0 var(--space-2);
+  margin: 0;
   font-family: var(--font-serif);
   font-size: var(--font-size-section-title);
   font-weight: var(--font-weight-bold);
@@ -229,10 +359,20 @@
   color: var(--color-m01-ink);
 }
 
-.cardStatus {
+.cardSubline {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-meta);
+  color: var(--color-m01-secondary);
+}
+
+.cardStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   margin: 0;
   font-size: var(--font-size-meta);
   color: var(--color-m01-secondary);
@@ -248,25 +388,157 @@
 }
 
 .cardDistance {
-  margin: var(--space-2) 0 0;
+  color: var(--color-m01-secondary);
+}
+
+.tagList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-meta);
+  color: var(--color-m01-ink);
+  background: var(--color-white);
+  border: var(--border-width-thin) solid var(--color-m01-line);
+  border-radius: var(--map-chip-radius);
+}
+
+.carouselWrap {
+  position: relative;
+  margin-top: var(--space-3);
+}
+
+.carousel {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border-radius: var(--map-carousel-radius);
+}
+
+.carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.carouselImg {
+  flex: none;
+  width: 100%;
+  height: var(--map-carousel-height);
+  object-fit: cover;
+  border-radius: var(--map-carousel-radius);
+  scroll-snap-align: start;
+}
+
+.carouselCounter {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--map-attribution-font-size);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-white);
+  background: var(--map-carousel-badge-surface);
+  border-radius: var(--radius-sm);
+}
+
+.description {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.paragraph {
+  margin: 0;
+  font-size: var(--font-size-meta);
+  line-height: var(--line-height-body);
+  color: var(--color-m01-ink);
+}
+
+.factsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+}
+
+.factItem {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-white);
+  border: var(--border-width-thin) solid var(--color-m01-line);
+  border-radius: var(--map-fact-radius);
+}
+
+.factIcon {
+  flex: none;
+  margin-top: var(--space-1);
+  color: var(--color-m01-forest);
+  --icon-size: var(--space-4);
+}
+
+.factText {
+  min-width: 0;
+}
+
+.factLabel {
+  font-size: var(--map-attribution-font-size);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-m01-ink);
+}
+
+.factValue {
+  margin: 0;
   font-size: var(--font-size-meta);
   color: var(--color-m01-secondary);
 }
 
-/* Dòng trạng thái GPS dưới thanh tiêu đề (US-MAP-04.1; MSG-MAP-005…010) */
+/* Cụm trên cùng nổi trên bản đồ: thanh GPS viên thuốc + thanh cuộn ngang chọn nhanh điểm dừng (OD-MAP-14) */
+.topStack {
+  position: absolute;
+  top: var(--space-3);
+  right: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
 .gpsBar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
   min-height: var(--touch-target);
-  padding: 0 var(--space-5);
+  margin: 0 var(--space-3);
+  padding: 0 var(--space-4);
   font-size: var(--font-size-meta);
   line-height: var(--line-height-heading);
   color: var(--color-m01-ink);
-  background: var(--color-paper);
-  border-bottom: var(--border-width-thin) solid var(--color-m01-line);
+  background: var(--map-gps-pill-surface);
+  border: var(--border-width-thin) solid var(--map-chip-border);
+  border-radius: var(--map-gps-pill-radius);
+  box-shadow: var(--shadow-card);
   box-sizing: border-box;
+  pointer-events: auto;
+}
+
+.gpsIcon {
+  flex: none;
+  color: var(--color-m01-forest);
+  --icon-size: var(--space-4);
 }
 
 .gpsBar[data-gps='error'] {

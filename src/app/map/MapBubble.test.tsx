@@ -1,9 +1,9 @@
-// US-MAP-01, FR-MAP-002…004, SC-MAP-002: kéo thả hút mép, lấp ló sau 3 s, quy tắc 2 chạm, bàn phím
-// (specs/015-park-map tasks T021).
+// US-MAP-01, FR-MAP-002…004, SC-MAP-002, OD-MAP-12: kéo thả hút mép, mờ nhẹ tại chỗ sau 3 s, 1 chạm mở ngay, bàn phím
+// (specs/015-park-map refactor R07).
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFabPosition } from '../../shared/map/index';
-import { DRAG_THRESHOLD, MapBubble, PEEK_DELAY_MS } from './MapBubble';
+import { DRAG_THRESHOLD, IDLE_DELAY_MS, MapBubble } from './MapBubble';
 
 // Vùng kéo 400 × 600 tại (0, 100); bong bóng 48 × 48 (jsdom không tính layout)
 function stubLayout() {
@@ -44,7 +44,7 @@ const renderBubble = (props: Partial<Parameters<typeof MapBubble>[0]> = {}) => {
   return { onOpen, button: screen.getByRole('button', { name: props.label ?? 'Mở bản đồ' }) };
 };
 
-const peekAfterIdle = () => act(() => vi.advanceTimersByTime(PEEK_DELAY_MS));
+const idleAfterWait = () => act(() => vi.advanceTimersByTime(IDLE_DELAY_MS));
 
 describe('MapBubble', () => {
   it('có nhãn đọc theo ngôn ngữ', () => {
@@ -58,32 +58,31 @@ describe('MapBubble', () => {
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
-  it('sau 3 s không tương tác thì thu lấp ló', () => {
+  it('sau 3 s không tương tác thì mờ nhẹ tại chỗ (không núp nửa mép)', () => {
     const { button } = renderBubble();
-    act(() => vi.advanceTimersByTime(PEEK_DELAY_MS - 1));
-    expect(button.dataset['peek']).toBeUndefined();
+    act(() => vi.advanceTimersByTime(IDLE_DELAY_MS - 1));
+    expect(button.dataset['idle']).toBeUndefined();
     act(() => vi.advanceTimersByTime(1));
-    expect(button.dataset['peek']).toBe('true');
+    expect(button.dataset['idle']).toBe('true');
   });
 
-  it('đang lấp ló: chạm 1 chỉ hiện đủ và đặt lại 3 s, chạm 2 mới mở', () => {
+  it('đang mờ tại chỗ: 1 chạm làm sáng rõ và mở thẳng bản đồ (OD-MAP-12)', () => {
     const { onOpen, button } = renderBubble();
-    peekAfterIdle();
+    idleAfterWait();
+    expect(button.dataset['idle']).toBe('true');
     tap(button);
-    expect(onOpen).not.toHaveBeenCalled();
-    expect(button.dataset['peek']).toBeUndefined();
-    act(() => vi.advanceTimersByTime(PEEK_DELAY_MS - 1));
-    expect(button.dataset['peek']).toBeUndefined();
-    tap(button);
+    expect(button.dataset['idle']).toBeUndefined();
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
-  it('chạm 1 khi lấp ló rồi để yên 3 s thì lại lấp ló', () => {
-    const { button } = renderBubble();
-    peekAfterIdle();
-    tap(button);
-    peekAfterIdle();
-    expect(button.dataset['peek']).toBe('true');
+  it('kéo từ trạng thái mờ rồi thả: sáng rõ lúc kéo, sau 3 s lại mờ', () => {
+    const { onOpen, button } = renderBubble();
+    idleAfterWait();
+    drag(button, [380, 300], [340, 320]);
+    expect(onOpen).not.toHaveBeenCalled();
+    expect(button.dataset['idle']).toBeUndefined();
+    idleAfterWait();
+    expect(button.dataset['idle']).toBe('true');
   });
 
   it(`kéo quá ${DRAG_THRESHOLD} px là kéo, không mở; thả bên trái thì hút mép trái và lưu vị trí`, () => {
@@ -112,12 +111,12 @@ describe('MapBubble', () => {
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
-  it('kéo từ lúc lấp ló: hiện đủ và đi theo tay ngay', () => {
+  it('kéo từ lúc mờ: sáng rõ và đi theo tay ngay', () => {
     const { button } = renderBubble();
-    peekAfterIdle();
+    idleAfterWait();
     fireEvent.pointerDown(button, { pointerId: 1, button: 0, clientX: 390, clientY: 300 });
     fireEvent.pointerMove(button, { pointerId: 1, clientX: 340, clientY: 320 });
-    expect(button.dataset['peek']).toBeUndefined();
+    expect(button.dataset['idle']).toBeUndefined();
     expect(button.dataset['dragging']).toBe('true');
   });
 
@@ -127,9 +126,9 @@ describe('MapBubble', () => {
     expect(button.dataset['side']).toBe('left');
   });
 
-  it('Enter/Space (click từ bàn phím) mở bản đồ kể cả khi đang lấp ló', () => {
+  it('Enter/Space (click từ bàn phím) mở bản đồ kể cả khi đang mờ', () => {
     const { onOpen, button } = renderBubble();
-    peekAfterIdle();
+    idleAfterWait();
     fireEvent.click(button, { detail: 0 });
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
