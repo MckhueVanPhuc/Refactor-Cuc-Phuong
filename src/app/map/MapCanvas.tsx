@@ -78,11 +78,14 @@ const metersPerPixel = (lat: number, zoom: number) => (EARTH_CIRCUMFERENCE_METER
 /** URL tương đối của style/glyphs → tuyệt đối theo origin (worker của MapLibre không có trang để làm gốc). */
 const absolute = (url: string) => new URL(url, window.location.origin).href;
 
+/** Ghép origin cho đường dẫn mẫu `{fontstack}/{range}` mà KHÔNG dùng `new URL` (vì `new URL` mã hóa `{}` thành `%7B%7D`). */
+const resolveTemplateUrl = (url: string) => (url.startsWith('/') ? `${window.location.origin}${url}` : url);
+
 function buildMapStyle(): StyleSpecification {
   const base = rawMapStyle as unknown as StyleSpecification;
   return {
     ...base,
-    glyphs: typeof base.glyphs === 'string' ? absolute(base.glyphs) : base.glyphs,
+    glyphs: typeof base.glyphs === 'string' ? resolveTemplateUrl(base.glyphs) : base.glyphs,
   };
 }
 
