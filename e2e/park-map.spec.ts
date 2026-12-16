@@ -78,6 +78,7 @@ test('SC-MAP-001 — offline: mở bản đồ từ precache, đủ 15 điểm d
   await page.goto('/');
   await chooseLanguage(page);
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await page.waitForLoadState('networkidle');
 
   await context.setOffline(true);
   // Bỏ ghi nhận request giả lập Data API của lần mở có mạng: từ đây mọi request ra ngoài đều là lỗi

@@ -83,6 +83,7 @@ export async function loadCheckpointQrPhotos(deps: {
 
   const allRefs = [...new Set([...refsByCheckpoint.values()].flatMap((set) => [...set]))];
   if (allRefs.length === 0) return EMPTY_PHOTOS;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return EMPTY_PHOTOS;
 
   const signed = await mediaUrl.signedUrls(allRefs);
   const result = new Map<string, readonly string[]>();
