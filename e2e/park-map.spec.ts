@@ -191,7 +191,7 @@ test.describe('SC-MAP-004 — GPS cục bộ', () => {
     await expect(page.getByRole('heading', { name: 'Trung tâm Bống' })).toBeVisible();
     await expect(page.getByText(/^Cách ước tính \d/)).toHaveCount(0);
     await context.setGeolocation({ latitude: 21.0285, longitude: 105.8542 });
-    await expect(page.getByRole('status')).toHaveText('Bạn đang ở ngoài khu vực Vườn Quốc gia Cúc Phương');
+    await expect(page.getByRole('status')).toHaveText('Bạn đang ở ngoài khu vực phạm vi');
   });
 });
 

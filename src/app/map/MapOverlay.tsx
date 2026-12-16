@@ -127,19 +127,9 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds }: Props) {
   return createPortal(
     <div ref={dialog} className={styles.overlay} role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={onKeyDown}>
       <header className={styles.bar}>
-        <div className={styles.barTitleWrap}>
-          <h2 id={titleId} className={styles.title}>
-            {messages.title}
-          </h2>
-          {visitedCount > 0 && (
-            <span className={styles.progressPill} aria-label={messages.discoveredProgress(visitedCount, MAPPED_CHECKPOINTS.length)}>
-              <TintIcon name="star" className={styles.progressIcon} />
-              <span aria-hidden="true">
-                {visitedCount}/{MAPPED_CHECKPOINTS.length}
-              </span>
-            </span>
-          )}
-        </div>
+        <h2 id={titleId} className={styles.title}>
+          {messages.title}
+        </h2>
         <button ref={closeButton} type="button" className={styles.close} aria-label={messages.closeMap} onClick={onClose}>
           <TintIcon name="close" className={styles.closeIcon} />
         </button>
@@ -178,15 +168,17 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds }: Props) {
           <div className={styles.topStack}>
             <div className={styles.gpsBar} role="status" data-gps={gps.state.status}>
               <TintIcon name="map-pin" className={styles.gpsIcon} />
-              <span>{gpsStatusText(gps.state, messages)}</span>
-              {gps.state.status === 'off' && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <button type="button" className={styles.gpsTurnOn} onClick={gps.enable}>
-                    {messages.turnOnLocation}
-                  </button>
-                </>
-              )}
+              <span className={styles.gpsText}>
+                <span>{gpsStatusText(gps.state, messages)}</span>
+                {gps.state.status === 'off' && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <button type="button" className={styles.gpsTurnOn} onClick={gps.enable}>
+                      {messages.turnOnLocation}
+                    </button>
+                  </>
+                )}
+              </span>
             </div>
             <MapCheckpointBar
               points={MAPPED_CHECKPOINTS}
@@ -197,6 +189,14 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds }: Props) {
               onSelectPoint={selectPoint}
             />
           </div>
+        )}
+        {!failed && visitedCount > 0 && (
+          <span className={styles.progressPill} aria-label={messages.discoveredProgress(visitedCount, MAPPED_CHECKPOINTS.length)}>
+            <TintIcon name="star" className={styles.progressIcon} />
+            <span aria-hidden="true">
+              {visitedCount}/{MAPPED_CHECKPOINTS.length}
+            </span>
+          </span>
         )}
         {!failed && handle && (
           <div className={styles.controls}>

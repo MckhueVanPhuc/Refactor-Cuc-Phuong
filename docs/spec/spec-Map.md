@@ -92,7 +92,7 @@ Ngoài phạm vi:
 1. GPS mặc định tắt; thẻ trạng thái trên cùng hiển thị `"Vị trí đang tắt · Bật vị trí"`.
 2. Hệ thống chỉ xin quyền vị trí trình duyệt khi du khách chủ động bấm `"Bật vị trí"` hoặc nút **Vị trí của tôi**.
 3. Khi đã cấp quyền: hiển thị chấm xanh vị trí hiện tại kèm vòng bán kính sai số và cập nhật khi di chuyển (hoạt động cả khi mất sóng di động).
-4. Nếu vị trí GPS của du khách nằm ngoài khung vùng VQG Cúc Phương, bản đồ giữ nguyên khung Vườn và hiện thông báo ngắn *"Bạn đang ở ngoài khu vực Vườn Quốc gia Cúc Phương"* / *"You are outside Cuc Phuong National Park"*.
+4. Nếu vị trí GPS của du khách nằm ngoài khung vùng VQG Cúc Phương, bản đồ giữ nguyên khung Vườn và hiện thông báo ngắn *"Bạn đang ở ngoài khu vực phạm vi"* / *"You are outside the park area"*.
 5. Nếu bị từ chối quyền, hết thời gian chờ hoặc không lấy được tín hiệu, hiện thông báo ngắn và bản đồ vẫn sử dụng bình thường.
 6. Chỉ theo dõi vị trí khi bản đồ đang mở và trang đang hiển thị; đóng bản đồ hoặc ẩn trang phải dừng theo dõi ngay để tiết kiệm pin.
 7. Tọa độ GPS không được lưu vào IndexedDB, `localStorage`, log hay gửi về máy chủ/analytics.
@@ -201,7 +201,7 @@ Danh sách 17 điểm dừng thuộc 7 tuyến đang hoạt động (chủ dự 
 | MSG-MAP-005 | Thẻ GPS khi tắt | Vị trí đang tắt · Bật vị trí | Location is off · Turn on location |
 | MSG-MAP-006 | Thẻ GPS đang định vị | Đang xác định vị trí… | Locating… |
 | MSG-MAP-007 | Thẻ GPS khi đã bật | Đang hiện vị trí của bạn | Showing your location |
-| MSG-MAP-008 | GPS ngoài khung Vườn | Bạn đang ở ngoài khu vực Vườn Quốc gia Cúc Phương | You are outside Cuc Phuong National Park |
+| MSG-MAP-008 | GPS ngoài khung Vườn | Bạn đang ở ngoài khu vực phạm vi | You are outside the park area |
 | MSG-MAP-009 | Lỗi từ chối quyền GPS | Trình duyệt chưa được cấp quyền vị trí | Location permission was denied |
 | MSG-MAP-010 | Lỗi không lấy được tín hiệu / timeout | Không lấy được vị trí lúc này | Unable to get your location right now |
 | MSG-MAP-011 | Trạng thái điểm đã quét | Đã quét QR | QR scanned |

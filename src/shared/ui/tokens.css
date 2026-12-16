@@ -234,10 +234,12 @@
   --map-sparkle-distance: 32px;
   --map-label-surface: color-mix(in srgb, var(--color-white) 96%, transparent);
   --map-label-border: color-mix(in srgb, var(--color-m01-forest) 24%, transparent);
-  --map-label-max-width: 148px;
+  --map-label-max-width: 192px;
+  --map-label-font-size: 12px;
+  --map-label-radius: 10px;
   --map-visited-pill-bg: color-mix(in srgb, var(--color-m01-amber) 18%, var(--color-white));
   --map-visited-pill-border: color-mix(in srgb, var(--color-m01-amber) 60%, transparent);
-  --map-progress-pill-bg: color-mix(in srgb, var(--color-paper) 16%, transparent);
+  --map-progress-pill-bg: color-mix(in srgb, var(--color-m01-deep) 92%, transparent);
   /* Chấm GPS cục bộ và vòng sai số */
   --map-gps-dot-size: 16px;
   --map-gps-dot-color: var(--color-info);
@@ -245,7 +247,7 @@
   --map-gps-accuracy-fill: color-mix(in srgb, var(--color-info) 14%, transparent);
   --map-gps-accuracy-border: color-mix(in srgb, var(--color-info) 40%, transparent);
   /* Thanh GPS nổi & thanh cuộn ngang chọn nhanh điểm dừng (OD-MAP-14) */
-  --map-gps-pill-radius: 999px;
+  --map-gps-pill-radius: 14px;
   --map-gps-pill-surface: color-mix(in srgb, var(--color-paper) 96%, transparent);
   --map-chip-height: 36px;
   --map-chip-radius: 999px;

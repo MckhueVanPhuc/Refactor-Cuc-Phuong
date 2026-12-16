@@ -11,10 +11,6 @@
       "type": "vector",
       "url": "pmtiles:///assets/map/cuc-phuong.pmtiles",
       "attribution": "© OpenStreetMap"
-    },
-    "park-points": {
-      "type": "geojson",
-      "data": { "type": "FeatureCollection", "features": [] }
     }
   },
   "layers": [
@@ -184,24 +180,6 @@
         "text-max-width": 8
       },
       "paint": { "text-color": "#16241c", "text-halo-color": "#f8f5f0", "text-halo-width": 1.8 }
-    },
-    {
-      "id": "park-point-labels",
-      "type": "symbol",
-      "source": "park-points",
-      "minzoom": 11.5,
-      "maxzoom": 12.8,
-      "layout": {
-        "text-field": ["get", "label"],
-        "text-font": ["Noto Sans Regular"],
-        "text-size": 13,
-        "text-max-width": 10,
-        "text-anchor": "top",
-        "text-offset": [0, 0.7],
-        "text-justify": "center",
-        "text-padding": 4
-      },
-      "paint": { "text-color": "#163c2d", "text-halo-color": "#ffffff", "text-halo-width": 2.4 }
     }
   ]
 }

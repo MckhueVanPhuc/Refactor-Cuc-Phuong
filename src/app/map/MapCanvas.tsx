@@ -1,13 +1,15 @@
 // Bản đồ nền VQG Cúc Phương bằng MapLibre GL JS + PMTiles offline (spec-Map US-MAP-02, FR-MAP-006; specs/015-park-map
 // tasks T032; research R-01…R-03). Chỉ chunk lazy `map` import file này. Không control `+/-`, không attribution mặc định
 // (MapOverlay tự hiện "© OpenStreetMap"); thiếu WebGL hoặc không nạp được dữ liệu → onError (MSG-MAP-014).
-import { addProtocol, Map as MapLibreMap, Marker, setWorkerUrl, type AddProtocolAction, type GeoJSONSource } from 'maplibre-gl';
+import { addProtocol, Map as MapLibreMap, Marker, setWorkerUrl, type AddProtocolAction, type StyleSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 // MapLibre 6 tìm worker cạnh file của nó (import.meta.url); sau khi bundle file đó không còn, nên Vite đóng gói worker
 // thành asset riêng (precache qua globPatterns **/*.js) và trỏ MapLibre tới đó.
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+// Import trực tiếp style.json vào chunk `map-[hash].js` để tránh HTTP cache `immutable` 1 năm trên `/assets/map/style.json`
+import rawMapStyle from '../../../assets/map/style.json';
 import {
   overviewMaxBounds,
   PARK_MAX_ZOOM,
@@ -20,7 +22,6 @@ import {
 import { ensurePmtilesProtocol } from '../../shared/map/pmtilesSource';
 import styles from './MapOverlay.module.css';
 
-const STYLE_URL = '/assets/map/style.json';
 /** Đệm ngang 0 để mép trái/phải bản đồ luôn sát khung điện thoại; đệm trên để Vườn không bị thanh GPS/chip che. */
 const OVERVIEW_PADDING = { top: 108, bottom: 24, left: 0, right: 0 };
 const OVERVIEW_MAX_PADDING = 0;
@@ -29,23 +30,8 @@ const POINT_FLY_ZOOM = 14.5;
 /** Chỉ cho phép xoay bản đồ khi phóng đủ sâu hoặc đang focus 1 điểm, giới hạn ±45° để không lộ rìa trắng (OD-MAP-16). */
 const ROTATE_MIN_ZOOM = 13.5;
 const MAX_FOCUS_BEARING = 45;
-/** Từ zoom này trở lên, thẻ pill nhãn HTML dưới mũi nhọn pin thay cho lớp chữ MapLibre (OD-MAP-19). */
-const PILL_LABEL_MIN_ZOOM = 12.8;
-/** Nguồn GeoJSON của lớp nhãn `park-point-labels` trong style.json: MapLibre tự né va chạm giữa các nhãn. */
-const POINT_SOURCE = 'park-points';
-
-type LabelData = Parameters<GeoJSONSource['setData']>[0];
-
-function pointLabels(points: readonly MappedParkCheckpoint[], language: MapLanguage): LabelData {
-  return {
-    type: 'FeatureCollection',
-    features: points.map((point) => ({
-      type: 'Feature',
-      geometry: { type: 'Point', coordinates: [point.position.lng, point.position.lat] },
-      properties: { id: point.checkpointId, label: point.name[language] },
-    })),
-  };
-}
+/** Từ zoom này trở lên, hiện thẻ pill nhãn HTML dưới mũi nhọn pin (1 nguồn nhãn duy nhất — OD-MAP-19). */
+const PILL_LABEL_MIN_ZOOM = 13.2;
 
 export type MapCanvasHandle = {
   resetNorth: () => void;
@@ -92,9 +78,16 @@ const metersPerPixel = (lat: number, zoom: number) => (EARTH_CIRCUMFERENCE_METER
 /** URL tương đối của style/glyphs → tuyệt đối theo origin (worker của MapLibre không có trang để làm gốc). */
 const absolute = (url: string) => new URL(url, window.location.origin).href;
 
+function buildMapStyle(): StyleSpecification {
+  const base = rawMapStyle as unknown as StyleSpecification;
+  return {
+    ...base,
+    glyphs: typeof base.glyphs === 'string' ? absolute(base.glyphs) : base.glyphs,
+  };
+}
+
 export function MapCanvas({
   points,
-  language,
   focusActive,
   user,
   renderPoint,
@@ -110,8 +103,6 @@ export function MapCanvas({
   const focusRef = useRef(focusActive);
   focusRef.current = focusActive;
   const initialPoints = useRef(points);
-  const labelData = useRef(pointLabels(points, language));
-  labelData.current = pointLabels(points, language);
   const mapRef = useRef<MapLibreMap | null>(null);
   const [markerElements, setMarkerElements] = useState<ReadonlyMap<string, HTMLElement> | null>(null);
 
@@ -162,11 +153,6 @@ export function MapCanvas({
     [],
   );
 
-  // Đổi VI/EN khi đang mở: cập nhật nhãn ngay
-  useEffect(() => {
-    mapRef.current?.getSource<GeoJSONSource>(POINT_SOURCE)?.setData(pointLabels(points, language));
-  }, [points, language]);
-
   // Bật/tắt xoay bản đồ theo trạng thái focus điểm dừng hoặc mức zoom (OD-MAP-16)
   useEffect(() => {
     const map = mapRef.current;
@@ -202,7 +188,7 @@ export function MapCanvas({
       try {
         map = new MapLibreMap({
           container: container.current,
-          style: absolute(STYLE_URL),
+          style: buildMapStyle(),
           transformRequest: (url) => ({ url: absolute(url) }),
           bounds: PARK_VIEW_BOUNDS,
           fitBoundsOptions: { padding: OVERVIEW_PADDING },
@@ -243,7 +229,6 @@ export function MapCanvas({
           elements.set(point.checkpointId, element);
         }
         setMarkerElements(elements);
-        current.getSource<GeoJSONSource>(POINT_SOURCE)?.setData(labelData.current);
         mapRef.current = current;
         syncRotationPolicy();
         callbacks.current.onReady({

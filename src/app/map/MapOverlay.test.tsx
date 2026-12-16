@@ -234,7 +234,7 @@ describe('MapOverlay — GPS cục bộ (T042; US-MAP-04, SC-MAP-004)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Vị trí của tôi' }));
     fix(21.0285, 105.8542);
     expect(canvas.handle.flyTo).not.toHaveBeenCalled();
-    expect(screen.getByRole('status').textContent).toBe('Bạn đang ở ngoài khu vực Vườn Quốc gia Cúc Phương');
+    expect(screen.getByRole('status').textContent).toBe('Bạn đang ở ngoài khu vực phạm vi');
     fireEvent.click(screen.getByRole('button', { name: 'Vị trí của tôi' }));
     expect(canvas.handle.flyTo).not.toHaveBeenCalled();
   });
