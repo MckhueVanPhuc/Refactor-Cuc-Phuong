@@ -26,6 +26,11 @@ const OVERVIEW_PADDING = { top: 108, bottom: 24, left: 0, right: 0 };
 const OVERVIEW_MAX_PADDING = 0;
 const FLY_ZOOM = 15;
 const POINT_FLY_ZOOM = 14.5;
+/** Chỉ cho phép xoay bản đồ khi phóng đủ sâu hoặc đang focus 1 điểm, giới hạn ±45° để không lộ rìa trắng (OD-MAP-16). */
+const ROTATE_MIN_ZOOM = 13.5;
+const MAX_FOCUS_BEARING = 45;
+/** Từ zoom này trở lên, thẻ pill nhãn HTML dưới mũi nhọn pin thay cho lớp chữ MapLibre (OD-MAP-19). */
+const PILL_LABEL_MIN_ZOOM = 12.8;
 /** Nguồn GeoJSON của lớp nhãn `park-point-labels` trong style.json: MapLibre tự né va chạm giữa các nhãn. */
 const POINT_SOURCE = 'park-points';
 
@@ -55,11 +60,15 @@ export type MapCanvasProps = {
   points: readonly MappedParkCheckpoint[];
   /** Ngôn ngữ của nhãn tên điểm vẽ trên bản đồ. */
   language: MapLanguage;
+  /** Đang focus vào 1 điểm dừng: cho phép xoay trong giới hạn an toàn ±45° (OD-MAP-16). */
+  focusActive: boolean;
   /** Vị trí GPS cục bộ của du khách (chấm xanh + vòng sai số); null khi GPS tắt (US-MAP-04.3). */
   user: { position: LatLng; accuracy: number } | null;
   renderPoint: (point: MappedParkCheckpoint) => ReactNode;
   onReady: (handle: MapCanvasHandle) => void;
   onBearingChange: (bearing: number) => void;
+  /** Thay đổi trạng thái zoom để hiện nhãn pill HTML khi phóng đủ gần (OD-MAP-19). */
+  onPillLabelsChange?: (show: boolean) => void;
   /** Chạm nền bản đồ (không trúng điểm nào): đóng thẻ điểm dừng. */
   onBackgroundClick: () => void;
   onError: () => void;
@@ -83,10 +92,23 @@ const metersPerPixel = (lat: number, zoom: number) => (EARTH_CIRCUMFERENCE_METER
 /** URL tương đối của style/glyphs → tuyệt đối theo origin (worker của MapLibre không có trang để làm gốc). */
 const absolute = (url: string) => new URL(url, window.location.origin).href;
 
-export function MapCanvas({ points, language, user, renderPoint, onReady, onBearingChange, onBackgroundClick, onError }: MapCanvasProps) {
+export function MapCanvas({
+  points,
+  language,
+  focusActive,
+  user,
+  renderPoint,
+  onReady,
+  onBearingChange,
+  onPillLabelsChange,
+  onBackgroundClick,
+  onError,
+}: MapCanvasProps) {
   const container = useRef<HTMLDivElement>(null);
-  const callbacks = useRef({ onReady, onBearingChange, onBackgroundClick, onError });
-  callbacks.current = { onReady, onBearingChange, onBackgroundClick, onError };
+  const callbacks = useRef({ onReady, onBearingChange, onPillLabelsChange, onBackgroundClick, onError });
+  callbacks.current = { onReady, onBearingChange, onPillLabelsChange, onBackgroundClick, onError };
+  const focusRef = useRef(focusActive);
+  focusRef.current = focusActive;
   const initialPoints = useRef(points);
   const labelData = useRef(pointLabels(points, language));
   labelData.current = pointLabels(points, language);
@@ -145,6 +167,21 @@ export function MapCanvas({ points, language, user, renderPoint, onReady, onBear
     mapRef.current?.getSource<GeoJSONSource>(POINT_SOURCE)?.setData(pointLabels(points, language));
   }, [points, language]);
 
+  // Bật/tắt xoay bản đồ theo trạng thái focus điểm dừng hoặc mức zoom (OD-MAP-16)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const allow = focusActive || map.getZoom() >= ROTATE_MIN_ZOOM;
+    if (allow) {
+      map.dragRotate.enable();
+      map.touchZoomRotate.enableRotation();
+    } else {
+      map.dragRotate.disable();
+      map.touchZoomRotate.disableRotation();
+      if (Math.abs(map.getBearing()) >= 0.5) map.resetNorth({ duration: 200 });
+    }
+  }, [focusActive, ready]);
+
   useEffect(() => {
     let map: MapLibreMap | null = null;
     let disposed = false;
@@ -174,30 +211,46 @@ export function MapCanvas({ points, language, user, renderPoint, onReady, onBear
           minZoom: PARK_MIN_ZOOM,
           maxZoom: PARK_MAX_ZOOM,
           attributionControl: false,
+          dragRotate: false,
           pitchWithRotate: false,
           touchPitch: false,
         });
+        map.touchZoomRotate.disableRotation();
       } catch {
         fail();
         return;
       }
       const current = map;
+      const syncRotationPolicy = () => {
+        const allow = focusRef.current || current.getZoom() >= ROTATE_MIN_ZOOM;
+        if (allow) {
+          current.dragRotate.enable();
+          current.touchZoomRotate.enableRotation();
+        } else {
+          current.dragRotate.disable();
+          current.touchZoomRotate.disableRotation();
+          if (Math.abs(current.getBearing()) >= 0.5) current.resetNorth({ duration: 200 });
+        }
+        callbacks.current.onPillLabelsChange?.(current.getZoom() >= PILL_LABEL_MIN_ZOOM);
+      };
       current.on('load', () => {
         loaded = true;
         const elements = new Map<string, HTMLElement>();
         for (const point of initialPoints.current) {
           const element = document.createElement('div');
-          new Marker({ element, anchor: 'center' }).setLngLat([point.position.lng, point.position.lat]).addTo(current);
+          // Neo đáy để mũi nhọn pin đặt đúng tọa độ GPS, giải phóng khoảng dưới cho nhãn tên (OD-MAP-19)
+          new Marker({ element, anchor: 'bottom' }).setLngLat([point.position.lng, point.position.lat]).addTo(current);
           elements.set(point.checkpointId, element);
         }
         setMarkerElements(elements);
         current.getSource<GeoJSONSource>(POINT_SOURCE)?.setData(labelData.current);
         mapRef.current = current;
+        syncRotationPolicy();
         callbacks.current.onReady({
           resetNorth: () => current.resetNorth(),
           fitPark: () => {
             current.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
-            current.fitBounds(PARK_VIEW_BOUNDS, { padding: OVERVIEW_PADDING, bearing: current.getBearing() });
+            current.fitBounds(PARK_VIEW_BOUNDS, { padding: OVERVIEW_PADDING, bearing: 0 });
           },
           flyTo: ({ lat, lng }) => current.flyTo({ center: [lng, lat], zoom: Math.max(current.getZoom(), FLY_ZOOM) }),
           flyToPoint: ({ lat, lng }) => {
@@ -214,7 +267,23 @@ export function MapCanvas({ points, language, user, renderPoint, onReady, onBear
       current.on('error', () => {
         if (!loaded) fail();
       });
-      current.on('rotate', () => callbacks.current.onBearingChange(current.getBearing()));
+      current.on('zoomend', syncRotationPolicy);
+      current.on('rotate', () => {
+        const bearing = current.getBearing();
+        const allow = focusRef.current || current.getZoom() >= ROTATE_MIN_ZOOM;
+        if (!allow) {
+          if (Math.abs(bearing) >= 0.1) current.setBearing(0);
+          callbacks.current.onBearingChange(0);
+          return;
+        }
+        if (Math.abs(bearing) > MAX_FOCUS_BEARING) {
+          const clamped = Math.sign(bearing) * MAX_FOCUS_BEARING;
+          current.setBearing(clamped);
+          callbacks.current.onBearingChange(clamped);
+          return;
+        }
+        callbacks.current.onBearingChange(bearing);
+      });
       current.on('click', () => callbacks.current.onBackgroundClick());
       // Xoay máy / đổi cỡ cửa sổ: tính lại khung giới hạn theo tỷ lệ mới
       current.on('resize', () => {

@@ -3,9 +3,9 @@
 | Field | Value |
 |---|---|
 | Module | Park Map (năng lực bản đồ tham khảo đồng hành trên màn du khách M01 và M02) |
-| Version | 1.2 |
-| Status | Behavioral baseline — Change Brief [CHG-MAP-2026-12-11-01](../../specs/015-park-map/change-brief-CHG-MAP-2026-12-11-01.md) APPROVED 2026-12-11 (§5.3 điền 2026-12-13: 17 điểm dừng, 2 điểm còn chờ tọa độ; v1.2 cập nhật 2026-12-15 theo kế hoạch refactor giao diện & nội dung mẫu 3 điểm dừng) |
-| Last updated | 2026-12-15 (v1.2: bong bóng mờ tại chỗ + icon mới, bản đồ cắt gọn không khoảng trắng & nâng độ nét, thanh lướt ngang chọn nhanh điểm dừng, marker ảnh thật & bottom sheet mô tả tĩnh song ngữ — OD-MAP-12…15) |
+| Version | 1.3 |
+| Status | Behavioral baseline — Change Brief [CHG-MAP-2026-12-11-01](../../specs/015-park-map/change-brief-CHG-MAP-2026-12-11-01.md) APPROVED 2026-12-11 (§5.3 điền 2026-12-13; v1.2 2026-12-15; v1.3 2026-12-16: khóa xoay toàn cảnh, gamification điểm đã quét, bỏ khoảng cách ước tính, ghi nhận UI quét tự do, bóng mờ hơn & vị trí giữa mép phải, nhãn pill không đè pin) |
+| Last updated | 2026-12-16 (v1.3: OD-MAP-16…19) |
 | Consumers | Visitor web app: màn du khách M01 và M02 (ẩn ở `/admin/*`, màn chọn ngôn ngữ lần đầu, `INTRO` overlay của Mila, lúc camera quét QR đang mở và lúc có hộp thoại) |
 | Depends on | spec-M01 v3.2 và spec-M02 v3.8 (đọc `LanguagePreference`, `PlaySession` `DANG_DIEN_RA`, `CheckpointVisit`) |
 | MVP priority | Could (quyết định 2026-12-11; ghi nhận trong `MVP-Scope.md` §3.8) |
@@ -50,10 +50,10 @@ Ngoài phạm vi:
 
 ### US-MAP-01 — Bong bóng bản đồ kéo thả và tự mờ nhẹ tại chỗ
 
-1. Bong bóng bản đồ hiển thị dưới dạng nút tròn dùng icon bản đồ do chủ dự án cung cấp (`assets/icons/map-bubble-icon.png`) trên các màn du khách M01/M02.
+1. Bong bóng bản đồ hiển thị dưới dạng nút tròn dùng icon bản đồ do chủ dự án cung cấp (`assets/icons/map-bubble-icon.png`) trên các màn du khách M01/M02; vị trí xuất hiện lần đầu ở **mép phải, chính giữa theo chiều dọc** (`yRatio = 0.5`, `OD-MAP-19`).
 2. Du khách có thể kéo thả bong bóng bằng một ngón tay trong vùng an toàn giữa thanh app trên và thanh tab dưới; khi thả tay, bong bóng tự hút vào mép trái hoặc phải gần nhất và lưu vị trí trên trình duyệt.
 3. Không có thao tác kéo để tắt hẳn bong bóng.
-4. Sau 3 giây không tương tác, bong bóng **đứng nguyên vị trí ở mép và mờ nhẹ tại chỗ** (giảm độ mờ `opacity` kèm bóng mờ nhẹ, không trượt núp nửa ra khỏi mép màn hình — `OD-MAP-12`).
+4. Sau 3 giây không tương tác, bong bóng **đứng nguyên vị trí ở mép và mờ mạnh tại chỗ** (`opacity` giảm sâu để tránh cản trở tầm nhìn, không trượt núp nửa ra khỏi mép màn hình — `OD-MAP-12`, `OD-MAP-19`).
 5. Khi đang ở trạng thái mờ tại chỗ:
    - Kéo (`> 8 px`) làm bong bóng sáng rõ hoàn toàn và di chuyển theo tay ngay.
    - Chạm (`≤ 8 px`): làm bong bóng sáng rõ và mở thẳng màn bản đồ (`OD-MAP-12`).
@@ -65,26 +65,26 @@ Ngoài phạm vi:
 1. Chạm mở bản đồ sẽ hiển thị bản đồ toàn màn hình phủ lên màn hiện tại.
 2. Bấm nút Đóng hoặc nút Back của điện thoại/trình duyệt sẽ đóng bản đồ và quay lại đúng màn cũ, giữ nguyên trạng thái trước đó.
 3. Bản đồ nền hiển thị khu vực VQG Cúc Phương với khung nhìn và `maxBounds` kẹp gọn trong phạm vi tile có dữ liệu để **không thừa khoảng trắng ở các mép màn hình điện thoại**, vẽ rõ đường viền Vườn, đường mòn và địa danh dễ đọc (`OD-MAP-13`).
-4. Hỗ trợ kéo 1 ngón, phóng to/thu nhỏ 2 ngón, chạm hai lần để phóng to, và xoay 2 ngón; không hiển thị nút `+/-`.
+4. Hỗ trợ kéo 1 ngón, phóng to/thu nhỏ 2 ngón và chạm hai lần để phóng to; không hiển thị nút `+/-`. **Khóa xoay bản đồ ở Toàn cảnh** để không lộ vùng trống ngoài rìa tile; chỉ cho phép xoay trong giới hạn an toàn (`±45°`) khi đang phóng/focus vào 1 điểm (`zoom ≥ 13.5` hoặc đang chọn điểm — `OD-MAP-16`).
 5. Phía trên bản đồ có thanh trạng thái GPS dạng viên thuốc nổi (`floating pill`) và ngay bên dưới là **thanh cuộn ngang chọn nhanh điểm dừng** (gồm nút Toàn cảnh + danh sách các điểm dừng có tọa độ; chạm vào một điểm dừng sẽ phóng bản đồ tới điểm đó và mở thẻ chi tiết — `OD-MAP-14`). Góc phải dưới có 3 nút điều khiển: **La bàn** (chỉ hiện khi bản đồ đã xoay khỏi hướng Bắc; chạm để quay về hướng Bắc), **Vị trí của tôi**, và **Toàn cảnh** (thu về khung toàn Vườn).
 6. Nhãn điểm, thanh chọn nhanh, bottom sheet chi tiết và giao diện bản đồ hiển thị theo `LanguagePreference` hiện hành (hoặc quy tắc ngôn ngữ thiết bị của `spec-M02` BR-M02-024 khi mở từ link QR chưa có preference).
 7. Hiển thị dòng ghi nguồn dữ liệu `"© OpenStreetMap"` cỡ nhỏ ở góc màn hình.
 
 ### US-MAP-03 — Điểm dừng tĩnh, thẻ chi tiết song ngữ & đồng bộ lượt quét QR một lần
 
-1. Bản đồ luôn hiển thị cố định toàn bộ điểm dừng có tọa độ trong danh sách tĩnh §5.3 dưới dạng **marker pin ảnh đại diện** (lấy từ ảnh QR gắn tĩnh của điểm dừng đó; điểm chưa gắn ảnh tạm hiển thị chấm tròn icon lá) kèm nhãn tên gọn gàng (không đánh số thứ tự; khi thu nhỏ tránh chồng chữ gây rối — `OD-MAP-15`).
-2. Khi có phiên `DANG_DIEN_RA`, bản đồ đọc danh sách lượt ghé `CheckpointVisit` (read-only) và khớp với danh sách tĩnh theo **mã điểm dừng `checkpointId`** (mã ổn định của thư viện điểm dừng M03, không đổi khi quản trị viên đổi tên điểm dừng).
-3. Điểm dừng đã có lượt ghé được hiển thị nổi bật (đổi màu viền/nền, dấu tích và quầng sáng nhẹ).
-4. **Hiệu ứng điểm mới (chỉ 1 lần cho mỗi điểm dừng):** Khi một điểm dừng lần đầu tiên được ghi nhận lượt ghé trong phiên hiện tại (tức là ở mã QR bất kỳ đầu tiên của điểm dừng đó):
+1. Bản đồ luôn hiển thị cố định toàn bộ điểm dừng có tọa độ trong danh sách tĩnh §5.3 dưới dạng **marker pin ảnh đại diện** neo đúng mũi nhọn xuống tọa độ (`anchor: 'bottom'`; điểm chưa có ảnh tạm hiển thị chấm tròn icon lá) kèm nhãn tên nằm tách hẳn bên dưới mũi nhọn (thẻ pill nổi bật khi phóng gần/chọn điểm, tránh đè lên pin — `OD-MAP-15`, `OD-MAP-19`).
+2. Khi có phiên `DANG_DIEN_RA`, bản đồ đọc danh sách lượt ghé `CheckpointVisit` (read-only) và khớp với danh sách tĩnh theo **mã điểm dừng `checkpointId`** (mã ổn định của thư viện điểm dừng M03, không đổi khi quản trị viên đổi tên điểm dừng). Khi du khách **quét tự do không theo tuyến**, Park Map ghi nhận cục bộ `checkpointId` vào kho UI riêng của bản đồ (`localStorage`, hoàn toàn tách khỏi 3 store M02 và không đồng bộ về M03) để vẫn sáng điểm & kích hoạt hiệu ứng trên bản đồ (`OD-MAP-18`).
+3. Điểm dừng đã có lượt ghé được hiển thị nổi bật kiểu **gamification** (huy hiệu viền vàng–xanh, dấu tích/ngôi sao, hào quang và huy hiệu đếm tiến độ khám phá `X/15` — `OD-MAP-17`).
+4. **Hiệu ứng điểm mới (chỉ 1 lần cho mỗi điểm dừng):** Khi một điểm dừng lần đầu tiên được ghi nhận lượt ghé (tức là ở mã QR bất kỳ đầu tiên của điểm dừng đó):
    - Bong bóng bản đồ hiện 1 chấm báo nhỏ (biến mất khi du khách mở bản đồ).
-   - Khi mở bản đồ, điểm dừng mới phát sóng lan 2–3 nhịp rồi dừng. Nếu du khách quét liên tiếp nhiều điểm dừng mới trước khi mở bản đồ, toàn bộ các điểm mới chưa xem đều phát sóng 1 lần cùng lúc rồi được đánh dấu đã xem.
-   - Quét thêm mã QR khác cùng điểm dừng đó (hoặc quét lại mã cũ) **không** bật lại chấm báo và **không** chạy lại sóng; điểm giữ nguyên trạng thái đã sáng.
-5. Nếu công tắc "Hiệu ứng chuyển động" tắt hoặc thiết bị bật giảm chuyển động, chấm chỉ đổi màu/sáng, không chạy hiệu ứng sóng.
+   - Khi mở bản đồ, điểm dừng mới chạy hiệu ứng mở khóa gamification (marker nảy nhẹ + sóng kép + tia sáng bung tỏa 1 lần rồi dừng). Nếu du khách quét liên tiếp nhiều điểm dừng mới trước khi mở bản đồ, toàn bộ các điểm mới chưa xem đều chạy hiệu ứng 1 lần cùng lúc rồi được đánh dấu đã xem.
+   - Quét thêm mã QR khác cùng điểm dừng đó (hoặc quét lại mã cũ) **không** bật lại chấm báo và **không** chạy lại hiệu ứng; điểm giữ nguyên trạng thái đã chinh phục.
+5. Nếu công tắc "Hiệu ứng chuyển động" tắt hoặc thiết bị bật giảm chuyển động, chấm chỉ đổi màu/huy hiệu, không chạy hiệu ứng sóng/bung tia.
 6. Chạm vào một điểm dừng trên bản đồ (hoặc chọn trên thanh cuộn ngang ở đầu màn hình) sẽ phóng tới điểm đó (căn marker lên nửa trên để không bị che) và mở **bottom sheet chi tiết** ở đáy màn hình (đóng bằng thao tác **vuốt xuống** giống Google Maps, chạm nền bản đồ hoặc phím `Esc`, không dùng nút dấu `×`):
-   - Luôn hiển thị: tên điểm dừng (VI/EN), trạng thái `"Đã quét QR"` khi điểm đã quét (ẩn khi chưa quét, không ghi `"đã đến"`), và khoảng cách đường chim bay ước tính nếu GPS đang bật.
+   - Luôn hiển thị: tên điểm dừng (VI/EN) và huy hiệu `"Đã quét QR"` khi điểm đã quét (ẩn khi chưa quét, không ghi `"đã đến"`, **không hiển thị dòng khoảng cách ước tính `"Approx. ... away"`** — `OD-MAP-17`).
    - Toàn bộ 15 điểm dừng có tọa độ có dữ liệu tĩnh song ngữ VI/EN (`OD-MAP-15`): hiển thị nhãn phân loại, giờ mở cửa, 1 hàng chip hoạt động nổi bật, thư viện ảnh lướt ngang kèm bộ đếm `1/N` (lấy tự động từ ảnh các QR của điểm dừng qua nguồn công khai khi online hoặc ảnh tĩnh gắn sẵn khi offline), đoạn mô tả giới thiệu song ngữ VI/EN, và lưới thông tin nhanh 2×2 (Thời điểm đẹp nhất, Độ khó, Vé/Ghi chú, Tiện ích — trường nào không có thì ẩn sạch, không hiện placeholder).
    - Không có nút mở màn thuyết minh live M02 của từng mã QR.
-7. Khi không có phiên đang chạy (chưa bắt đầu, khách tự do, hoặc phiên vừa tự đóng sau 24 giờ theo `BR-M02-022`), mọi điểm ở trạng thái thường.
+7. Khi phiên vừa tự đóng sau 24 giờ (`BR-M02-022`), điểm của phiên cũ trở về trạng thái thường (trừ các điểm khách quét tự do được lưu riêng ở kho UI cục bộ của bản đồ).
 8. Nếu thiết bị không hỗ trợ WebGL hoặc không nạp được dữ liệu bản đồ, overlay hiển thị thông báo lỗi ngắn song ngữ (`MSG-MAP-014`) kèm nút Đóng; các màn M01/M02 vẫn hoạt động bình thường.
 
 ### US-MAP-04 — Định vị GPS cục bộ
@@ -215,7 +215,7 @@ Danh sách 17 điểm dừng thuộc 7 tuyến đang hoạt động (chủ dự 
 - **SC-MAP-001 (Offline):** Mở ứng dụng lần đầu có mạng, sau đó tắt mạng hoàn toàn: bong bóng vẫn mở được màn bản đồ, nền bản đồ vùng Cúc Phương, nhãn đường, mọi điểm dừng có tọa độ ở §5.3, ảnh đại diện/carousel gắn tĩnh, mô tả song ngữ và trạng thái đã quét hiển thị đầy đủ; 0 request ra domain bản đồ ngoài.
 - **SC-MAP-002 (Bong bóng mờ tại chỗ):** Sau 3 giây không thao tác, bong bóng đứng nguyên ở mép và giảm độ mờ (`opacity`) thay vì trượt núp nửa ra ngoài; khi kéo hoặc chạm thì sáng rõ lại ngay.
 - **SC-MAP-003 (Sóng 1 lần ở QR đầu tiên):** Quét QR #1 của điểm dừng A → hiện chấm báo → mở bản đồ thấy A sáng + sóng 1 lần + hết chấm báo; quét QR #2 của cùng điểm dừng A → không hiện chấm báo, không chạy lại sóng.
-- **SC-MAP-004 (GPS cục bộ):** Mặc định tắt; khi bật trong vùng Vườn hiện chấm xanh + khoảng cách ước tính; khi ở ngoài Vườn giữ khung Vườn + hiện thông báo ngoài khu vực; đóng bản đồ dừng `watchPosition`; không ghi tọa độ vào storage/log/Sentry.
+- **SC-MAP-004 (GPS cục bộ):** Mặc định tắt; khi bật trong vùng Vườn hiện chấm xanh + vòng sai số; khi ở ngoài Vườn giữ khung Vườn + hiện thông báo ngoài khu vực; đóng bản đồ dừng `watchPosition`; không ghi tọa độ vào storage/log/Sentry.
 - **SC-MAP-005 (Hiệu năng):** Thư viện bản đồ tách chunk lazy, không làm giảm điểm Lighthouse Mobile hiện có và không làm tăng CLS.
 - **SC-MAP-006 (Khung nhìn sạch & Bottom sheet song ngữ):** Trên màn điện thoại dọc (ví dụ `390 × 844`), mở Toàn cảnh không lộ khoảng trắng ngoài rìa tile ở cả 4 cạnh; bấm bất kỳ điểm dừng nào trên thanh cuộn ngang đều phóng tới đúng điểm đó và mở bottom sheet; chuyển ngôn ngữ VI ↔ EN cập nhật ngay tên điểm, thanh cuộn ngang, mô tả và lưới thông tin nhanh của các điểm đã có dữ liệu tĩnh (mẫu 3 điểm: Khu hồ Mạc, Động Người Xưa, Rừng nguyên sinh cây Đăng).
 
@@ -238,3 +238,7 @@ Danh sách 17 điểm dừng thuộc 7 tuyến đang hoạt động (chủ dự 
 | OD-MAP-13 | Khung bản đồ không khoảng trắng & độ nét (2026-12-15) | Kẹp khung nhìn/`maxBounds` gọn trong vùng tile có dữ liệu để màn điện thoại không thừa khoảng trắng; nâng độ tương phản màu, nét đường, cỡ chữ trong `style.json` và giới hạn mức overzoom hợp lý |
 | OD-MAP-14 | Thanh GPS nổi & thanh lướt chọn nhanh checkpoint (2026-12-15) | Chuyển dòng trạng thái GPS sang dạng viên thuốc nổi (`floating pill`) trên bản đồ; thêm thanh cuộn ngang liệt kê các điểm dừng để du khách lướt và chạm phóng thẳng tới điểm dừng đó |
 | OD-MAP-15 | Ảnh đại diện QR & mô tả cứng song ngữ (2026-12-15) | Gắn tĩnh ảnh lấy từ các QR của điểm dừng (nén `.webp` cho marker pin và carousel) cùng mô tả/tiện ích/thông tin nhanh song ngữ `{ vi, en }` ở frontend (không sửa DB/M03), hiển thị theo `LanguagePreference`; làm mẫu trước 3 điểm dừng (*Khu hồ Mạc*, *Động Người Xưa*, *Rừng nguyên sinh cây Đăng*) để thành viên cùng nhóm mở rộng cho các điểm còn lại theo cùng chuẩn |
+| OD-MAP-16 | Khóa xoay ở Toàn cảnh & giới hạn góc xoay (2026-12-16) | Khóa xoay bản đồ khi xem Toàn cảnh để không bao giờ lộ khoảng trắng ngoài rìa tile; chỉ bật xoay 2 ngón trong giới hạn an toàn `±45°` khi đang chọn 1 điểm hoặc zoom sâu `≥ 13.5` |
+| OD-MAP-17 | Gamification điểm đã quét & bỏ dòng khoảng cách ước tính (2026-12-16) | Nâng hiệu ứng điểm đã quét thành huy hiệu chinh phục (viền vàng–xanh, hào quang, sóng kép + tia sao mở khóa 1 lần, huy hiệu tiến độ `X/15`); bỏ dòng `"Approx. ... away"` / `"Cách ước tính ..."` khỏi Bottom Sheet |
+| OD-MAP-18 | Ghi nhận hiệu ứng điểm đã quét cho khách tự do (2026-12-16) | Khi khách quét QR tự do hợp lệ (không theo tuyến), lưu cục bộ `checkpointId` vào kho UI riêng của Park Map trong `localStorage` (`cpq.map.freeScans.v1`) để bản đồ vẫn hiện chấm báo, sáng huy hiệu và chạy hiệu ứng mở khóa 1 lần; tuyệt đối không ghi vào 3 store M02 và không đồng bộ về M03 (`BR-M02-012`) |
+| OD-MAP-19 | Bong bóng giữa mép phải, mờ sâu hơn & nhãn pill không đè pin (2026-12-16) | Vị trí đầu tiên của bong bóng ở mép phải, chính giữa dọc (`yRatio = 0.5`); trạng thái nghỉ sau 3s mờ sâu hơn (`opacity: 0.28`) để tránh cản tầm nhìn; pin ảnh neo mũi nhọn (`anchor: 'bottom'`) với nhãn thẻ pill đặt tách hẳn dưới mũi nhọn |

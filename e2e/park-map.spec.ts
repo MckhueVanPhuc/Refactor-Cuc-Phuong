@@ -180,14 +180,15 @@ test('SC-MAP-003 — QR đầu tiên của điểm: chấm báo → mở thấy 
 test.describe('SC-MAP-004 — GPS cục bộ', () => {
   test.use({ permissions: ['geolocation'], geolocation: { latitude: 20.346, longitude: 105.601, accuracy: 30 } });
 
-  test('mặc định tắt; trong Vườn có chấm xanh và khoảng cách ước tính; ra ngoài Vườn báo ngoài khu vực', async ({ page, context }) => {
+  test('mặc định tắt; trong Vườn có chấm xanh và không hiện dòng khoảng cách; ra ngoài Vườn báo ngoài khu vực', async ({ page, context }) => {
     await readyOnCatalog(page);
     await openMap(page);
     await expect(page.getByRole('status')).toHaveText('Vị trí đang tắt·Bật vị trí', { timeout: 20_000 });
     await page.getByRole('button', { name: 'Vị trí của tôi' }).click();
     await expect(page.getByRole('status')).toHaveText('Đang hiện vị trí của bạn');
     await page.getByRole('button', { name: /^Trung tâm Bống, / }).evaluate((element: HTMLElement) => element.click());
-    await expect(page.getByText(/^Cách ước tính \d/)).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Trung tâm Bống' })).toBeVisible();
+    await expect(page.getByText(/^Cách ước tính \d/)).toHaveCount(0);
     await context.setGeolocation({ latitude: 21.0285, longitude: 105.8542 });
     await expect(page.getByRole('status')).toHaveText('Bạn đang ở ngoài khu vực Vườn Quốc gia Cúc Phương');
   });

@@ -31,11 +31,9 @@ describe('MapPointCard', () => {
     expect(screen.queryByRole('button')).toBeNull();
   });
 
-  it('khoảng cách ước tính chỉ hiện khi có (GPS đang bật)', () => {
-    const { rerender } = render(<MapPointCard point={point} language="vi" visited={false} />);
-    expect(screen.queryByText(/Cách ước tính/)).toBeNull();
-    rerender(<MapPointCard point={point} language="vi" visited={false} distance="1,2 km" />);
-    expect(screen.getByText('Cách ước tính 1,2 km')).toBeTruthy();
+  it('không hiển thị dòng khoảng cách ước tính "Cách ước tính" / "Approx." (OD-MAP-17)', () => {
+    const { container } = render(<MapPointCard point={point} language="en" visited={false} />);
+    expect(container.textContent).not.toMatch(/Cách ước tính|Approx\./i);
   });
 
   it('điểm dừng mẫu có nội dung giới thiệu tĩnh: đổi song ngữ VI/EN theo ngôn ngữ chọn (OD-MAP-15)', () => {
@@ -97,10 +95,12 @@ describe('MapPointMarker', () => {
     expect(button.dataset['visited']).toBe('true');
   });
 
-  it('sóng chỉ có khi được yêu cầu', () => {
-    const { container, rerender } = marker({ visited: true, pulse: true });
+  it('sóng chỉ có khi được yêu cầu; nhãn pill nổi bật hiện khi phóng gần hoặc chọn điểm (OD-MAP-19)', () => {
+    const { container, rerender } = marker({ visited: true, pulse: true, showLabel: true });
     expect(container.querySelector('[data-pulse-ring]')).not.toBeNull();
+    expect(screen.getByText('Động Người Xưa')).toBeTruthy();
     rerender(<MapPointMarker point={point} language="vi" visited pulse={false} selected={false} onSelect={() => {}} />);
     expect(container.querySelector('[data-pulse-ring]')).toBeNull();
+    expect(screen.queryByText('Động Người Xưa')).toBeNull();
   });
 });

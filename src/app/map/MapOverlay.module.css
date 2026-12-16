@@ -22,12 +22,38 @@
   --focus-ring-color: var(--color-m01-amber);
 }
 
+.barTitleWrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
 .title {
   margin: 0;
   font-family: var(--font-serif);
   font-size: var(--font-size-section-title);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-heading);
+}
+
+.progressPill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--map-attribution-font-size);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-paper);
+  background: var(--map-progress-pill-bg);
+  border: var(--border-width-thin) solid var(--map-visited-pill-border);
+  border-radius: var(--map-chip-radius);
+}
+
+.progressIcon {
+  color: var(--map-point-visited-gold);
+  --icon-size: var(--space-3);
 }
 
 .close {
@@ -174,6 +200,7 @@
   box-sizing: border-box;
   box-shadow: var(--shadow-card);
   transform: rotate(-45deg);
+  transition: transform var(--duration-press) ease-out;
 }
 
 .pinImage {
@@ -186,12 +213,19 @@
 }
 
 .point[data-visited] .pinFrame {
+  background: var(--map-point-visited-gold);
   border-color: var(--map-point-visited-surface);
-  box-shadow: 0 0 0 var(--map-point-glow-size) var(--map-point-glow);
+  box-shadow:
+    0 0 0 var(--border-width-thick) var(--map-point-visited-gold),
+    0 0 0 var(--map-point-glow-size) var(--map-point-glow);
 }
 
 .point[data-selected] .pinFrame {
-  transform: rotate(-45deg) scale(1.2);
+  transform: rotate(-45deg) scale(1.18);
+}
+
+.point[data-pulse] .pinFrame {
+  animation: map-pin-unlock var(--duration-map-point-pulse) cubic-bezier(0.22, 1.4, 0.36, 1) 1;
 }
 
 .pinVisitedBadge {
@@ -202,10 +236,11 @@
   place-items: center;
   width: var(--map-pin-badge-size);
   height: var(--map-pin-badge-size);
-  color: var(--map-point-visited-icon-color);
-  background: var(--map-point-visited-surface);
+  color: var(--color-m01-deep);
+  background: var(--map-point-visited-gold);
   border: var(--border-width-thin) solid var(--color-white);
   border-radius: 50%;
+  box-shadow: var(--shadow-card);
   transform: rotate(45deg);
 }
 
@@ -214,14 +249,52 @@
 }
 
 .point[data-visited] .pointDot {
-  color: var(--map-point-visited-icon-color);
+  color: var(--map-point-visited-gold);
   background: var(--map-point-visited-surface);
-  border-color: var(--map-point-visited-surface);
+  border-color: var(--map-point-visited-gold);
   box-shadow: 0 0 0 var(--map-point-glow-size) var(--map-point-glow);
+}
+
+.point[data-pulse] .pointDot {
+  animation: map-dot-unlock var(--duration-map-point-pulse) cubic-bezier(0.22, 1.4, 0.36, 1) 1;
 }
 
 .point[data-selected] .pointDot {
   transform: scale(1.15);
+}
+
+/* Nhãn tên dạng thẻ pill đặt tách hẳn bên dưới mũi nhọn pin — không bao giờ đè lên pin (OD-MAP-19) */
+.pinLabel {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  left: 50%;
+  z-index: 2;
+  max-width: var(--map-label-max-width);
+  padding: var(--space-1) var(--space-2);
+  overflow: hidden;
+  font-size: var(--font-size-meta);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-heading);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-m01-deep);
+  background: var(--map-label-surface);
+  border: var(--border-width-thin) solid var(--map-label-border);
+  border-radius: var(--map-chip-radius);
+  box-shadow: var(--shadow-card);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.point[data-visited] .pinLabel {
+  background: var(--map-visited-pill-bg);
+  border-color: var(--map-visited-pill-border);
+}
+
+.point[data-selected] .pinLabel {
+  color: var(--color-paper);
+  background: var(--color-m01-forest);
+  border-color: var(--color-m01-forest);
 }
 
 .point:focus-visible {
@@ -230,7 +303,7 @@
   border-radius: 50%;
 }
 
-/* Sóng lan ở lần quét đầu tiên của điểm (US-MAP-03.4): hữu hạn 3 nhịp rồi dừng */
+/* Hiệu ứng mở khóa Gamification ở lần quét đầu tiên (OD-MAP-17): sóng kép + 6 tia sáng bung tỏa, chạy hữu hạn */
 .pointPulse {
   position: absolute;
   inset: 0;
@@ -239,6 +312,62 @@
   opacity: 0;
   pointer-events: none;
   animation: map-point-pulse var(--duration-map-point-pulse) ease-out var(--map-point-pulse-iterations);
+}
+
+.pointPulseOuter {
+  position: absolute;
+  inset: 0;
+  border: var(--border-width-thick) solid var(--map-point-visited-gold);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: map-point-pulse var(--duration-map-point-pulse) ease-out 240ms var(--map-point-pulse-iterations);
+}
+
+.pointSparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sparkleDot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--map-sparkle-size);
+  height: var(--map-sparkle-size);
+  margin: calc(var(--map-sparkle-size) * -0.5);
+  background: var(--map-point-visited-gold);
+  border-radius: 50%;
+  opacity: 0;
+  animation: map-sparkle-burst var(--duration-map-point-pulse) ease-out 1;
+}
+
+.sparkleDot[data-ray='0'] {
+  --ray-angle: 0deg;
+}
+
+.sparkleDot[data-ray='1'] {
+  --ray-angle: 60deg;
+  background: var(--color-m01-forest);
+}
+
+.sparkleDot[data-ray='2'] {
+  --ray-angle: 120deg;
+}
+
+.sparkleDot[data-ray='3'] {
+  --ray-angle: 180deg;
+  background: var(--color-m01-forest);
+}
+
+.sparkleDot[data-ray='4'] {
+  --ray-angle: 240deg;
+}
+
+.sparkleDot[data-ray='5'] {
+  --ray-angle: 300deg;
+  background: var(--color-m01-forest);
 }
 
 @keyframes map-point-pulse {
@@ -252,13 +381,60 @@
   }
 }
 
-/* Công tắc "Hiệu ứng chuyển động" tắt hoặc thiết bị giảm chuyển động: chỉ đổi màu/sáng, không sóng (US-MAP-03.5) */
-:root[data-motion='reduced'] .pointPulse {
+@keyframes map-sparkle-burst {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--ray-angle, 0deg)) translateY(0) scale(1);
+  }
+  70% {
+    opacity: 0.95;
+    transform: rotate(var(--ray-angle, 0deg)) translateY(calc(var(--map-sparkle-distance) * -1)) scale(1.25);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--ray-angle, 0deg)) translateY(calc(var(--map-sparkle-distance) * -1.25)) scale(0.4);
+  }
+}
+
+@keyframes map-pin-unlock {
+  0% {
+    transform: rotate(-45deg) scale(0.85);
+  }
+  45% {
+    transform: rotate(-45deg) scale(1.28);
+  }
+  100% {
+    transform: rotate(-45deg) scale(1);
+  }
+}
+
+@keyframes map-dot-unlock {
+  0% {
+    transform: scale(0.85);
+  }
+  45% {
+    transform: scale(1.3);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Công tắc "Hiệu ứng chuyển động" tắt hoặc thiết bị giảm chuyển động: chỉ đổi huy hiệu, không sóng/bung tia */
+:root[data-motion='reduced'] .pointPulse,
+:root[data-motion='reduced'] .pointPulseOuter,
+:root[data-motion='reduced'] .sparkleDot,
+:root[data-motion='reduced'] .pinFrame,
+:root[data-motion='reduced'] .pointDot {
   animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pointPulse {
+  .pointPulse,
+  .pointPulseOuter,
+  .sparkleDot,
+  .pinFrame,
+  .pointDot {
     animation: none;
   }
 }
@@ -366,12 +542,18 @@
 }
 
 .cardStatus[data-visited] {
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-m01-forest);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--map-attribution-font-size);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-m01-deep);
+  background: var(--map-visited-pill-bg);
+  border: var(--border-width-thin) solid var(--map-visited-pill-border);
+  border-radius: var(--map-chip-radius);
 }
 
 .cardStatusIcon {
-  --icon-size: var(--space-4);
+  color: var(--map-point-visited-gold);
+  --icon-size: var(--space-3);
 }
 
 .cardDistance {

@@ -1,6 +1,7 @@
 // Thanh cuộn ngang chọn nhanh điểm dừng ở đầu màn bản đồ (spec-Map v1.2 US-MAP-02.5, OD-MAP-14; refactor-plan R10).
 // Chip đầu là "Tất cả" / "All" (thu về Toàn cảnh + đóng sheet); theo sau là 3 điểm mẫu rồi các điểm còn lại có tọa độ.
 import { FEATURED_CHECKPOINT_IDS, type MapLanguage, type MappedParkCheckpoint } from '../../shared/map/index';
+import { TintIcon } from '../../shared/ui/Icon';
 import { mapMessages } from './i18n';
 import styles from './MapCheckpointBar.module.css';
 
@@ -54,6 +55,7 @@ export function MapCheckpointBar({ points, language, selectedId, visited, onSele
             data-visited={isVisited ? 'true' : undefined}
             onClick={() => onSelectPoint(point)}
           >
+            {isVisited && <TintIcon name="star" className={styles.chipVisitedIcon} />}
             {point.name[language]}
           </button>
         );

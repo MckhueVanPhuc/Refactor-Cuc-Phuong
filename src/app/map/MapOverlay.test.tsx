@@ -150,13 +150,14 @@ describe('MapOverlay — điểm dừng (US-MAP-03)', () => {
     expect(screen.queryByRole('button', { name: /^Vách đá hóa thạch/ })).toBeNull();
   });
 
-  it('điểm có lượt ghé sáng lên; điểm mới chạy sóng', () => {
+  it('điểm có lượt ghé sáng lên; điểm mới chạy sóng; hiện tiến độ khám phá X/15 (OD-MAP-17)', () => {
     renderWith([CAVE, TREE], [TREE]);
     const cave = screen.getByRole('button', { name: 'Động Người Xưa, Đã quét QR' });
     const tree = screen.getByRole('button', { name: 'Cây Chò ngàn năm, Đã quét QR' });
     expect(cave.dataset['visited']).toBe('true');
     expect(cave.querySelector('[data-pulse-ring]')).toBeNull();
     expect(tree.querySelector('[data-pulse-ring]')).not.toBeNull();
+    expect(screen.getByLabelText('Đã khám phá 2/15 điểm dừng')).toBeTruthy();
   });
 
   it('chạm điểm mở thẻ; chạm nền bản đồ đóng thẻ', () => {
@@ -206,7 +207,7 @@ describe('MapOverlay — GPS cục bộ (T042; US-MAP-04, SC-MAP-004)', () => {
     expect(canvas.props!.user).toBeNull();
   });
 
-  it('bật vị trí trong Vườn: đang định vị → chấm xanh + khoảng cách ước tính trong thẻ', () => {
+  it('bật vị trí trong Vườn: đang định vị → chấm xanh và không hiện dòng khoảng cách trong thẻ (OD-MAP-17)', () => {
     renderOverlay();
     ready();
     fireEvent.click(screen.getByRole('button', { name: 'Bật vị trí' }));
@@ -215,7 +216,7 @@ describe('MapOverlay — GPS cục bộ (T042; US-MAP-04, SC-MAP-004)', () => {
     expect(screen.getByRole('status').textContent).toBe('Đang hiện vị trí của bạn');
     expect(canvas.props!.user).toEqual({ position: { lat: 20.25, lng: 105.715 }, accuracy: 15 });
     fireEvent.click(screen.getByRole('button', { name: 'Động Người Xưa, Chưa quét' }));
-    expect(screen.getByText(/^Cách ước tính \d/)).toBeTruthy();
+    expect(screen.queryByText(/^Cách ước tính \d/)).toBeNull();
   });
 
   it('"Vị trí của tôi" bay tới vị trí khi trong Vườn', () => {

@@ -13,6 +13,7 @@ import {
   markPointsSeen,
   matchVisitedPointIds,
   unseenPointIds,
+  useFreeMapScans,
   useMapHidden,
   warnUnknownCheckpoints,
 } from '../../shared/map/index';
@@ -26,15 +27,27 @@ import { useBackCloses } from './useBackCloses';
 const MAPPED_IDS: ReadonlySet<string> = new Set(MAPPED_CHECKPOINTS.map((point) => point.checkpointId));
 const NONE: readonly string[] = [];
 
-/** Lượt ghé của phiên đang chạy, đã khớp danh sách tĩnh. Không có phiên (hoặc phiên vừa tự đóng) thì rỗng. */
+const FREE_SCOPE = 'free';
+
+/**
+ * Lượt ghé để hiển thị trên bản đồ: ưu tiên phiên M02 đang chạy; nếu không có phiên (khách tự do), dùng kho UI cục bộ
+ * của các lần quét QR tự do hợp lệ (OD-MAP-18).
+ */
 function useVisitedPoints() {
   const running = useRunningSession();
   const sessionId = running.status === 'ready' ? running.value?.sessionId : undefined;
   const visits = useSessionVisits(sessionId);
-  const key = sessionId && visits.status === 'ready' ? visits.value.map((visit) => visit.checkpointId).join('\n') : '';
+  const freeScans = useFreeMapScans();
+  const rawIds = sessionId
+    ? visits.status === 'ready'
+      ? visits.value.map((visit) => visit.checkpointId)
+      : NONE
+    : freeScans;
+  const key = rawIds.join('\n');
   const match = useMemo(() => matchVisitedPointIds(key ? key.split('\n') : NONE), [key]);
   useEffect(() => warnUnknownCheckpoints(match.unknown), [match]);
-  return { sessionId, visited: match.visited };
+  const scopeId = sessionId ?? (freeScans.length > 0 ? FREE_SCOPE : undefined);
+  return { scopeId, visited: match.visited };
 }
 
 export function ParkMapHost({ pathname }: { pathname: string }) {
@@ -47,21 +60,21 @@ export function ParkMapHost({ pathname }: { pathname: string }) {
   const [returnFocus, setReturnFocus] = useState(false);
   const messages = mapMessages(language);
 
-  const { sessionId, visited } = useVisitedPoints();
+  const { scopeId, visited } = useVisitedPoints();
   // Đổi sau mỗi lần đánh dấu đã xem để tính lại điểm chưa xem (tập đã xem nằm ngoài React)
   const [seenVersion, setSeenVersion] = useState(0);
   const unseen = useMemo(
-    () => (sessionId ? unseenPointIds(sessionId, visited.filter((id) => MAPPED_IDS.has(id))) : NONE),
+    () => (scopeId ? unseenPointIds(scopeId, visited.filter((id) => MAPPED_IDS.has(id))) : NONE),
     // seenVersion không dùng trong thân hàm: chỉ báo tập đã xem vừa đổi
-    [sessionId, visited, seenVersion],
+    [scopeId, visited, seenVersion],
   );
   // Điểm chạy sóng của lần mở này: chốt lúc mở, rồi đánh dấu đã xem để lần mở sau không chạy lại
   const [pulseIds, setPulseIds] = useState<readonly string[]>(NONE);
 
   const openMap = () => {
     setPulseIds(unseen);
-    if (sessionId && unseen.length > 0) {
-      markPointsSeen(sessionId, unseen);
+    if (scopeId && unseen.length > 0) {
+      markPointsSeen(scopeId, unseen);
       setSeenVersion((version) => version + 1);
     }
     setReturnFocus(false);

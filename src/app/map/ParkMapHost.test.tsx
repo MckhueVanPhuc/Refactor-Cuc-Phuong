@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { writeLanguagePreference } from '../../modules/m01/storage/languageWriter';
 import { checkpointVisitsTable, playSessionsTable } from '../../modules/m02/storage/tables';
-import { holdMapHidden } from '../../shared/map/index';
+import { holdMapHidden, recordMapFreeScan, resetFreeMapScansForTest } from '../../shared/map/index';
 import { resetSeenVisitsForTest } from '../../shared/map/seenVisits';
 import { resetMapHiddenForTest } from '../../shared/map/visibility';
 import { MapBoundary } from './MapBoundary';
@@ -27,6 +27,7 @@ vi.mock('./useCheckpointQrPhotos', () => ({
 afterEach(() => {
   resetMapHiddenForTest();
   resetSeenVisitsForTest();
+  resetFreeMapScansForTest();
   localStorage.clear();
 });
 
@@ -206,6 +207,23 @@ describe('ParkMapHost — lượt ghé M02, chấm báo và sóng 1 lần (T036;
     await open();
     expect(point('Động Người Xưa').dataset['visited']).toBeUndefined();
     expect(badge()).toBeNull();
+  });
+
+  it('khách tự do quét QR (không theo tuyến) vẫn bật chấm báo, sáng huy hiệu và chạy sóng 1 lần (OD-MAP-18)', async () => {
+    await act(async () => writeLanguagePreference('vi'));
+    render(<ParkMapHost pathname="/" />);
+    await screen.findByRole('button', { name: 'Mở bản đồ' });
+    expect(badge()).toBeNull();
+    act(() => recordMapFreeScan(CAVE));
+    await waitFor(() => expect(badge()).not.toBeNull());
+    await open();
+    expect(point('Động Người Xưa').dataset['visited']).toBe('true');
+    expect(point('Động Người Xưa').querySelector('[data-pulse-ring]')).not.toBeNull();
+    await close();
+    expect(badge()).toBeNull();
+    await open();
+    expect(point('Động Người Xưa').dataset['visited']).toBe('true');
+    expect(point('Động Người Xưa').querySelector('[data-pulse-ring]')).toBeNull();
   });
 
   it('mã điểm lạ (không có trong danh sách tĩnh) không sáng, không chấm báo, cảnh báo ở bản build thử', async () => {

@@ -13,8 +13,8 @@ const production = (files: Record<string, string>, prefix: string) =>
 const files = [...production(shared, 'shared/map/'), ...production(host, 'app/map/')];
 const importsOf = (source: string) => [...source.matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g)].map((m) => m[1]!);
 
-// Chỉ hai file lưu trạng thái giao diện (vị trí bong bóng, tập điểm đã xem) được chạm localStorage (research R-08)
-const LOCAL_STORAGE_ALLOWED = new Set(['shared/map/seenVisits.ts', 'shared/map/fabStorage.ts']);
+// Chỉ ba file lưu trạng thái giao diện (vị trí bong bóng, tập điểm đã xem, điểm quét tự do cục bộ) chạm localStorage
+const LOCAL_STORAGE_ALLOWED = new Set(['shared/map/seenVisits.ts', 'shared/map/fabStorage.ts', 'shared/map/freeScans.ts']);
 // Chỉ nguồn PMTiles tải file bản đồ tĩnh `/assets/map/...` (research R-02)
 const FETCH_ALLOWED = new Set(['shared/map/pmtilesSource.ts']);
 
