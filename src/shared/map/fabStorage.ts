@@ -5,8 +5,8 @@
 export type FabSide = 'left' | 'right';
 export type FabPosition = { side: FabSide; yRatio: number };
 
-export const FAB_POSITION_KEY = 'cpq.map.fab.v1';
-export const DEFAULT_FAB_POSITION: FabPosition = { side: 'right', yRatio: 0.7 };
+export const FAB_POSITION_KEY = 'cpq.map.fab.v2';
+export const DEFAULT_FAB_POSITION: FabPosition = { side: 'right', yRatio: 0.5 };
 
 export function clampYRatio(value: number): number {
   if (!Number.isFinite(value)) return DEFAULT_FAB_POSITION.yRatio;

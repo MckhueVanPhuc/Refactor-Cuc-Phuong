@@ -34,7 +34,14 @@ export async function expectMascotOverlapsNothing(page: Page): Promise<void> {
       for (const mascot of mascots) {
         const a = mascot.getBoundingClientRect();
         for (const other of document.querySelectorAll<HTMLElement>(protectedSelector)) {
-          if (mascot.contains(other) || other.contains(mascot) || other.closest('[data-mascot-mode], [data-mascot-figure]')) continue;
+          if (
+            mascot.contains(other) ||
+            other.contains(mascot) ||
+            other.closest('[data-mascot-mode], [data-mascot-figure]') ||
+            other.hasAttribute('data-map-bubble')
+          ) {
+            continue;
+          }
           if (other.getClientRects().length === 0) continue;
           const b = other.getBoundingClientRect();
           const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);

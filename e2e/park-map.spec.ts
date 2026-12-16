@@ -78,6 +78,7 @@ test('SC-MAP-001 — offline: mở bản đồ từ precache, đủ 15 điểm d
   await page.goto('/');
   await chooseLanguage(page);
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await page.waitForLoadState('networkidle');
 
   await context.setOffline(true);
   // Bỏ ghi nhận request giả lập Data API của lần mở có mạng: từ đây mọi request ra ngoài đều là lỗi
@@ -180,14 +181,15 @@ test('SC-MAP-003 — QR đầu tiên của điểm: chấm báo → mở thấy 
 test.describe('SC-MAP-004 — GPS cục bộ', () => {
   test.use({ permissions: ['geolocation'], geolocation: { latitude: 20.346, longitude: 105.601, accuracy: 30 } });
 
-  test('mặc định tắt; trong Vườn có chấm xanh và khoảng cách ước tính; ra ngoài Vườn báo ngoài khu vực', async ({ page, context }) => {
+  test('mặc định tắt; trong Vườn có chấm xanh và không hiện dòng khoảng cách; ra ngoài Vườn báo ngoài khu vực', async ({ page, context }) => {
     await readyOnCatalog(page);
     await openMap(page);
     await expect(page.getByRole('status')).toHaveText('Vị trí đang tắt·Bật vị trí', { timeout: 20_000 });
     await page.getByRole('button', { name: 'Vị trí của tôi' }).click();
     await expect(page.getByRole('status')).toHaveText('Đang hiện vị trí của bạn');
     await page.getByRole('button', { name: /^Trung tâm Bống, / }).evaluate((element: HTMLElement) => element.click());
-    await expect(page.getByText(/^Cách ước tính \d/)).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Trung tâm Bống' })).toBeVisible();
+    await expect(page.getByText(/^Cách ước tính \d/)).toHaveCount(0);
     await context.setGeolocation({ latitude: 21.0285, longitude: 105.8542 });
     await expect(page.getByRole('status')).toHaveText('Bạn đang ở ngoài khu vực Vườn Quốc gia Cúc Phương');
   });

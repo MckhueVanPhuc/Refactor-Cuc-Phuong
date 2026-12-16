@@ -26,6 +26,7 @@ export type MapMessages = {
   /** MSG-MAP-015 */ difficulty: string;
   /** MSG-MAP-015 */ ticket: string;
   /** MSG-MAP-015 */ facilities: string;
+  /** OD-MAP-17 */ discoveredProgress: (visited: number, total: number) => string;
 };
 
 const MESSAGES: Record<MapLanguage, MapMessages> = {
@@ -54,6 +55,7 @@ const MESSAGES: Record<MapLanguage, MapMessages> = {
     difficulty: 'Độ khó',
     ticket: 'Vé tham quan',
     facilities: 'Tiện ích',
+    discoveredProgress: (visited, total) => `Đã khám phá ${visited}/${total} điểm dừng`,
   },
   en: {
     openMap: 'Open map',
@@ -80,6 +82,7 @@ const MESSAGES: Record<MapLanguage, MapMessages> = {
     difficulty: 'Difficulty',
     ticket: 'Ticket',
     facilities: 'Facilities',
+    discoveredProgress: (visited, total) => `${visited}/${total} stops discovered`,
   },
 };
 

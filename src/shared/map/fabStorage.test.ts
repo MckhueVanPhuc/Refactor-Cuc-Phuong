@@ -8,9 +8,9 @@ afterEach(() => {
 });
 
 describe('fabStorage', () => {
-  it('mặc định ở mép phải khi chưa lưu gì', () => {
+  it('mặc định ở mép phải, chính giữa theo chiều dọc khi chưa lưu gì (OD-MAP-19)', () => {
     expect(readFabPosition()).toEqual(DEFAULT_FAB_POSITION);
-    expect(DEFAULT_FAB_POSITION.side).toBe('right');
+    expect(DEFAULT_FAB_POSITION).toEqual({ side: 'right', yRatio: 0.5 });
   });
 
   it('lưu rồi đọc lại đúng mép và tỷ lệ độ cao', () => {

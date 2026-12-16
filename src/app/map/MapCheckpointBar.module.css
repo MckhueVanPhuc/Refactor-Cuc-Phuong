@@ -19,6 +19,7 @@
   flex: none;
   display: inline-flex;
   align-items: center;
+  gap: var(--space-1);
   height: var(--map-chip-height);
   padding: 0 var(--space-4);
   font-size: var(--font-size-meta);
@@ -34,6 +35,16 @@
   transition:
     background var(--duration-press) ease-out,
     color var(--duration-press) ease-out;
+}
+
+.chip[data-visited] {
+  border-color: var(--map-visited-pill-border);
+}
+
+.chipVisitedIcon {
+  flex: none;
+  color: var(--map-point-visited-gold);
+  --icon-size: var(--space-4);
 }
 
 .chip[data-active] {

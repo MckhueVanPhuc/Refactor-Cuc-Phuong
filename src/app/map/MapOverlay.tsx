@@ -2,7 +2,7 @@
 // `map`. Lớp phủ modal render vào body, khóa phần còn lại của app (`inert`) và giữ nguyên màn bên dưới.
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { formatApproxDistance, haversineMeters, MAPPED_CHECKPOINTS, type MapLanguage, type MappedParkCheckpoint } from '../../shared/map/index';
+import { MAPPED_CHECKPOINTS, type MapLanguage, type MappedParkCheckpoint } from '../../shared/map/index';
 import { TintIcon } from '../../shared/ui/Icon';
 import { mapMessages, type MapMessages } from './i18n';
 import { MapCanvas, type MapCanvasHandle } from './MapCanvas';
@@ -48,9 +48,11 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds }: Props) {
   const closeButton = useRef<HTMLButtonElement>(null);
   const [handle, setHandle] = useState<MapCanvasHandle | null>(null);
   const [bearing, setBearing] = useState(0);
+  const [showPillLabels, setShowPillLabels] = useState(false);
   const [failed, setFailed] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const visited = new Set(visitedIds);
+  const visitedCount = MAPPED_CHECKPOINTS.filter((point) => visited.has(point.checkpointId)).length;
   const pulsing = new Set(pulseIds);
   const selected = MAPPED_CHECKPOINTS.find((point) => point.checkpointId === selectedId) ?? null;
   const qrPhotos = useCheckpointQrPhotos();
@@ -91,11 +93,6 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds }: Props) {
     gps.enable();
   }
 
-  const distance =
-    selected && gps.state.status === 'on'
-      ? formatApproxDistance(haversineMeters(gps.state.position, selected.position), language)
-      : undefined;
-
   useEffect(() => {
     const root = document.getElementById(APP_ROOT);
     root?.setAttribute('inert', '');
@@ -130,9 +127,19 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds }: Props) {
   return createPortal(
     <div ref={dialog} className={styles.overlay} role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={onKeyDown}>
       <header className={styles.bar}>
-        <h2 id={titleId} className={styles.title}>
-          {messages.title}
-        </h2>
+        <div className={styles.barTitleWrap}>
+          <h2 id={titleId} className={styles.title}>
+            {messages.title}
+          </h2>
+          {visitedCount > 0 && (
+            <span className={styles.progressPill} aria-label={messages.discoveredProgress(visitedCount, MAPPED_CHECKPOINTS.length)}>
+              <TintIcon name="star" className={styles.progressIcon} />
+              <span aria-hidden="true">
+                {visitedCount}/{MAPPED_CHECKPOINTS.length}
+              </span>
+            </span>
+          )}
+        </div>
         <button ref={closeButton} type="button" className={styles.close} aria-label={messages.closeMap} onClick={onClose}>
           <TintIcon name="close" className={styles.closeIcon} />
         </button>
@@ -146,6 +153,7 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds }: Props) {
           <MapCanvas
             points={MAPPED_CHECKPOINTS}
             language={language}
+            focusActive={selected !== null}
             user={user}
             renderPoint={(point) => (
               <MapPointMarker
@@ -154,12 +162,14 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds }: Props) {
                 visited={visited.has(point.checkpointId)}
                 pulse={pulsing.has(point.checkpointId)}
                 selected={point.checkpointId === selectedId}
+                showLabel={showPillLabels}
                 photoUrl={qrPhotos.get(point.checkpointId)?.[0]}
                 onSelect={selectPointById}
               />
             )}
             onReady={setHandle}
             onBearingChange={setBearing}
+            onPillLabelsChange={setShowPillLabels}
             onBackgroundClick={() => setSelectedId(null)}
             onError={() => setFailed(true)}
           />
@@ -209,7 +219,6 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds }: Props) {
             point={selected}
             language={language}
             visited={visited.has(selected.checkpointId)}
-            distance={distance}
             qrImages={qrPhotos.get(selected.checkpointId)}
             onClose={() => setSelectedId(null)}
           />

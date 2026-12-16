@@ -17,8 +17,6 @@ type Props = {
   point: MappedParkCheckpoint;
   language: MapLanguage;
   visited: boolean;
-  /** Khoảng cách đã định dạng (formatApproxDistance); chỉ có khi GPS đang bật. */
-  distance?: string | undefined;
   /** Ảnh thực tế từ các QR của điểm dừng (đọc từ nguồn công khai khi online). */
   qrImages?: readonly string[] | undefined;
   /** Đóng sheet khi vuốt xuống. */
@@ -27,7 +25,7 @@ type Props = {
 
 type DragState = { pointerId: number; startY: number; sheetHeight: number; active: boolean };
 
-export function MapPointCard({ point, language, visited, distance, qrImages, onClose }: Props) {
+export function MapPointCard({ point, language, visited, qrImages, onClose }: Props) {
   const messages = mapMessages(language);
   const detail = getCheckpointDetail(point.checkpointId);
   const images = detail?.images && detail.images.length > 0 ? detail.images : qrImages;
@@ -129,7 +127,7 @@ export function MapPointCard({ point, language, visited, distance, qrImages, onC
               {detail?.category && <span className={styles.categoryPill}>{detail.category[language]}</span>}
               {visited && (
                 <p className={styles.cardStatus} data-visited="true">
-                  <TintIcon name="check" className={styles.cardStatusIcon} />
+                  <TintIcon name="star" className={styles.cardStatusIcon} />
                   {messages.scanned}
                 </p>
               )}
@@ -147,11 +145,9 @@ export function MapPointCard({ point, language, visited, distance, qrImages, onC
         onPointerCancel={(event) => endSwipe(event, true)}
       >
         <h3 className={styles.cardTitle}>{point.name[language]}</h3>
-        {(detail?.hours || distance) && (
+        {detail?.hours && (
           <p className={styles.cardSubline}>
-            {detail?.hours && <span>{detail.hours[language]}</span>}
-            {detail?.hours && distance && <span aria-hidden="true">·</span>}
-            {distance && <span className={styles.cardDistance}>{messages.approxDistance(distance)}</span>}
+            <span>{detail.hours[language]}</span>
           </p>
         )}
 

@@ -128,6 +128,7 @@ export function MapBubble({ label, badge, autoFocus = false, onOpen }: Props) {
         className={styles.bubble}
         style={style}
         aria-label={label}
+        data-map-bubble=""
         data-side={position.side}
         data-idle={idle && !dragging ? 'true' : undefined}
         data-dragging={dragging ? 'true' : undefined}

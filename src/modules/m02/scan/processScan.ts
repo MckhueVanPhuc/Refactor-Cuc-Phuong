@@ -1,6 +1,7 @@
 // Xử lý một lần quét (tasks T043; scan-resolution-contract §1–§3; research R-08), dùng chung cho trình quét trong app
 // và trang `/q/…`. Lượt ghé được commit TRƯỚC khi trả kết quả để điều hướng sang nội dung; lỗi hiển thị về sau không gỡ
 // nó (SC-M02-004). Kết quả chỉ sống trong router state, không lưu (data-model §6).
+import { recordMapFreeScan } from '../../../shared/map/index';
 import { lookupClient, type LookupClient } from '../api/lookupClient';
 import { autoEndForgottenSession } from '../session/autoEnd';
 import { getRunningSession } from '../storage/readers';
@@ -44,6 +45,9 @@ export async function processScan(qrIdentifier: string, origin: ScanOrigin, deps
     const recorded = await recordVisit(session.sessionId, resolution.recordVisitFor, qrIdentifier, now());
     visit = recorded.visit;
     visitCreated = recorded.created;
+  } else if (resolution.freeVisitor && resolution.display.kind === 'LIVE') {
+    // Khách tự do không ghi 3 store M02 (BR-M02-012), chỉ đánh dấu UI cục bộ cho Park Map (OD-MAP-18)
+    recordMapFreeScan(resolution.display.content.checkpointId);
   }
   const lastSequence = Math.max(...(session?.journeyCheckpoints.map((c) => c.sequence) ?? []));
   const finalCheckpoint = session?.journeyCheckpoints.find((c) => c.sequence === lastSequence);

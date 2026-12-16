@@ -194,17 +194,17 @@
 
   /* Park Map (spec-Map; specs/015-park-map research R-05, R-06). design-system chưa có mục riêng:
      dựng từ token sẵn có, không thêm màu mới */
-  /* Bong bóng: cỡ = vùng chạm CTA M01; nghỉ sau 3s mờ nhẹ tại chỗ (OD-MAP-12); chấm báo điểm mới ở góc */
+  /* Bong bóng: cỡ = vùng chạm CTA M01; nghỉ sau 3s mờ sâu tại chỗ tránh cản tầm nhìn (OD-MAP-12, OD-MAP-19) */
   --map-bubble-size: var(--touch-target-m01-primary);
   --map-bubble-icon-size: 24px;
   --map-bubble-edge-gap: var(--space-3);
-  --map-bubble-idle-opacity: 0.55;
-  --map-bubble-idle-shadow: 0 2px 6px color-mix(in srgb, var(--color-m01-deep) 16%, transparent);
+  --map-bubble-idle-opacity: 0.28;
+  --map-bubble-idle-shadow: 0 1px 4px color-mix(in srgb, var(--color-m01-deep) 6%, transparent);
   --map-bubble-badge-size: 12px;
   --map-bubble-surface: var(--color-m01-forest);
   --map-bubble-icon-color: var(--color-paper);
   --map-bubble-badge-color: var(--color-m01-amber);
-  --map-bubble-shadow: var(--shadow-card);
+  --map-bubble-shadow: 0 2px 8px color-mix(in srgb, var(--color-m01-deep) 14%, transparent);
   --map-bubble-shadow-drag: var(--shadow-modal);
   /* Viền giấy: nổi trên nền sáng M01 lẫn nền rừng tối của M02 */
   --map-bubble-ring: var(--color-paper);
@@ -212,22 +212,32 @@
      vùng an toàn của thiết bị cộng thêm ở MapBubble.module.css */
   --map-bubble-zone-top: calc(var(--touch-target) + var(--space-3) * 3);
   --map-bubble-zone-bottom: calc(var(--tab-bar-height) + var(--space-3) + var(--space-4));
-  /* Chấm điểm dừng & marker ảnh đại diện (OD-MAP-15): chưa quét / đã quét / quầng sáng và sóng ở lần quét đầu */
+  /* Chấm điểm dừng, marker ảnh đại diện, nhãn pill & hiệu ứng gamification (OD-MAP-15, OD-MAP-17, OD-MAP-19) */
   --map-point-size: 28px;
   --map-point-icon-size: 16px;
   --map-pin-size: 40px;
   --map-pin-selected-size: 56px;
-  --map-pin-badge-size: 16px;
-  --map-pin-badge-icon-size: 10px;
+  --map-pin-badge-size: 18px;
+  --map-pin-badge-icon-size: 11px;
   --map-point-surface: var(--color-white);
   --map-point-border: var(--color-m01-forest);
   --map-point-icon-color: var(--color-m01-forest);
   --map-point-visited-surface: var(--color-m01-forest);
   --map-point-visited-icon-color: var(--color-paper);
-  --map-point-glow: color-mix(in srgb, var(--color-m01-amber) 70%, transparent);
+  --map-point-visited-gold: var(--color-m01-amber);
+  --map-point-glow: color-mix(in srgb, var(--color-m01-amber) 72%, transparent);
+  --map-point-glow-emerald: color-mix(in srgb, var(--color-m01-forest) 45%, transparent);
   --map-point-glow-size: 6px;
-  --map-point-pulse-scale: 2.4;
+  --map-point-pulse-scale: 2.6;
   --map-point-pulse-iterations: 3;
+  --map-sparkle-size: 5px;
+  --map-sparkle-distance: 32px;
+  --map-label-surface: color-mix(in srgb, var(--color-white) 96%, transparent);
+  --map-label-border: color-mix(in srgb, var(--color-m01-forest) 24%, transparent);
+  --map-label-max-width: 148px;
+  --map-visited-pill-bg: color-mix(in srgb, var(--color-m01-amber) 18%, var(--color-white));
+  --map-visited-pill-border: color-mix(in srgb, var(--color-m01-amber) 60%, transparent);
+  --map-progress-pill-bg: color-mix(in srgb, var(--color-paper) 16%, transparent);
   /* Chấm GPS cục bộ và vòng sai số */
   --map-gps-dot-size: 16px;
   --map-gps-dot-color: var(--color-info);
