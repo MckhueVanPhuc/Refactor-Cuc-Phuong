@@ -83,10 +83,7 @@ const resolveTemplateUrl = (url: string) => (url.startsWith('/') ? `${window.loc
 
 function buildMapStyle(): StyleSpecification {
   const base = rawMapStyle as unknown as StyleSpecification;
-  return {
-    ...base,
-    glyphs: typeof base.glyphs === 'string' ? resolveTemplateUrl(base.glyphs) : base.glyphs,
-  };
+  return typeof base.glyphs === 'string' ? { ...base, glyphs: resolveTemplateUrl(base.glyphs) } : base;
 }
 
 export function MapCanvas({
