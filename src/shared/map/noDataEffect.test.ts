@@ -13,15 +13,17 @@ const production = (files: Record<string, string>, prefix: string) =>
 const files = [...production(shared, 'shared/map/'), ...production(host, 'app/map/')];
 const importsOf = (source: string) => [...source.matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g)].map((m) => m[1]!);
 
-// Chỉ ba file lưu trạng thái giao diện (vị trí bong bóng, tập điểm đã xem, điểm quét tự do cục bộ) chạm localStorage
-const LOCAL_STORAGE_ALLOWED = new Set(['shared/map/seenVisits.ts', 'shared/map/fabStorage.ts', 'shared/map/freeScans.ts']);
+// Chỉ các file lưu trạng thái giao diện (vị trí bong bóng, điểm đã xem, điểm quét cục bộ) và bảng mã QR công khai chạm localStorage
+const LOCAL_STORAGE_ALLOWED = new Set(['shared/map/seenVisits.ts', 'shared/map/fabStorage.ts', 'shared/map/freeScans.ts', 'shared/map/qrIndex.ts']);
+// Chỉ kho ảnh điểm dừng công khai dùng Cache Storage (OD-MAP-20); tọa độ GPS không bao giờ vào đây (kiểm ở SINK)
+const CACHE_STORAGE_ALLOWED = new Set(['app/map/photoStore.ts']);
 // Chỉ nguồn PMTiles tải file bản đồ tĩnh `/assets/map/...` (research R-02)
 const FETCH_ALLOWED = new Set(['shared/map/pmtilesSource.ts']);
 
-const FORBIDDEN_API = [/\bindexedDB\b/, /\bDexie\b/, /\.table\(/, /\.transaction\(/, /\bsessionStorage\b/, /\bsendBeacon\b/, /\bXMLHttpRequest\b/, /\bcaches\./];
+const FORBIDDEN_API = [/\bindexedDB\b/, /\bDexie\b/, /\.table\(/, /\.transaction\(/, /\bsessionStorage\b/, /\bsendBeacon\b/, /\bXMLHttpRequest\b/];
 const FORBIDDEN_IMPORT = [/shared\/db\//, /shared\/supabase\//, /shared\/observability\//, /@supabase\//, /@sentry\//, /app\/analytics\//, /@vercel\/analytics/, /@vercel\/speed-insights/, /modules\/m02\/storage\/(?!readers)/];
 const COORDINATE = /\b(coords|latitude|longitude|GeolocationPosition)\b/;
-const SINK = /\b(localStorage|sessionStorage|console\.|captureException|captureMessage|addBreadcrumb)\b/;
+const SINK = /\b(localStorage|sessionStorage|caches|console\.|captureException|captureMessage|addBreadcrumb)\b/;
 
 describe('Park Map chỉ đọc, không gửi tọa độ ra ngoài', () => {
   it('có mã nguồn để quét', () => {
@@ -42,7 +44,12 @@ describe('Park Map chỉ đọc, không gửi tọa độ ra ngoài', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('chỉ seenVisits.ts và fabStorage.ts dùng localStorage', () => {
+  it('chỉ photoStore.ts dùng Cache Storage', () => {
+    const offenders = files.filter(([path, source]) => /\bcaches\b/.test(source) && !CACHE_STORAGE_ALLOWED.has(path));
+    expect(offenders.map(([path]) => path)).toEqual([]);
+  });
+
+  it('chỉ các file trong danh sách cho phép dùng localStorage', () => {
     const offenders = files.filter(([path, source]) => /\blocalStorage\b/.test(source) && !LOCAL_STORAGE_ALLOWED.has(path));
     expect(offenders.map(([path]) => path)).toEqual([]);
   });

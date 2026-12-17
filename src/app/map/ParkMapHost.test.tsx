@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { writeLanguagePreference } from '../../modules/m01/storage/languageWriter';
 import { checkpointVisitsTable, playSessionsTable } from '../../modules/m02/storage/tables';
-import { holdMapHidden, recordMapFreeScan, resetFreeMapScansForTest } from '../../shared/map/index';
+import { holdMapHidden, recordMapFreeScan, recordMapLastScan, recordMapTripScan, requestMapReplay, resetFreeMapScansForTest } from '../../shared/map/index';
 import { resetSeenVisitsForTest } from '../../shared/map/seenVisits';
 import { resetMapHiddenForTest } from '../../shared/map/visibility';
 import { MapBoundary } from './MapBoundary';
@@ -21,7 +21,8 @@ vi.mock('./MapCanvas', () => ({
 }));
 
 vi.mock('./useCheckpointQrPhotos', () => ({
-  useCheckpointQrPhotos: () => new Map(),
+  useCheckpointQrPhotos: () => ({ pins: new Map(), gallery: new Map(), loading: false }),
+  carouselImages: () => undefined,
 }));
 
 afterEach(() => {
@@ -214,7 +215,7 @@ describe('ParkMapHost — lượt ghé M02, chấm báo và sóng 1 lần (T036;
     render(<ParkMapHost pathname="/" />);
     await screen.findByRole('button', { name: 'Mở bản đồ' });
     expect(badge()).toBeNull();
-    act(() => recordMapFreeScan(CAVE));
+    act(() => void recordMapFreeScan(CAVE));
     await waitFor(() => expect(badge()).not.toBeNull());
     await open();
     expect(point('Động Người Xưa').dataset['visited']).toBe('true');
@@ -224,6 +225,68 @@ describe('ParkMapHost — lượt ghé M02, chấm báo và sóng 1 lần (T036;
     await open();
     expect(point('Động Người Xưa').dataset['visited']).toBe('true');
     expect(point('Động Người Xưa').querySelector('[data-pulse-ring]')).toBeNull();
+  });
+
+  it('quét lại điểm đã ghi nhận: không chấm báo, mở bản đồ chạy lại sóng đúng một lần (OD-MAP-21)', async () => {
+    await act(async () => writeLanguagePreference('vi'));
+    await startSession();
+    render(<ParkMapHost pathname="/trip" />);
+    await visit(CAVE, 'QR-CAVE-1');
+    await waitFor(() => expect(badge()).not.toBeNull());
+    await open();
+    await close();
+    act(() => requestMapReplay(CAVE));
+    expect(badge()).toBeNull();
+    await open();
+    expect(point('Động Người Xưa').querySelector('[data-pulse-ring]')).not.toBeNull();
+    await close();
+    await open();
+    expect(point('Động Người Xưa').querySelector('[data-pulse-ring]')).toBeNull();
+  });
+
+  it('điểm ngoài tuyến quét trong chuyến: chấm báo, sáng và sóng như điểm trong tuyến; của phiên khác thì không (OD-MAP-22)', async () => {
+    await act(async () => writeLanguagePreference('vi'));
+    recordMapTripScan('phien-cu', CAVE);
+    await startSession();
+    render(<ParkMapHost pathname="/trip" />);
+    await screen.findByRole('button', { name: 'Mở bản đồ' });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(badge()).toBeNull();
+    act(() => void recordMapTripScan(SESSION, TREE));
+    await waitFor(() => expect(badge()).not.toBeNull());
+    await open();
+    expect(point('Cây Chò ngàn năm').dataset['visited']).toBe('true');
+    expect(point('Cây Chò ngàn năm').querySelector('[data-pulse-ring]')).not.toBeNull();
+    expect(point('Động Người Xưa').dataset['visited']).toBeUndefined();
+  });
+
+  it('điểm quét tự do trước chuyến sáng sẵn khi bắt đầu chuyến, không chấm báo; kết thúc chuyến cũng không bật lại (A7)', async () => {
+    await act(async () => writeLanguagePreference('vi'));
+    recordMapFreeScan(CAVE);
+    await startSession();
+    render(<ParkMapHost pathname="/trip" />);
+    await waitFor(() => expect(badge()).toBeNull());
+    await open();
+    expect(point('Động Người Xưa').dataset['visited']).toBe('true');
+    await close();
+    await act(async () => void (await playSessionsTable.update(SESSION, { status: 'HOAN_TAT', endedAt: '2026-12-13T05:00:00.000Z' })));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(badge()).toBeNull();
+  });
+
+  it('mở lại web: chỉ điểm quét gần nhất nổi bật, quét điểm khác thì chuyển; điểm không còn sáng thì không chú thích (OD-MAP-23)', async () => {
+    await act(async () => writeLanguagePreference('vi'));
+    recordMapFreeScan(CAVE);
+    recordMapFreeScan(TREE);
+    recordMapLastScan(TREE);
+    render(<ParkMapHost pathname="/" />);
+    await open();
+    const latest = () => [...document.querySelectorAll('[data-latest]')].map((element) => element.getAttribute('aria-label')?.split(',')[0]);
+    expect(latest()).toEqual(['Cây Chò ngàn năm']);
+    act(() => recordMapLastScan(CAVE));
+    expect(latest()).toEqual(['Động Người Xưa']);
+    act(() => recordMapLastScan('b0519e7e-a67d-4761-bc25-7f33f588d2f6'));
+    expect(latest()).toEqual([]);
   });
 
   it('mã điểm lạ (không có trong danh sách tĩnh) không sáng, không chấm báo, cảnh báo ở bản build thử', async () => {

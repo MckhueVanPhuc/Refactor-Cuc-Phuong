@@ -224,6 +224,7 @@ export function MapCanvas({
         const elements = new Map<string, HTMLElement>();
         for (const point of initialPoints.current) {
           const element = document.createElement('div');
+          element.className = styles.marker ?? '';
           // Neo đáy để mũi nhọn pin đặt đúng tọa độ GPS, giải phóng khoảng dưới cho nhãn tên (OD-MAP-19)
           new Marker({ element, anchor: 'bottom' }).setLngLat([point.position.lng, point.position.lat]).addTo(current);
           elements.set(point.checkpointId, element);

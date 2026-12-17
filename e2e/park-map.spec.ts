@@ -1,7 +1,7 @@
 // Park Map (specs/015-park-map tasks T044, T046; spec-Map US-MAP-01…05, SC-MAP-001…004). Chạy trên bản build MODE e2e
 // (`preview:e2e`, có service worker); WebGL qua SwiftShader.
 import { expect, test, type Page } from '@playwright/test';
-import { chooseLanguage, mockPublication } from './m01/network';
+import { chooseLanguage, defaultPublication, mockPublication } from './m01/network';
 
 test.use({ locale: 'vi-VN' });
 
@@ -102,6 +102,49 @@ test('SC-MAP-001 — offline: mở bản đồ từ precache, đủ 15 điểm d
   await expect(page.getByText('© OpenStreetMap')).toBeVisible();
 
   expect(pmtiles).toEqual([{ fromServiceWorker: true, status: 200 }]);
+  expect(external).toEqual([]);
+  await context.setOffline(false);
+});
+
+test('OD-MAP-20 — ảnh điểm dừng: lúc tải là khung chờ, không icon lá; tải lại khi mất mạng vẫn có ảnh, không request', async ({ page, context, baseURL }) => {
+  // Mở bản đồ hai lần, vẽ WebGL bằng phần mềm
+  test.setTimeout(120_000);
+  const mock = defaultPublication();
+  // Dữ liệu giả dùng mã riêng: gán điểm có ảnh đầu tiên thành một điểm thật trên bản đồ
+  const withImages = mock.snapshots.flatMap((snapshot) => snapshot.checkpoints).find((cp) => cp.offlineResources?.some((r) => r.staticImages.length > 0))!;
+  const originalId = withImages.checkpointId;
+  for (const cp of mock.snapshots.flatMap((snapshot) => snapshot.checkpoints)) if (cp.checkpointId === originalId) cp.checkpointId = CAVE;
+  await mockPublication(page, mock);
+  await page.route('**/rest/v1/rpc/lookup_qr*', (route) => route.fulfill({ json: { outcome: 'INVALID' } }));
+  await page.goto('/');
+  // Ảnh dọc: từng kéo méo khung pin (Cây Sấu cổ thụ, 2026-12-17)
+  const portrait = await page.screenshot({ clip: { x: 0, y: 0, width: 30, height: 90 } });
+  await page.route('**/storage/v1/object/sign/quest-media/**', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1_500));
+    await route.fulfill({ contentType: 'image/png', body: portrait }).catch(() => {});
+  });
+  await chooseLanguage(page);
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await page.waitForLoadState('networkidle');
+
+  await openMap(page);
+  const frame = page.getByRole('button', { name: 'Động Người Xưa, Chưa quét' }).locator('[data-photo]');
+  await expect(frame).toHaveAttribute('data-photo', 'loading', { timeout: 20_000 });
+  await expect(frame).toHaveAttribute('data-photo', 'ready', { timeout: 20_000 });
+  await expect(frame.locator('img')).toHaveAttribute('src', /^blob:/);
+  expect(await frame.evaluate((element: HTMLElement) => [element.offsetWidth, element.offsetHeight])).toEqual([40, 40]);
+  // Điểm không có ảnh vẫn dùng khung pin
+  await expect(page.locator('[data-photo]')).toHaveCount(15);
+
+  await context.setOffline(true);
+  const external: string[] = [];
+  page.on('request', (request) => {
+    if (/^https?:/.test(request.url()) && !request.url().startsWith(new URL(baseURL!).origin)) external.push(request.url());
+  });
+  await page.reload();
+  await openMap(page);
+  await expect(frame).toHaveAttribute('data-photo', 'ready', { timeout: 20_000 });
+  expect(await frame.locator('img').evaluate((img: HTMLImageElement) => img.decode().then(() => img.naturalWidth))).toBeGreaterThan(0);
   expect(external).toEqual([]);
   await context.setOffline(false);
 });

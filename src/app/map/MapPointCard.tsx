@@ -17,6 +17,8 @@ type Props = {
   point: MappedParkCheckpoint;
   language: MapLanguage;
   visited: boolean;
+  /** Điểm quét gần nhất (OD-MAP-23). */
+  latest?: boolean | undefined;
   /** Ảnh thực tế từ các QR của điểm dừng (đọc từ nguồn công khai khi online). */
   qrImages?: readonly string[] | undefined;
   /** Đóng sheet khi vuốt xuống. */
@@ -25,7 +27,7 @@ type Props = {
 
 type DragState = { pointerId: number; startY: number; sheetHeight: number; active: boolean };
 
-export function MapPointCard({ point, language, visited, qrImages, onClose }: Props) {
+export function MapPointCard({ point, language, visited, latest, qrImages, onClose }: Props) {
   const messages = mapMessages(language);
   const detail = getCheckpointDetail(point.checkpointId);
   const images = detail?.images && detail.images.length > 0 ? detail.images : qrImages;
@@ -126,9 +128,9 @@ export function MapPointCard({ point, language, visited, qrImages, onClose }: Pr
             <div className={styles.sheetMeta}>
               {detail?.category && <span className={styles.categoryPill}>{detail.category[language]}</span>}
               {visited && (
-                <p className={styles.cardStatus} data-visited="true">
+                <p className={styles.cardStatus} data-visited="true" data-latest={latest ? 'true' : undefined}>
                   <TintIcon name="star" className={styles.cardStatusIcon} />
-                  {messages.scanned}
+                  {latest ? messages.latestScanFull : messages.scanned}
                 </p>
               )}
             </div>

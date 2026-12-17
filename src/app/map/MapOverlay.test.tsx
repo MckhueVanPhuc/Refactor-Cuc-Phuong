@@ -19,7 +19,8 @@ vi.mock('./MapCanvas', () => ({
 }));
 
 vi.mock('./useCheckpointQrPhotos', () => ({
-  useCheckpointQrPhotos: () => new Map(),
+  useCheckpointQrPhotos: () => ({ pins: new Map(), gallery: new Map(), loading: false }),
+  carouselImages: () => undefined,
 }));
 
 const ready = () => act(() => canvas.props!.onReady(canvas.handle as MapCanvasHandle));
