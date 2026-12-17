@@ -1,7 +1,7 @@
 // Màn bản đồ toàn màn hình (spec-Map US-MAP-02, FR-MAP-004…007; specs/015-park-map tasks T033). Nằm trong chunk lazy
 // `map`. Lớp phủ modal render vào body, khóa phần còn lại của app (`inert`) và giữ nguyên màn bên dưới.
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { MAPPED_CHECKPOINTS, type MapLanguage, type MappedParkCheckpoint } from '../../shared/map/index';
 import { TintIcon } from '../../shared/ui/Icon';
 import { mapMessages, type MapMessages } from './i18n';
@@ -48,6 +48,8 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds, latestId }
   const titleId = useId();
   const dialog = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const topStack = useRef<HTMLDivElement>(null);
   const [handle, setHandle] = useState<MapCanvasHandle | null>(null);
   const [bearing, setBearing] = useState(0);
   const [showPillLabels, setShowPillLabels] = useState(false);
@@ -71,8 +73,11 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds, latestId }
   }, [gps.state, handle]);
 
   function selectPoint(point: MappedParkCheckpoint) {
-    setSelectedId(point.checkpointId);
-    handle?.flyToPoint(point.position);
+    // Dựng sheet ngay để đo phần bản đồ còn trống phía trên nó
+    flushSync(() => setSelectedId(point.checkpointId));
+    const top = (topStack.current?.offsetTop ?? 0) + (topStack.current?.offsetHeight ?? 0);
+    const sheetHeight = stage.current?.querySelector<HTMLElement>('[data-point-card]')?.offsetHeight ?? 0;
+    handle?.flyToPoint(point.position, { top, bottom: (stage.current?.clientHeight ?? 0) - sheetHeight });
   }
 
   function selectPointById(checkpointId: string) {
@@ -137,7 +142,7 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds, latestId }
           <TintIcon name="close" className={styles.closeIcon} />
         </button>
       </header>
-      <div className={styles.stage} data-card={selected ? 'true' : undefined}>
+      <div ref={stage} className={styles.stage} data-card={selected ? 'true' : undefined}>
         {failed ? (
           <p className={styles.error} role="alert">
             {messages.mapUnavailable}
@@ -170,7 +175,7 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds, latestId }
           />
         )}
         {!failed && (
-          <div className={styles.topStack}>
+          <div ref={topStack} className={styles.topStack}>
             <div className={styles.gpsBar} role="status" data-gps={gps.state.status}>
               <TintIcon name="map-pin" className={styles.gpsIcon} />
               <span className={styles.gpsText}>

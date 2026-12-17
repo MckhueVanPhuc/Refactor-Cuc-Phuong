@@ -170,6 +170,30 @@ test('US-MAP-01 — kéo thả hút mép trái và nhớ sau khi tải lại; m�
   await expect(page.getByText(/Hồ nước tự nhiên yên bình/)).toBeVisible();
 });
 
+for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
+  test(`OD-MAP-14 — chọn điểm dừng: pin nằm trọn giữa thanh chọn và bottom sheet (${viewport.width}×${viewport.height})`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize(viewport);
+    await readyOnCatalog(page);
+    await openMap(page);
+    const chip = page.getByRole('navigation').getByRole('button', { name: 'Động Người Xưa' });
+    const pin = page.getByRole('button', { name: 'Động Người Xưa, Chưa quét' });
+    await expect(pin).toBeVisible({ timeout: 20_000 });
+    await chip.click();
+    const card = page.locator('[data-point-card]');
+    await expect(card).toBeVisible();
+    await expect
+      .poll(
+        async () => {
+          const [pinBox, chipBox, cardBox] = [await pin.boundingBox(), await chip.boundingBox(), await card.boundingBox()];
+          return pinBox!.y >= chipBox!.y + chipBox!.height && pinBox!.y + pinBox!.height <= cardBox!.y;
+        },
+        { timeout: 30_000 },
+      )
+      .toBe(true);
+  });
+}
+
 test('US-MAP-01.6 — bong bóng ẩn ở màn chọn ngôn ngữ, INTRO của Mila, /admin và /scan', async ({ page }) => {
   await mockPublication(page);
   await page.goto('/');

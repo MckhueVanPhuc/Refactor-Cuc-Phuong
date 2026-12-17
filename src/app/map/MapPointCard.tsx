@@ -111,6 +111,7 @@ export function MapPointCard({ point, language, visited, latest, qrImages, onClo
       className={detail ? `${styles.card} ${styles.sheet}` : styles.card}
       style={sheetStyle}
       aria-live="polite"
+      data-point-card=""
       data-detailed={detail ? 'true' : undefined}
       data-dragging={dragging ? 'true' : undefined}
     >

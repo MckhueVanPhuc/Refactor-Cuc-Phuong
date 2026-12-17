@@ -259,7 +259,7 @@
   --map-chip-active-text: var(--color-paper);
   /* Bottom sheet chi tiết điểm dừng ở đáy (OD-MAP-15) */
   --map-card-min-height: 96px;
-  --map-sheet-max-height: 62dvh;
+  --map-sheet-max-height: 56dvh;
   --map-sheet-radius: 20px;
   --map-sheet-handle-width: 36px;
   --map-sheet-handle-height: 4px;
