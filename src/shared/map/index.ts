@@ -22,7 +22,20 @@ export {
 } from './checkpointDetails';
 export { formatApproxDistance, haversineMeters, type MapLanguage } from './distance';
 export { clampYRatio, DEFAULT_FAB_POSITION, readFabPosition, writeFabPosition, type FabPosition, type FabSide } from './fabStorage';
-export { readFreeMapScans, recordMapFreeScan, resetFreeMapScansForTest, useFreeMapScans } from './freeScans';
+export {
+  readFreeMapScans,
+  readTripMapScans,
+  recordMapFreeScan,
+  recordMapLastScan,
+  recordMapTripScan,
+  requestMapReplay,
+  resetFreeMapScansForTest,
+  takeMapReplays,
+  useFreeMapScans,
+  useMapLastScan,
+  useTripMapScans,
+} from './freeScans';
 export { matchVisitedPointIds, warnUnknownCheckpoints, type VisitMatch } from './matchVisits';
-export { markPointsSeen, unseenPointIds } from './seenVisits';
+export { checkpointOfMapQr, mapQrIndexSavedAt, writeMapQrIndex } from './qrIndex';
+export { FREE_SCAN_SCOPE, markPointsSeen, unseenPointIds } from './seenVisits';
 export { holdMapHidden, isMapHidden, isMapRouteAllowed, subscribeMapHidden, useMapHidden, type MapHideSource } from './visibility';

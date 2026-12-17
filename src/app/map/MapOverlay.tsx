@@ -1,7 +1,7 @@
 // Màn bản đồ toàn màn hình (spec-Map US-MAP-02, FR-MAP-004…007; specs/015-park-map tasks T033). Nằm trong chunk lazy
 // `map`. Lớp phủ modal render vào body, khóa phần còn lại của app (`inert`) và giữ nguyên màn bên dưới.
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { MAPPED_CHECKPOINTS, type MapLanguage, type MappedParkCheckpoint } from '../../shared/map/index';
 import { TintIcon } from '../../shared/ui/Icon';
 import { mapMessages, type MapMessages } from './i18n';
@@ -9,7 +9,7 @@ import { MapCanvas, type MapCanvasHandle } from './MapCanvas';
 import { MapCheckpointBar } from './MapCheckpointBar';
 import { MapPointCard } from './MapPointCard';
 import { MapPointMarker } from './MapPointMarker';
-import { useCheckpointQrPhotos } from './useCheckpointQrPhotos';
+import { carouselImages, useCheckpointQrPhotos } from './useCheckpointQrPhotos';
 import { useGpsWatch, type GpsState } from './useGpsWatch';
 import styles from './MapOverlay.module.css';
 
@@ -39,13 +39,17 @@ type Props = {
   visitedIds: readonly string[];
   /** Điểm mới chưa xem: chạy sóng một lần khi mở (BR-MAP-04). */
   pulseIds: readonly string[];
+  /** Điểm quét gần nhất; chỉ nổi bật khi điểm đang sáng (OD-MAP-23). */
+  latestId?: string | undefined;
 };
 
-export function MapOverlay({ language, onClose, visitedIds, pulseIds }: Props) {
+export function MapOverlay({ language, onClose, visitedIds, pulseIds, latestId }: Props) {
   const messages = mapMessages(language);
   const titleId = useId();
   const dialog = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const topStack = useRef<HTMLDivElement>(null);
   const [handle, setHandle] = useState<MapCanvasHandle | null>(null);
   const [bearing, setBearing] = useState(0);
   const [showPillLabels, setShowPillLabels] = useState(false);
@@ -54,8 +58,9 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds }: Props) {
   const visited = new Set(visitedIds);
   const visitedCount = MAPPED_CHECKPOINTS.filter((point) => visited.has(point.checkpointId)).length;
   const pulsing = new Set(pulseIds);
+  const isLatest = (checkpointId: string) => checkpointId === latestId && visited.has(checkpointId);
   const selected = MAPPED_CHECKPOINTS.find((point) => point.checkpointId === selectedId) ?? null;
-  const qrPhotos = useCheckpointQrPhotos();
+  const photos = useCheckpointQrPhotos();
   const gps = useGpsWatch();
   const user = gps.state.status === 'on' ? { position: gps.state.position, accuracy: gps.state.accuracy } : null;
   // Bấm "Vị trí của tôi" khi chưa có vị trí: bay tới ở lần đo đầu tiên nếu trong Vườn (US-MAP-04, OD-MAP-08)
@@ -68,8 +73,11 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds }: Props) {
   }, [gps.state, handle]);
 
   function selectPoint(point: MappedParkCheckpoint) {
-    setSelectedId(point.checkpointId);
-    handle?.flyToPoint(point.position);
+    // Dựng sheet ngay để đo phần bản đồ còn trống phía trên nó
+    flushSync(() => setSelectedId(point.checkpointId));
+    const top = (topStack.current?.offsetTop ?? 0) + (topStack.current?.offsetHeight ?? 0);
+    const sheetHeight = stage.current?.querySelector<HTMLElement>('[data-point-card]')?.offsetHeight ?? 0;
+    handle?.flyToPoint(point.position, { top, bottom: (stage.current?.clientHeight ?? 0) - sheetHeight });
   }
 
   function selectPointById(checkpointId: string) {
@@ -134,7 +142,7 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds }: Props) {
           <TintIcon name="close" className={styles.closeIcon} />
         </button>
       </header>
-      <div className={styles.stage} data-card={selected ? 'true' : undefined}>
+      <div ref={stage} className={styles.stage} data-card={selected ? 'true' : undefined}>
         {failed ? (
           <p className={styles.error} role="alert">
             {messages.mapUnavailable}
@@ -150,10 +158,12 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds }: Props) {
                 point={point}
                 language={language}
                 visited={visited.has(point.checkpointId)}
+                latest={isLatest(point.checkpointId)}
                 pulse={pulsing.has(point.checkpointId)}
                 selected={point.checkpointId === selectedId}
                 showLabel={showPillLabels}
-                photoUrl={qrPhotos.get(point.checkpointId)?.[0]}
+                photoUrl={photos.pins.get(point.checkpointId)}
+                photoLoading={photos.loading}
                 onSelect={selectPointById}
               />
             )}
@@ -165,7 +175,7 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds }: Props) {
           />
         )}
         {!failed && (
-          <div className={styles.topStack}>
+          <div ref={topStack} className={styles.topStack}>
             <div className={styles.gpsBar} role="status" data-gps={gps.state.status}>
               <TintIcon name="map-pin" className={styles.gpsIcon} />
               <span className={styles.gpsText}>
@@ -219,7 +229,8 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds }: Props) {
             point={selected}
             language={language}
             visited={visited.has(selected.checkpointId)}
-            qrImages={qrPhotos.get(selected.checkpointId)}
+            latest={isLatest(selected.checkpointId)}
+            qrImages={carouselImages(photos, selected.checkpointId)}
             onClose={() => setSelectedId(null)}
           />
         )}

@@ -213,9 +213,9 @@
   --map-bubble-zone-top: calc(var(--touch-target) + var(--space-3) * 3);
   --map-bubble-zone-bottom: calc(var(--tab-bar-height) + var(--space-3) + var(--space-4));
   /* Chấm điểm dừng, marker ảnh đại diện, nhãn pill & hiệu ứng gamification (OD-MAP-15, OD-MAP-17, OD-MAP-19) */
-  --map-point-size: 28px;
   --map-point-icon-size: 16px;
   --map-pin-size: 40px;
+  --map-pin-placeholder: color-mix(in srgb, var(--color-m01-forest) 16%, var(--color-white));
   --map-pin-selected-size: 56px;
   --map-pin-badge-size: 18px;
   --map-pin-badge-icon-size: 11px;
@@ -225,6 +225,8 @@
   --map-point-visited-surface: var(--color-m01-forest);
   --map-point-visited-icon-color: var(--color-paper);
   --map-point-visited-gold: var(--color-m01-amber);
+  --map-latest-color: color-mix(in srgb, var(--color-error) 84%, var(--color-m01-amber));
+  --map-latest-glow: color-mix(in srgb, var(--map-latest-color) 45%, transparent);
   --map-point-glow: color-mix(in srgb, var(--color-m01-amber) 72%, transparent);
   --map-point-glow-emerald: color-mix(in srgb, var(--color-m01-forest) 45%, transparent);
   --map-point-glow-size: 6px;
@@ -257,7 +259,7 @@
   --map-chip-active-text: var(--color-paper);
   /* Bottom sheet chi tiết điểm dừng ở đáy (OD-MAP-15) */
   --map-card-min-height: 96px;
-  --map-sheet-max-height: 62dvh;
+  --map-sheet-max-height: 56dvh;
   --map-sheet-radius: 20px;
   --map-sheet-handle-width: 36px;
   --map-sheet-handle-height: 4px;

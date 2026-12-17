@@ -5,8 +5,8 @@
 | Field | Value |
 |---|---|
 | Capability | Park Map — Bản đồ tham khảo đồng hành trên màn du khách M01 và M02 |
-| Source spec | [spec-Map.md](../spec/spec-Map.md), v1.2 |
-| Updated | 2026-12-15 |
+| Source spec | [spec-Map.md](../spec/spec-Map.md), v1.4 |
+| Updated | 2026-12-17 |
 | Purpose | Functional decomposition cho phần frontend du khách (không backend, không M03) |
 | Priority rule | Đề xuất Priority **Could**; sub-function kế thừa priority của function cha. |
 
@@ -16,7 +16,7 @@
 |---|---|---|
 | FN-MAP-001 | Floating Map Bubble | Bong bóng bản đồ nổi (icon do chủ dự án cung cấp) trên màn du khách M01/M02, kéo thả theo mép, mờ nhẹ tại chỗ sau 3s (không núp nửa mép), ẩn đúng ngữ cảnh và hiện chấm báo điểm mới. |
 | FN-MAP-002 | Offline Park Map Viewer | Màn bản đồ toàn màn hình chạy 100% offline bằng PMTiles đóng gói sẵn, cắt gọn không khoảng trắng mép, thanh GPS nổi, thanh lướt ngang chọn nhanh điểm dừng, hỗ trợ thao tác tay, la bàn, toàn cảnh, VI/EN và ghi nguồn OSM. |
-| FN-MAP-003 | Static Checkpoints & QR Visit Highlight | Hiển thị 17 điểm dừng tĩnh dạng marker ảnh đại diện (fallback icon lá), khớp `checkpointId` với lượt ghé M02, sáng và chạy sóng 1 lần ở QR đầu tiên của mỗi điểm dừng, mở bottom sheet chi tiết song ngữ VI/EN tĩnh kèm ảnh từ QR. |
+| FN-MAP-003 | Static Checkpoints & QR Visit Highlight | Hiển thị 17 điểm dừng tĩnh dạng marker ảnh đại diện (ảnh lưu trên máy), khớp `checkpointId` với lượt ghé M02 và các lần quét ghi nhận cục bộ, sáng và chạy sóng sau mỗi lần quét, mở bottom sheet chi tiết song ngữ VI/EN tĩnh kèm ảnh từ QR. |
 | FN-MAP-004 | Local-Only GPS Position | Định vị GPS theo yêu cầu của du khách trên thiết bị, báo khi ngoài vùng Vườn, dừng khi đóng/ẩn trang và không lưu/gửi tọa độ. |
 
 ## 3. Detailed function list
@@ -42,9 +42,9 @@
 
 | Sub-function ID | Behavior | Input / trigger | Output / state | Exception / guard | Source FR |
 |---|---|---|---|---|---|
-| SF-MAP-003-01 | Hiển thị 17 điểm dừng tĩnh (OD-MAP-15). | Mở bản đồ | Marker pin ảnh đại diện tĩnh từ QR (fallback chấm tròn icon lá khi chưa có ảnh) + nhãn VI/EN, không số thứ tự | Không hiển thị trạng thái tạm đóng của M03 | FR-MAP-007, 008 |
-| SF-MAP-003-02 | Khớp lượt ghé M02 theo `checkpointId` (OD-MAP-10). | Phiên `DANG_DIEN_RA` và `CheckpointVisit` | Điểm đã quét sáng + dấu tích + quầng sáng | `checkpointId` không có trong danh sách tĩnh thì không hiện, build thử cảnh báo; không phiên thì không sáng | FR-MAP-009 |
-| SF-MAP-003-03 | Chấm báo và sóng 1 lần duy nhất cho mỗi điểm dừng. | Lần đầu điểm dừng có `CheckpointVisit` (QR bất kỳ đầu tiên) | Chấm báo trên bong bóng; mở bản đồ chạy sóng 2–3 nhịp rồi dừng và đánh dấu đã xem | QR thứ 2+ cùng điểm dừng không kích hoạt lại; tắt motion thì không chạy sóng | FR-MAP-010 |
+| SF-MAP-003-01 | Hiển thị 17 điểm dừng tĩnh (OD-MAP-15). | Mở bản đồ | Marker pin ảnh đại diện từ QR, lưu trên máy để dùng offline (cùng khung pin khi đang tải hoặc chưa có ảnh — OD-MAP-20) + nhãn VI/EN, không số thứ tự | Không hiển thị trạng thái tạm đóng của M03 | FR-MAP-007, 008 |
+| SF-MAP-003-02 | Khớp lượt ghé M02 theo `checkpointId` (OD-MAP-10). | Phiên `DANG_DIEN_RA` và `CheckpointVisit` | Điểm đã quét sáng + dấu tích + quầng sáng | `checkpointId` không có trong danh sách tĩnh thì không hiện, build thử cảnh báo; không phiên thì chỉ sáng điểm quét tự do (OD-MAP-18); điểm ngoài tuyến quét trong phiên cũng sáng (OD-MAP-22); điểm quét gần nhất có màu và chú thích riêng (OD-MAP-23) | FR-MAP-009 |
+| SF-MAP-003-03 | Chấm báo ở lần quét đầu tiên; sóng sau mỗi lần quét (OD-MAP-21). | Lần đầu điểm dừng có `CheckpointVisit` (QR bất kỳ đầu tiên) | Chấm báo trên bong bóng; mở bản đồ chạy sóng 2–3 nhịp rồi dừng và đánh dấu đã xem | QR thứ 2+ cùng điểm dừng chỉ chạy lại sóng, không chấm báo; tắt motion thì không chạy sóng | FR-MAP-010 |
 | SF-MAP-003-04 | Xem bottom sheet chi tiết điểm dừng (OD-MAP-15). | Chạm vào marker điểm dừng hoặc chọn trên thanh cuộn ngang | Phóng tới điểm và mở bottom sheet: tên, `"Đã quét QR"` / `"Chưa quét"`, khoảng cách chim bay nếu GPS bật; với điểm đã có dữ liệu tĩnh song ngữ (mẫu 3 điểm) hiện thêm ảnh carousel từ QR, chip tiện ích, mô tả và lưới thông tin nhanh 2×2 | Không ghi "đã đến"; không mở bài thuyết minh live QR M02; trường trống ẩn sạch | FR-MAP-008 |
 
 ### FN-MAP-004 — Local-Only GPS Position

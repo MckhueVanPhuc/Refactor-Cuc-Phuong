@@ -1,6 +1,7 @@
 // Xử lý một lần quét với lookup giả trên fake-indexeddb (tasks T036; BR-M02-005, 006, 020; FR-M02-006, 008, 022;
 // SC-M02-004, 014; scan-resolution-contract §3, §4).
 import { beforeEach, describe, expect, it } from 'vitest';
+import { readFreeMapScans, readTripMapScans, resetFreeMapScansForTest, takeMapReplays, writeMapQrIndex } from '../../../shared/map/index';
 import { createFakeLookup } from '../api/fake/fakeLookup';
 import { CHECKPOINTS, ROUTE_A } from '../api/fake/fixtures';
 import { checkpointVisitsTable, playSessionsTable } from '../storage/tables';
@@ -28,6 +29,8 @@ const visits = () => checkpointVisitsTable.toArray();
 
 beforeEach(() => {
   lookup.reset();
+  resetFreeMapScansForTest();
+  localStorage.clear();
   clock = Date.parse('2026-11-04T02:10:00.000Z');
 });
 
@@ -95,6 +98,65 @@ describe('processScan', () => {
     expect(await processScan('Q1a', 'scanner', deps)).toMatchObject({ freeVisitor: true, session: null, visit: null });
     expect(lookup.calls).toEqual([{ qrIdentifier: 'Q1a' }]);
     expect(await playSessionsTable.count()).toBe(0);
+  });
+});
+
+describe('báo cho Park Map (spec-Map OD-MAP-18, 21, 22)', () => {
+  it('điểm quét gần nhất theo lần quét cuối: trong tuyến, ngoài tuyến, quét lại; mã lỗi không đổi (OD-MAP-23)', async () => {
+    const last = () => (JSON.parse(localStorage.getItem('cpq.map.lastScan.v1') ?? '[]') as string[])[0];
+    await seedSession();
+    await processScan('Q1a', 'scanner', deps);
+    expect(last()).toBe('C1');
+    const outside = await processScan('QX', 'scanner', deps);
+    expect(last()).toBe(outside.display.kind === 'LIVE' ? outside.display.content.checkpointId : '');
+    await processScan('Q1b', 'scanner', deps);
+    expect(last()).toBe('C1');
+    lookup.set('Q2', { kind: 'INVALID' });
+    await processScan('Q2', 'scanner', deps);
+    expect(last()).toBe('C1');
+  });
+
+  it('QR thứ hai hoặc quét lại cùng điểm trong tuyến → hẹn chạy lại sóng; lần đầu thì không', async () => {
+    await seedSession();
+    await processScan('Q1a', 'scanner', deps);
+    expect(takeMapReplays()).toEqual([]);
+    await processScan('Q1b', 'scanner', deps);
+    expect(takeMapReplays()).toEqual(['C1']);
+    await processScan('Q1a', 'link', { ...deps, now: () => new Date(clock) });
+    expect(takeMapReplays()).toEqual(['C1']);
+  });
+
+  it('mã ngoài tuyến online → ghi nhận trên bản đồ theo phiên, không lượt ghé; quét lại → sóng', async () => {
+    await seedSession();
+    const result = await processScan('QX', 'scanner', deps);
+    expect(result).toMatchObject({ display: { kind: 'LIVE' }, visit: null });
+    const id = result.display.kind === 'LIVE' ? result.display.content.checkpointId : '';
+    expect(readTripMapScans(SESSION)).toEqual([id]);
+    expect(readFreeMapScans()).toEqual([]);
+    expect(await visits()).toEqual([]);
+    await processScan('QX', 'scanner', deps);
+    expect(takeMapReplays()).toEqual([id]);
+  });
+
+  it('mã ngoài tuyến khi mất mạng → sáng nếu có trong bảng mã đã lưu; vẫn báo cần kết nối', async () => {
+    await seedSession();
+    lookup.set('QX', 'SOURCE_ERROR');
+    await processScan('QX', 'scanner', deps);
+    expect(readTripMapScans(SESSION)).toEqual([]);
+    writeMapQrIndex({ QX: 'CX' });
+    expect(await processScan('QX', 'scanner', deps)).toMatchObject({ display: { kind: 'CONNECTION_NEEDED' }, visit: null });
+    expect(readTripMapScans(SESSION)).toEqual(['CX']);
+  });
+
+  it('mã không hợp lệ hoặc tạm đóng → bản đồ không đổi', async () => {
+    await seedSession();
+    writeMapQrIndex({ QX: 'CX' });
+    lookup.set('QX', { kind: 'INVALID' });
+    await processScan('QX', 'scanner', deps);
+    lookup.set('QX', { kind: 'TEMPORARILY_CLOSED', closedScope: 'CHECKPOINT' });
+    await processScan('QX', 'scanner', deps);
+    expect(readTripMapScans(SESSION)).toEqual([]);
+    expect(takeMapReplays()).toEqual([]);
   });
 });
 

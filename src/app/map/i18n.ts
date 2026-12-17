@@ -1,4 +1,4 @@
-// Bộ copy song ngữ của Park Map, đúng nguyên văn spec-Map §5.4 (MSG-MAP-001…014; specs/015-park-map tasks T031).
+// Bộ copy song ngữ của Park Map, đúng nguyên văn spec-Map §5.4 (MSG-MAP-001…017; specs/015-park-map tasks T031).
 import type { MapLanguage } from '../../shared/map/index';
 
 export type MapMessages = {
@@ -17,6 +17,8 @@ export type MapMessages = {
   /** MSG-MAP-010 */ locationUnavailable: string;
   /** MSG-MAP-011 */ scanned: string;
   /** MSG-MAP-012 */ notScanned: string;
+  /** MSG-MAP-016, chú thích trên pin */ latestScan: string;
+  /** MSG-MAP-017, trên bottom sheet và nhãn đọc */ latestScanFull: string;
   /** MSG-MAP-013 */ approxDistance: (distance: string) => string;
   /** MSG-MAP-014 */ mapUnavailable: string;
   /** MSG-MAP-015 */ allCheckpoints: string;
@@ -46,6 +48,8 @@ const MESSAGES: Record<MapLanguage, MapMessages> = {
     locationUnavailable: 'Không lấy được vị trí lúc này',
     scanned: 'Đã quét QR',
     notScanned: 'Chưa quét',
+    latestScan: 'Vừa quét',
+    latestScanFull: 'Điểm bạn quét gần nhất',
     approxDistance: (distance) => `Cách ước tính ${distance}`,
     mapUnavailable: 'Thiết bị không hiển thị được bản đồ lúc này',
     allCheckpoints: 'Tất cả',
@@ -73,6 +77,8 @@ const MESSAGES: Record<MapLanguage, MapMessages> = {
     locationUnavailable: 'Unable to get your location right now',
     scanned: 'QR scanned',
     notScanned: 'Not scanned yet',
+    latestScan: 'Last scan',
+    latestScanFull: 'Your latest scan',
     approxDistance: (distance) => `Approx. ${distance} away`,
     mapUnavailable: 'Map cannot be displayed on this device right now',
     allCheckpoints: 'All',

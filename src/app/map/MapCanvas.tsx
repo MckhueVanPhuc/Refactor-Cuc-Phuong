@@ -37,8 +37,8 @@ export type MapCanvasHandle = {
   resetNorth: () => void;
   fitPark: () => void;
   flyTo: (position: LatLng) => void;
-  /** Phóng tới một điểm dừng và đẩy tâm lên nửa trên để không bị Bottom Sheet che (OD-MAP-14). */
-  flyToPoint: (position: LatLng) => void;
+  /** Phóng tới một điểm dừng, đặt pin giữa phần bản đồ còn trống (px từ mép trên, giữa thanh chọn và Bottom Sheet; OD-MAP-14). */
+  flyToPoint: (position: LatLng, visible: { top: number; bottom: number }) => void;
 };
 
 export type MapCanvasProps = {
@@ -224,6 +224,7 @@ export function MapCanvas({
         const elements = new Map<string, HTMLElement>();
         for (const point of initialPoints.current) {
           const element = document.createElement('div');
+          element.className = styles.marker ?? '';
           // Neo đáy để mũi nhọn pin đặt đúng tọa độ GPS, giải phóng khoảng dưới cho nhãn tên (OD-MAP-19)
           new Marker({ element, anchor: 'bottom' }).setLngLat([point.position.lng, point.position.lat]).addTo(current);
           elements.set(point.checkpointId, element);
@@ -238,13 +239,17 @@ export function MapCanvas({
             current.fitBounds(PARK_VIEW_BOUNDS, { padding: OVERVIEW_PADDING, bearing: 0 });
           },
           flyTo: ({ lat, lng }) => current.flyTo({ center: [lng, lat], zoom: Math.max(current.getZoom(), FLY_ZOOM) }),
-          flyToPoint: ({ lat, lng }) => {
-            const height = current.getCanvasContainer().clientHeight || 600;
+          flyToPoint: ({ lat, lng }, visible) => {
+            // Không đo getCanvasContainer(): phần tử đó luôn cao 0
+            const height = current.getContainer().clientHeight;
+            const pinHeight = elements.values().next().value?.offsetHeight ?? 0;
+            // Tọa độ nằm ở mũi nhọn, nên mũi nhọn thấp hơn tâm pin nửa chiều cao pin
+            const tipY = (visible.top + visible.bottom + pinHeight) / 2;
             // Dùng `offset` thay vì `padding` để không giữ padding đáy trên map instance khi thu về Toàn cảnh
             current.flyTo({
               center: [lng, lat],
               zoom: Math.max(current.getZoom(), POINT_FLY_ZOOM),
-              offset: [0, -Math.round(height * 0.2)],
+              offset: [0, Math.round(tipY - height / 2)],
             });
           },
         });
