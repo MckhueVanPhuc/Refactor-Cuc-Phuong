@@ -25,12 +25,22 @@ export const PARK_VIEW_BOUNDS: [[number, number], [number, number]] = [
   [105.755, 20.405],
 ];
 
+/** Khung giới hạn kéo khi dùng bản đồ online toàn Việt Nam (bao gồm đất liền, Hoàng Sa, Trường Sa — OD-MAP-24). */
+export const VIETNAM_BOUNDS: [[number, number], [number, number]] = [
+  [101.5, 7.5],
+  [118.0, 24.0],
+];
+
+/** Mức zoom cho chế độ online toàn Việt Nam (OpenFreeMap liberty — OD-MAP-24). */
+export const VIETNAM_MIN_ZOOM = 5;
+export const VIETNAM_MAX_ZOOM = 18.5;
+
 /** `[kinh độ, vĩ độ]` tâm khung. */
 export const PARK_CENTER: [number, number] = [105.635, 20.3];
 export const PARK_DEFAULT_ZOOM = 11;
-/** PMTiles có dữ liệu zoom 9–15 (toàn cảnh trên điện thoại dọc cần ~9,7); giới hạn 16,5 tránh overzoom quá trống (OD-MAP-13). */
+/** PMTiles có dữ liệu zoom 9–15 (toàn cảnh trên điện thoại dọc cần ~9,7); overzoom vector tới 18 vẫn sắc nét (OD-MAP-24). */
 export const PARK_MIN_ZOOM = 9;
-export const PARK_MAX_ZOOM = 16.5;
+export const PARK_MAX_ZOOM = 18;
 
 export function isInsideParkBounds({ lat, lng }: LatLng): boolean {
   const [[west, south], [east, north]] = PARK_BOUNDS;

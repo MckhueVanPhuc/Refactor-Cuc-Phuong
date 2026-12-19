@@ -5,8 +5,8 @@
 | Field | Value |
 |---|---|
 | Capability | Park Map — Bản đồ tham khảo đồng hành trên màn du khách M01 và M02 |
-| Source spec | [spec-Map.md](../spec/spec-Map.md), v1.4 |
-| Updated | 2026-12-17 |
+| Source spec | [spec-Map.md](../spec/spec-Map.md), v1.6 |
+| Updated | 2026-12-19 |
 | Purpose | Functional decomposition cho phần frontend du khách (không backend, không M03) |
 | Priority rule | Đề xuất Priority **Could**; sub-function kế thừa priority của function cha. |
 
@@ -15,7 +15,7 @@
 | Function ID | Function | Outcome |
 |---|---|---|
 | FN-MAP-001 | Floating Map Bubble | Bong bóng bản đồ nổi (icon do chủ dự án cung cấp) trên màn du khách M01/M02, kéo thả theo mép, mờ nhẹ tại chỗ sau 3s (không núp nửa mép), ẩn đúng ngữ cảnh và hiện chấm báo điểm mới. |
-| FN-MAP-002 | Offline Park Map Viewer | Màn bản đồ toàn màn hình chạy 100% offline bằng PMTiles đóng gói sẵn, cắt gọn không khoảng trắng mép, thanh GPS nổi, thanh lướt ngang chọn nhanh điểm dừng, hỗ trợ thao tác tay, la bàn, toàn cảnh, VI/EN và ghi nguồn OSM. |
+| FN-MAP-002 | Offline Park Map Viewer | Màn bản đồ toàn màn hình Hybrid (`OD-MAP-24`): online toàn Việt Nam (OpenFreeMap `liberty`), offline 100% bằng PMTiles Cúc Phương đóng gói sẵn (nâng độ nét), thanh lướt ngang chọn nhanh điểm dừng, thẻ GPS gọn chỉ hiện khi cần (`OD-MAP-27`), hỗ trợ thao tác tay, la bàn, toàn cảnh, VI/EN và ghi nguồn OSM/OpenFreeMap. |
 | FN-MAP-003 | Static Checkpoints & QR Visit Highlight | Hiển thị 17 điểm dừng tĩnh dạng marker ảnh đại diện (ảnh lưu trên máy), khớp `checkpointId` với lượt ghé M02 và các lần quét ghi nhận cục bộ, sáng và chạy sóng sau mỗi lần quét, mở bottom sheet chi tiết song ngữ VI/EN tĩnh kèm ảnh từ QR. |
 | FN-MAP-004 | Local-Only GPS Position | Định vị GPS theo yêu cầu của du khách trên thiết bị, báo khi ngoài vùng Vườn, dừng khi đóng/ẩn trang và không lưu/gửi tọa độ. |
 
@@ -35,8 +35,8 @@
 | Sub-function ID | Behavior | Input / trigger | Output / state | Exception / guard | Source FR |
 |---|---|---|---|---|---|
 | SF-MAP-002-01 | Mở/đóng bản đồ giữ nguyên trạng thái màn cũ. | Chạm mở; bấm Đóng, Esc hoặc Back | Overlay toàn màn hình; đóng trả về đúng màn trước | Không làm mất dữ liệu đang nhập/cuộn | FR-MAP-005 |
-| SF-MAP-002-02 | Tương tác bản đồ, thanh chọn nhanh và 3 nút điều khiển (OD-MAP-13, 14). | Kéo, zoom 2 ngón, chạm 2 lần, xoay 2 ngón; chạm chip điểm dừng trên thanh cuộn ngang; bấm La bàn / Vị trí của tôi / Toàn cảnh | Khung bản đồ kẹp gọn trong vùng tile không thừa khoảng trắng; chọn chip phóng thẳng tới điểm và mở bottom sheet; La bàn chỉ hiện khi `bearing ≠ 0` | Không có nút `+/-`; luôn hiện `"© OpenStreetMap"` | FR-MAP-006, 007 |
-| SF-MAP-002-03 | Chạy 100% offline và nạp lazy. | Lần mở app đầu tiên; lần mở bản đồ đầu tiên | Tài nguyên PMTiles + glyphs trong precache; chunk `map` nạp lazy | Không gọi domain bản đồ ngoài | FR-MAP-013 |
+| SF-MAP-002-02 | Tương tác bản đồ, thanh chọn nhanh và 3 nút điều khiển (OD-MAP-13, 14, 24). | Kéo, zoom 2 ngón, chạm 2 lần, xoay 2 ngón; chạm chip điểm dừng trên thanh cuộn ngang; bấm La bàn / Vị trí của tôi / Toàn cảnh | Online mở `maxBounds` toàn Việt Nam & xoay tự do; offline kẹp gọn khung Vườn không khoảng trắng; chọn chip phóng tới điểm và mở bottom sheet; La bàn chỉ hiện khi `bearing ≠ 0` | Không có nút `+/-`; hiện ghi nguồn OpenFreeMap/OSM theo chế độ | FR-MAP-006, 007 |
+| SF-MAP-002-03 | Hybrid online/offline và nạp lazy (OD-MAP-24). | Lần mở app đầu tiên; lần mở bản đồ đầu tiên | Online nạp OpenFreeMap `liberty` (timeout 4s fallback offline); offline dùng PMTiles + glyphs từ precache; chunk `map` nạp lazy | 0 request ra domain bản đồ ngoài khi offline | FR-MAP-013 |
 
 ### FN-MAP-003 — Static Checkpoints & QR Visit Highlight
 
@@ -51,5 +51,5 @@
 
 | Sub-function ID | Behavior | Input / trigger | Output / state | Exception / guard | Source FR |
 |---|---|---|---|---|---|
-| SF-MAP-004-01 | Bật/tắt định vị theo yêu cầu. | Mặc định tắt; bấm `"Bật vị trí"` hoặc nút Vị trí của tôi | Gọi `watchPosition`, vẽ chấm xanh + vòng sai số | Chỉ theo dõi khi bản đồ mở và trang hiện; đóng/ẩn dừng ngay | FR-MAP-011 |
-| SF-MAP-004-02 | Xử lý ngoài vùng Vườn và lỗi GPS. | Tọa độ ngoài `maxBounds`; từ chối quyền / timeout / lỗi tín hiệu | Giữ khung Vườn và hiện thông báo ngắn; bản đồ vẫn dùng được | Không check-in GPS, không lưu/gửi tọa độ | FR-MAP-011, 012 |
+| SF-MAP-004-01 | Hộp thoại Mila hỏi bật vị trí lần đầu & theo dõi vị trí cục bộ (OD-MAP-26, 27). | Mở bản đồ lần đầu (chưa `granted`); hoặc bấm nút Vị trí của tôi / Thử lại | Hiện hộp thoại Mila 1 lần (cả quét trong app & quét tự do); gọi `watchPosition`, vẽ chấm xanh + vòng sai số, dự phòng trong nhà khi timeout; ẩn thanh GPS khi tắt/bật bình thường | Chỉ theo dõi khi bản đồ mở và trang hiện; đóng/ẩn dừng ngay; tự bật nếu đã `granted` | FR-MAP-011 |
+| SF-MAP-004-02 | Xử lý ngoài vùng Vườn và lỗi quyền GPS theo thiết bị (OD-MAP-25, 27). | Tọa độ ngoài `PARK_BOUNDS`; từ chối quyền / timeout / lỗi tín hiệu | Online bay thẳng tới vị trí hiện tại trên bản đồ Việt Nam; offline giữ khung Vườn và hiện thẻ gọn đóng được; khi bị từ chối quyền hiện nút Thử lại + hướng dẫn iOS Safari / In-App / Android | Không check-in GPS, không lưu/gửi tọa độ | FR-MAP-011, 012 |

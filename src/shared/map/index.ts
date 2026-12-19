@@ -10,6 +10,9 @@ export {
   PARK_MIN_ZOOM,
   PARK_VIEW_BOUNDS,
   TILE_COVERAGE_BOUNDS,
+  VIETNAM_BOUNDS,
+  VIETNAM_MAX_ZOOM,
+  VIETNAM_MIN_ZOOM,
   type LatLng,
 } from './bounds';
 export { MAPPED_CHECKPOINTS, PARK_CHECKPOINTS, type MappedParkCheckpoint, type ParkCheckpoint } from './checkpoints';
@@ -35,6 +38,14 @@ export {
   useMapLastScan,
   useTripMapScans,
 } from './freeScans';
+export {
+  detectGpsPlatform,
+  GPS_PROMPT_STORAGE_KEY,
+  hasSeenGpsPrompt,
+  markGpsPromptSeen,
+  resetGpsPromptForTest,
+  type GpsPlatform,
+} from './gpsPrompt';
 export { matchVisitedPointIds, warnUnknownCheckpoints, type VisitMatch } from './matchVisits';
 export { checkpointOfMapQr, mapQrIndexSavedAt, writeMapQrIndex } from './qrIndex';
 export { FREE_SCAN_SCOPE, markPointsSeen, unseenPointIds } from './seenVisits';

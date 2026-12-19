@@ -272,6 +272,14 @@
   --map-control-surface: var(--color-white);
   --map-control-icon-color: var(--color-m01-forest);
   --map-control-icon-size: var(--space-5);
+  --map-control-active-surface: var(--color-info);
+  --map-control-active-icon: var(--color-white);
+  --map-control-error-border: var(--color-warning);
+  /* Hộp thoại Mila hỏi bật vị trí lần đầu & thẻ hướng dẫn GPS gọn (OD-MAP-26, OD-MAP-27) */
+  --map-prompt-max-width: 340px;
+  --map-prompt-mila-size: 88px;
+  --map-notice-dismiss-size: 32px;
+  --map-guide-surface: var(--color-white);
   /* Màn bản đồ: thanh tiêu đề cùng tông thanh app M01; dòng ghi nguồn nhỏ ở góc (US-MAP-02.7) */
   --map-bar-surface: var(--color-m01-deep);
   --map-bar-text: var(--color-paper);

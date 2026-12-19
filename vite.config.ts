@@ -30,7 +30,8 @@ const CHUNK_ALIASES: Record<string, string> = { 'm02-session': 'm02-trip' };
 const MASCOT_DIR = /(?:^|\/)src\/(?:app|shared)\/mascot\//;
 // Park Map: overlay lazy + maplibre-gl + pmtiles (và fflate của pmtiles) vào chunk `map` (specs/015 research R-05).
 // Chỉ chunk có maplibre-gl mang tên `map`; chunk host nhỏ (bong bóng) giữ tên mặc định.
-const MAP_CHUNK = /(?:^|\/)(?:src\/(?:app|shared)\/map\/|assets\/map\/|node_modules\/(?:maplibre-gl|pmtiles|fflate)\/)/;
+const MAP_CHUNK =
+  /(?:^|\/)(?:src\/(?:app|shared)\/map\/|assets\/map\/|assets\/mascot\/web\/ma-02-map-240\.webp|node_modules\/(?:maplibre-gl|pmtiles|fflate)\/)/;
 
 const isMapChunk = (ids: readonly string[]) =>
   ids.length > 0 && ids.every((id) => MAP_CHUNK.test(id)) && ids.some((id) => id.includes('/node_modules/maplibre-gl/'));

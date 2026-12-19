@@ -3,9 +3,9 @@
 | Field | Value |
 |---|---|
 | Module | Park Map (năng lực bản đồ tham khảo đồng hành trên màn du khách M01 và M02) |
-| Version | 1.4 |
-| Status | Behavioral baseline — Change Brief [CHG-MAP-2026-12-11-01](../../specs/015-park-map/change-brief-CHG-MAP-2026-12-11-01.md) APPROVED 2026-12-11 (§5.3 điền 2026-12-13; v1.2 2026-12-15; v1.3 2026-12-16: khóa xoay toàn cảnh, gamification điểm đã quét, bỏ khoảng cách ước tính, ghi nhận UI quét tự do, bóng mờ hơn & vị trí giữa mép phải, nhãn pill không đè pin; v1.4 2026-12-17: ảnh điểm dừng lưu trên máy, quét lại chạy lại sóng, ghi nhận điểm ngoài tuyến, nổi bật điểm quét gần nhất) |
-| Last updated | 2026-12-17 (v1.4: OD-MAP-20…23) |
+| Version | 1.6 |
+| Status | Behavioral baseline — Change Brief [CHG-MAP-2026-12-11-01](../../specs/015-park-map/change-brief-CHG-MAP-2026-12-11-01.md) APPROVED 2026-12-11 (§5.3 điền 2026-12-13; v1.2 2026-12-15; v1.3 2026-12-16: khóa xoay toàn cảnh, gamification điểm đã quét, bỏ khoảng cách ước tính, ghi nhận UI quét tự do, bóng mờ hơn & vị trí giữa mép phải, nhãn pill không đè pin; v1.4 2026-12-17: ảnh điểm dừng lưu trên máy, quét lại chạy lại sóng, ghi nhận điểm ngoài tuyến, nổi bật điểm quét gần nhất; v1.5 2026-12-19: nền bản đồ Hybrid toàn Việt Nam khi online + Cúc Phương offline nâng độ nét, bay tới vị trí thật toàn Việt Nam khi online; v1.6 2026-12-19: popup Mila hỏi bật vị trí lần đầu, bỏ thanh GPS cố định khi bình thường, hướng dẫn bật quyền theo thiết bị) |
+| Last updated | 2026-12-19 (v1.6: OD-MAP-26…27) |
 | Consumers | Visitor web app: màn du khách M01 và M02 (ẩn ở `/admin/*`, màn chọn ngôn ngữ lần đầu, `INTRO` overlay của Mila, lúc camera quét QR đang mở và lúc có hộp thoại) |
 | Depends on | spec-M01 v3.2 và spec-M02 v3.8 (đọc `LanguagePreference`, `PlaySession` `DANG_DIEN_RA`, `CheckpointVisit`) |
 | MVP priority | Could (quyết định 2026-12-11; ghi nhận trong `MVP-Scope.md` §3.8) |
@@ -22,7 +22,7 @@ Trong phạm vi:
 
 - Một nút tròn (bong bóng bản đồ, dùng icon bản đồ do chủ dự án cung cấp) nổi trên màn du khách M01/M02, kéo thả theo mép, tự mờ nhẹ tại chỗ sau 3 giây (không núp nửa ra khỏi mép màn hình), và hiển thị chấm báo nhỏ khi có điểm dừng mới được quét lần đầu trong phiên.
 - Màn bản đồ toàn màn hình phủ lên màn đang xem, đóng bằng nút Đóng hoặc nút Back của thiết bị mà vẫn giữ nguyên trạng thái màn cũ; có thanh trạng thái GPS nổi và thanh cuộn ngang liệt kê các điểm dừng để chạm là phóng tới đúng điểm dừng đó.
-- Bản đồ nền vector vùng VQG Cúc Phương (dữ liệu OpenStreetMap) cắt gọn trong khung điện thoại không thừa khoảng trắng ngoài rìa tile, đóng gói sẵn để chạy **100% offline** cho mọi du khách ngay từ lần mở đầu tiên, không gọi máy chủ bản đồ bên ngoài lúc chạy.
+- Bản đồ nền vector **Hybrid 2 tầng** (`OD-MAP-24`): khi có mạng nạp nền vector toàn Việt Nam (OpenFreeMap `liberty`) để xem chi tiết phố xá và vị trí hiện tại trên cả nước; khi mất mạng hoặc máy chủ bản đồ ngoài chậm/lỗi tự động chuyển sang gói bản đồ vector vùng VQG Cúc Phương (`cuc-phuong.pmtiles`, nâng độ tương phản và bật lớp `landcover`/`pois`) đóng gói sẵn trong precache để chạy **100% offline**, 0 request ngoài lúc mất mạng.
 - Hiển thị cố định toàn bộ điểm dừng của các tuyến đang hoạt động (17 điểm, §5.3) từ danh sách tĩnh ở frontend dạng marker pin ảnh đại diện (cùng khung pin với icon ảnh khi điểm chưa có ảnh); khớp trạng thái đã quét theo **mã điểm dừng `checkpointId`** của M03 trong phiên M02 hiện tại; mở bottom sheet chi tiết hiển thị thư viện ảnh từ QR gắn tĩnh và mô tả/thông tin nhanh song ngữ VI/EN cấu hình tĩnh (làm mẫu trước 3 điểm dừng, mở rộng dần cho các điểm còn lại mà không sửa DB/M03).
 - Chấm báo, hiệu ứng sáng và sóng lan 2–3 nhịp ở lần quét đầu tiên của mỗi điểm dừng; quét lại điểm đã ghi nhận chỉ chạy lại sóng, không chấm báo (`OD-MAP-21`).
 - Định vị GPS cục bộ theo yêu cầu (mặc định tắt), chỉ chạy khi bản đồ đang mở, thông báo ngắn nếu vị trí nằm ngoài vùng VQG Cúc Phương, không lưu trữ và không gửi đi đâu.
@@ -35,7 +35,7 @@ Ngoài phạm vi:
 - Lưu lịch sử vị trí GPS hoặc gửi tọa độ lên máy chủ / analytics / công cụ theo dõi lỗi.
 - Mở thẳng màn thuyết minh live của từng mã QR M02 từ thẻ điểm trên bản đồ (mô tả trên bottom sheet là phần giới thiệu tĩnh song ngữ của điểm dừng phục vụ tham khảo, không thay thế màn đọc nội dung sau khi quét QR).
 - Nút thu phóng `+/-` (du khách dùng thao tác tay hai ngón, chạm hai lần hoặc nút Toàn cảnh).
-- Mila xuất hiện bên trong màn bản đồ.
+- Mila xuất hiện thường trực trên bản đồ (Mila chỉ xuất hiện trong hộp thoại mềm hỏi bật vị trí lần đầu mở bản đồ — `OD-MAP-26`).
 
 ## 2. Actors
 
@@ -64,11 +64,11 @@ Ngoài phạm vi:
 
 1. Chạm mở bản đồ sẽ hiển thị bản đồ toàn màn hình phủ lên màn hiện tại.
 2. Bấm nút Đóng hoặc nút Back của điện thoại/trình duyệt sẽ đóng bản đồ và quay lại đúng màn cũ, giữ nguyên trạng thái trước đó.
-3. Bản đồ nền hiển thị khu vực VQG Cúc Phương với khung nhìn và `maxBounds` kẹp gọn trong phạm vi tile có dữ liệu để **không thừa khoảng trắng ở các mép màn hình điện thoại**, vẽ rõ đường viền Vườn, đường mòn và địa danh dễ đọc (`OD-MAP-13`).
-4. Hỗ trợ kéo 1 ngón, phóng to/thu nhỏ 2 ngón và chạm hai lần để phóng to; không hiển thị nút `+/-`. **Khóa xoay bản đồ ở Toàn cảnh** để không lộ vùng trống ngoài rìa tile; chỉ cho phép xoay trong giới hạn an toàn (`±45°`) khi đang phóng/focus vào 1 điểm (`zoom ≥ 13.5` hoặc đang chọn điểm — `OD-MAP-16`).
-5. Phía trên bản đồ có thanh trạng thái GPS dạng viên thuốc nổi (`floating pill`) và ngay bên dưới là **thanh cuộn ngang chọn nhanh điểm dừng** (gồm nút Toàn cảnh + danh sách các điểm dừng có tọa độ; chạm vào một điểm dừng sẽ phóng bản đồ tới điểm đó và mở thẻ chi tiết — `OD-MAP-14`). Góc phải dưới có 3 nút điều khiển: **La bàn** (chỉ hiện khi bản đồ đã xoay khỏi hướng Bắc; chạm để quay về hướng Bắc), **Vị trí của tôi**, và **Toàn cảnh** (thu về khung toàn Vườn).
+3. Khung nhìn mặc định khi mở là toàn cảnh VQG Cúc Phương với 15 điểm dừng. Ở chế độ **online** (`OD-MAP-24`), `maxBounds` mở rộng toàn Việt Nam (`maxZoom` 18,5) và cho phép xoay tự do để du khách xem cả đường tới Vườn và vị trí hiện tại ngoài Vườn; ở chế độ **offline**, `maxBounds` kẹp gọn trong vùng tile Cúc Phương có dữ liệu để **không thừa khoảng trắng ở các mép màn hình điện thoại**, vẽ rõ đường viền Vườn, địa hình phủ xanh (`landcover`), địa điểm (`pois`), đường mòn và địa danh dễ đọc (`OD-MAP-13`, `OD-MAP-24`).
+4. Hỗ trợ kéo 1 ngón, phóng to/thu nhỏ 2 ngón và chạm hai lần để phóng to; không hiển thị nút `+/-`. Ở chế độ **offline**, **khóa xoay bản đồ ở Toàn cảnh** để không lộ vùng trống ngoài rìa tile và chỉ cho phép xoay trong giới hạn an toàn (`±45°`) khi đang phóng/focus vào 1 điểm (`zoom ≥ 13.5` hoặc đang chọn điểm — `OD-MAP-16`); ở chế độ **online**, cho phép xoay tự do.
+5. Phía trên bản đồ là **thanh cuộn ngang chọn nhanh điểm dừng** (gồm nút Toàn cảnh + danh sách các điểm dừng có tọa độ; chạm vào một điểm dừng sẽ phóng bản đồ tới điểm đó và mở thẻ chi tiết — `OD-MAP-14`); thẻ thông báo GPS gọn chỉ xuất hiện tạm thời khi đang định vị, khi có lỗi (kèm nút Thử lại / Cách bật / Đóng) hoặc khi ở chế độ offline ngoài Vườn (`OD-MAP-27`). Góc phải dưới có 3 nút điều khiển: **La bàn** (chỉ hiện khi bản đồ đã xoay khỏi hướng Bắc; chạm để quay về hướng Bắc), **Vị trí của tôi** (đổi trạng thái trực quan theo tắt / đang tìm / đang bật / lỗi), và **Toàn cảnh** (thu về khung toàn VQG Cúc Phương).
 6. Nhãn điểm, thanh chọn nhanh, bottom sheet chi tiết và giao diện bản đồ hiển thị theo `LanguagePreference` hiện hành (hoặc quy tắc ngôn ngữ thiết bị của `spec-M02` BR-M02-024 khi mở từ link QR chưa có preference).
-7. Hiển thị dòng ghi nguồn dữ liệu `"© OpenStreetMap"` cỡ nhỏ ở góc màn hình.
+7. Hiển thị dòng ghi nguồn dữ liệu cỡ nhỏ ở góc màn hình: `"© OpenFreeMap · © OpenStreetMap"` ở chế độ online và `"© OpenStreetMap"` ở chế độ offline.
 
 ### US-MAP-03 — Điểm dừng tĩnh, thẻ chi tiết song ngữ & đồng bộ lượt quét QR một lần
 
@@ -89,18 +89,18 @@ Ngoài phạm vi:
 
 ### US-MAP-04 — Định vị GPS cục bộ
 
-1. GPS mặc định tắt; thẻ trạng thái trên cùng hiển thị `"Vị trí đang tắt · Bật vị trí"`.
-2. Hệ thống chỉ xin quyền vị trí trình duyệt khi du khách chủ động bấm `"Bật vị trí"` hoặc nút **Vị trí của tôi**.
-3. Khi đã cấp quyền: hiển thị chấm xanh vị trí hiện tại kèm vòng bán kính sai số và cập nhật khi di chuyển (hoạt động cả khi mất sóng di động).
-4. Nếu vị trí GPS của du khách nằm ngoài khung vùng VQG Cúc Phương, bản đồ giữ nguyên khung Vườn và hiện thông báo ngắn *"Bạn đang ở ngoài khu vực phạm vi"* / *"You are outside the park area"*.
-5. Nếu bị từ chối quyền, hết thời gian chờ hoặc không lấy được tín hiệu, hiện thông báo ngắn và bản đồ vẫn sử dụng bình thường.
+1. Khi du khách mở bản đồ **lần đầu tiên** (áp dụng cho cả quét trong app và quét tự do `/q/...`) mà trình duyệt chưa cấp sẵn quyền vị trí (`permission !== 'granted'`), hệ thống hiện một **hộp thoại mềm có Mila** (`OD-MAP-26`, lưu cờ UI đã hỏi `cpq.map.gpsPromptSeen.v1` vào `localStorage`, không lưu tọa độ) hỏi xác nhận bật vị trí với 2 nút **"Bật vị trí"** và **"Để sau"**. Nếu công tắc mascot tắt, hộp thoại giữ nội dung chữ sạch không kèm ảnh Mila. Nếu trình duyệt đã ở trạng thái `granted`, bản đồ tự bật định vị mà không hỏi lại.
+2. Hệ thống chỉ gọi `navigator.geolocation` khi du khách bấm **"Bật vị trí"** trên hộp thoại Mila (chạy đồng bộ trong thao tác chạm để hợp lệ trên iOS Safari), bấm nút **Vị trí của tôi**, bấm **Thử lại**, hoặc khi trình duyệt đã cấp sẵn quyền `granted`. Khi ở trạng thái tắt hoặc đang hiện chấm xanh bình thường, **không hiển thị thanh thông báo GPS cố định** (`OD-MAP-27`).
+3. Khi đã cấp quyền: hiển thị chấm xanh vị trí hiện tại kèm vòng bán kính sai số và cập nhật khi di chuyển (hoạt động cả khi mất sóng di động); nếu chế độ độ chính xác cao bị hết giờ trong nhà, tự thử dự phòng độ chính xác tiêu chuẩn trước khi báo lỗi.
+4. Ở chế độ **online** (`OD-MAP-25`), khi bấm **Vị trí của tôi** (hoặc ngay lần định vị đầu sau khi bấm), bản đồ **bay thẳng tới vị trí hiện tại trên bản đồ Việt Nam** kể cả khi du khách đang ở ngoài VQG Cúc Phương (ví dụ Hà Nội); bấm **Toàn cảnh** đưa ngay về khung VQG Cúc Phương. Ở chế độ **offline**, nếu vị trí GPS nằm ngoài khung vùng VQG Cúc Phương thì bản đồ giữ nguyên khung Vườn và hiện thẻ thông báo gọn có nút đóng *"Bạn đang ở ngoài khu vực phạm vi"* / *"You are outside the park area"*.
+5. Nếu bị từ chối quyền, hết thời gian chờ hoặc không lấy được tín hiệu, hiện thẻ thông báo gọn kèm nút **Thử lại**, nút **Cách bật** (mở hướng dẫn đúng thiết bị: iPhone Safari, In-App Browser Zalo/Messenger, Android Chrome hoặc trình duyệt khác — `OD-MAP-27`) và nút đóng; bản đồ vẫn sử dụng bình thường.
 6. Chỉ theo dõi vị trí khi bản đồ đang mở và trang đang hiển thị; đóng bản đồ hoặc ẩn trang phải dừng theo dõi ngay để tiết kiệm pin.
 7. Tọa độ GPS không được lưu vào IndexedDB, `localStorage`, log hay gửi về máy chủ/analytics.
 
 ### US-MAP-05 — Hoạt động 100% offline & không ảnh hưởng tải trang đầu
 
 1. Dữ liệu vector bản đồ vùng Cúc Phương, bộ chữ tiếng Việt (glyphs), icon và mã thư viện bản đồ được tải sẵn vào bộ nhớ trình duyệt (precache) ở lần mở app đầu tiên cho mọi du khách.
-2. Không gọi bất kỳ máy chủ bản đồ bên ngoài nào trong lúc sử dụng; khi mất mạng hoàn toàn trong rừng, bản đồ, điểm dừng, trạng thái đã quét và GPS vẫn hoạt động bình thường.
+2. Khi có mạng, bản đồ nạp nền vector toàn Việt Nam (OpenFreeMap `liberty`) với cơ chế hết giờ an toàn; khi mất mạng hoàn toàn trong rừng (hoặc nguồn ngoài không khả dụng), bản đồ tự động dùng gói offline `cuc-phuong.pmtiles` với **0 request ra domain bản đồ ngoài** trong lúc offline — nền bản đồ Vườn, điểm dừng, trạng thái đã quét và GPS vẫn hoạt động bình thường (`OD-MAP-24`).
 3. Thư viện bản đồ chỉ nạp lazy khi du khách mở bản đồ lần đầu, không làm chậm trang đầu và không làm giảm chỉ số Lighthouse / CLS hiện có.
 
 ## 4. Flow
@@ -149,14 +149,14 @@ sequenceDiagram
 | FR-MAP-003 | Mờ nhẹ tại chỗ sau 3 giây không thao tác (không núp nửa ra mép); phân biệt chạm và kéo (~8 px); sáng rõ lại khi tương tác (`OD-MAP-12`). | Required |
 | FR-MAP-004 | Hỗ trợ truy cập bàn phím và nhãn đọc cho bong bóng và toàn bộ điều khiển bản đồ (`R-08`). | Required |
 | FR-MAP-005 | Mở bản đồ toàn màn hình giữ trạng thái màn cũ; đóng bằng nút Đóng hoặc Back trình duyệt (`R-10`). | Required |
-| FR-MAP-006 | Hiển thị bản đồ nền VQG Cúc Phương cắt gọn không thừa khoảng trắng ngoài vùng tile (`maxBounds`), nâng độ nét nét vẽ/nhãn chữ, cử chỉ tay (kéo, zoom 2 ngón, chạm 2 lần, xoay 2 ngón), không có nút `+/-`, có thanh GPS nổi, thanh cuộn ngang chọn nhanh điểm dừng và 3 nút La bàn / Vị trí của tôi / Toàn cảnh (`OD-MAP-13`, `OD-MAP-14`). | Required |
-| FR-MAP-007 | Hiển thị nhãn điểm, thanh chọn nhanh, bottom sheet chi tiết và copy bản đồ theo ngôn ngữ VI/EN hiện hành; hiển thị ghi nguồn `"© OpenStreetMap"` (`R-14`, `R-15`). | Required |
+| FR-MAP-006 | Hiển thị bản đồ nền Hybrid (`OD-MAP-24`): online toàn Việt Nam (OpenFreeMap `liberty`, `maxBounds` Việt Nam, `maxZoom` 18,5, xoay tự do) và offline vùng VQG Cúc Phương cắt gọn không thừa khoảng trắng (`maxBounds` Vườn, nâng độ nét & lớp `landcover`/`pois`, khóa xoay ở Toàn cảnh), cử chỉ tay (kéo, zoom 2 ngón, chạm 2 lần, xoay 2 ngón), không có nút `+/-`, có thanh cuộn ngang chọn nhanh điểm dừng, thẻ thông báo GPS gọn chỉ hiện khi cần (`OD-MAP-27`) và 3 nút La bàn / Vị trí của tôi / Toàn cảnh (`OD-MAP-13`, `OD-MAP-14`, `OD-MAP-24`). | Required |
+| FR-MAP-007 | Hiển thị nhãn điểm, thanh chọn nhanh, bottom sheet chi tiết và copy bản đồ theo ngôn ngữ VI/EN hiện hành; hiển thị ghi nguồn `"© OpenFreeMap · © OpenStreetMap"` khi online và `"© OpenStreetMap"` khi offline (`R-14`, `R-15`, `OD-MAP-24`). | Required |
 | FR-MAP-008 | Hiển thị các điểm dừng tĩnh §5.3 dạng marker pin ảnh đại diện (cùng khung pin khi đang tải hoặc chưa có ảnh; không số thứ tự — `OD-MAP-20`) và mở bottom sheet chi tiết song ngữ VI/EN (trạng thái quét, khoảng cách GPS, carousel ảnh QR gắn tĩnh, mô tả và thông tin nhanh tĩnh — `OD-MAP-15`). | Required |
 | FR-MAP-009 | Đọc lượt ghé phiên M02 đang chạy (read-only), khớp theo `checkpointId`; đổi trạng thái sáng cho điểm đã quét, gồm điểm quét tự do và điểm ngoài tuyến ghi nhận cục bộ (`R-22`, `R-26`…`R-28`, `OD-MAP-18`, `OD-MAP-22`). | Required |
 | FR-MAP-010 | Kích hoạt chấm báo trên bong bóng và hiệu ứng sóng 2–3 nhịp ở lần quét đầu tiên của mỗi điểm dừng; quét lại chỉ chạy lại sóng (`OD-MAP-21`); tôn trọng giảm chuyển động (`R-23`, `R-24`). | Required |
-| FR-MAP-011 | Quản lý GPS theo yêu cầu (mặc định tắt), vẽ chấm xanh + vòng sai số, dừng khi đóng/ẩn trang, thông báo lỗi & thông báo ngoài vùng Vườn (`R-30`…`R-34`). | Required |
+| FR-MAP-011 | Quản lý GPS cục bộ: hộp thoại mềm Mila hỏi 1 lần khi mở bản đồ lần đầu cho cả quét trong app & quét tự do (`OD-MAP-26`), ẩn thanh GPS khi tắt/bật bình thường, tự bật nếu đã `granted`, dự phòng trong nhà khi timeout, vẽ chấm xanh + vòng sai số, bay tới vị trí hiện tại toàn Việt Nam khi online (`OD-MAP-25`), dừng khi đóng/ẩn trang, thông báo lỗi kèm nút Thử lại & hướng dẫn bật quyền theo thiết bị (`OD-MAP-27`). | Required |
 | FR-MAP-012 | Bảo đảm không lưu trữ, không ghi log và không gửi tọa độ GPS ra khỏi thiết bị (`R-35`). | Required |
-| FR-MAP-013 | Đóng gói bản đồ nền PMTiles, glyphs tiếng Việt và engine để chạy 100% offline ở lần mở đầu cho mọi khách và nạp lazy lúc mở bản đồ (`R-40`…`R-42`). | Required |
+| FR-MAP-013 | Đóng gói bản đồ nền PMTiles, glyphs tiếng Việt và engine để chạy 100% offline ở lần mở đầu cho mọi khách và nạp lazy lúc mở bản đồ; hỗ trợ Hybrid online toàn Việt Nam với tự động fallback sang gói offline khi mất mạng hoặc nguồn ngoài lỗi (`R-40`…`R-42`, `OD-MAP-24`). | Required |
 
 ### 5.2 Business Rules
 
@@ -211,13 +211,21 @@ Danh sách 17 điểm dừng thuộc 7 tuyến đang hoạt động (chủ dự 
 | MSG-MAP-015 | Nhãn chip Toàn cảnh & 4 mục thông tin nhanh trên bottom sheet | Tất cả · Thời điểm đẹp nhất / Độ khó / Vé / Tiện ích | All · Best Time / Difficulty / Ticket / Facilities |
 | MSG-MAP-016 | Chú thích trên pin của điểm quét gần nhất | Vừa quét | Last scan |
 | MSG-MAP-017 | Huy hiệu trên bottom sheet và nhãn đọc của điểm quét gần nhất | Điểm bạn quét gần nhất | Your latest scan |
+| MSG-MAP-018 | Tiêu đề hộp thoại Mila hỏi bật vị trí lần đầu (`OD-MAP-26`) | Bật vị trí để xem bạn đang ở đâu nhé? | Turn on location to see where you are? |
+| MSG-MAP-019 | Nội dung hộp thoại Mila hỏi bật vị trí lần đầu (`OD-MAP-26`) | Mila sẽ hiện chấm xanh ngay trên bản đồ giúp bạn dễ định hướng. Vị trí chỉ hiện trên máy bạn, không lưu lại và không gửi đi đâu. | Mila will show a blue dot on the map to help you orient yourself. Your location stays on your device and is never stored or sent anywhere. |
+| MSG-MAP-020 | Nút phụ trên hộp thoại Mila (`OD-MAP-26`) | Để sau | Not now |
+| MSG-MAP-021 | Nút thử lại / xem hướng dẫn bật quyền GPS (`OD-MAP-27`) | Thử lại · Cách bật | Retry · How to enable |
+| MSG-MAP-022 | Nút đóng thẻ thông báo GPS gọn (`OD-MAP-27`) | Đóng thông báo vị trí | Dismiss location notice |
+| MSG-MAP-023 | Hướng dẫn bật quyền trên iPhone Safari (`OD-MAP-27`) | 1. Bấm biểu tượng cài đặt bên trái thanh địa chỉ → Cài đặt trang web → Vị trí → Cho phép. 2. Nếu vẫn chưa được: Cài đặt iPhone → Quyền riêng tư & Bảo mật → Dịch vụ định vị → Trang web Safari → Khi dùng ứng dụng. | 1. Tap the icon to the left of the address bar → Website Settings → Location → Allow. 2. If still blocked: iPhone Settings → Privacy & Security → Location Services → Safari Websites → While Using the App. |
+| MSG-MAP-024 | Hướng dẫn khi mở bằng trình duyệt trong ứng dụng Zalo/Messenger (`OD-MAP-27`) | Trình duyệt trong ứng dụng này có thể chặn vị trí. Hãy chọn mở trang bằng Safari hoặc Chrome để dùng định vị chính xác. | This in-app browser may block location access. Open this page in Safari or Chrome for accurate positioning. |
+| MSG-MAP-025 | Hướng dẫn bật quyền trên Android Chrome / trình duyệt khác (`OD-MAP-27`) | Bấm biểu tượng cài đặt / ổ khóa trên thanh địa chỉ → Quyền → Vị trí → Cho phép, rồi bấm Thử lại. | Tap the settings / lock icon in the address bar → Permissions → Location → Allow, then tap Retry. |
 
 ## 6. Non-functional requirements & Acceptance criteria
 
-- **SC-MAP-001 (Offline):** Mở ứng dụng lần đầu có mạng, sau đó tắt mạng hoàn toàn: bong bóng vẫn mở được màn bản đồ, nền bản đồ vùng Cúc Phương, nhãn đường, mọi điểm dừng có tọa độ ở §5.3, mô tả song ngữ và trạng thái đã quét hiển thị đầy đủ; ảnh đại diện hiện đủ khi trước đó đã mở bản đồ lúc có mạng hoặc đã bắt đầu chuyến lúc có mạng và tải sẵn xong, nếu chưa thì hiện khung pin không ảnh (`OD-MAP-20`); 0 request ra domain bản đồ ngoài.
+- **SC-MAP-001 (Offline & Hybrid fallback):** Mở ứng dụng lần đầu có mạng, sau đó tắt mạng hoàn toàn: bong bóng vẫn mở được màn bản đồ, nền bản đồ vùng Cúc Phương, nhãn đường, mọi điểm dừng có tọa độ ở §5.3, mô tả song ngữ và trạng thái đã quét hiển thị đầy đủ; ảnh đại diện hiện đủ khi trước đó đã mở bản đồ lúc có mạng hoặc đã bắt đầu chuyến lúc có mạng và tải sẵn xong, nếu chưa thì hiện khung pin không ảnh (`OD-MAP-20`); **0 request ra domain bản đồ ngoài khi offline**. Khi có mạng mà nguồn bản đồ online lỗi/quá giờ, tự fallback về bản đồ offline Cúc Phương mà không hiện lỗi màn hình (`OD-MAP-24`).
 - **SC-MAP-002 (Bong bóng mờ tại chỗ):** Sau 3 giây không thao tác, bong bóng đứng nguyên ở mép và giảm độ mờ (`opacity`) thay vì trượt núp nửa ra ngoài; khi kéo hoặc chạm thì sáng rõ lại ngay.
 - **SC-MAP-003 (Sóng 1 lần ở QR đầu tiên):** Quét QR #1 của điểm dừng A → hiện chấm báo → mở bản đồ thấy A sáng + sóng 1 lần + hết chấm báo; quét QR #2 của cùng điểm dừng A → không hiện chấm báo, mở bản đồ chạy lại sóng 1 lần (`OD-MAP-21`).
-- **SC-MAP-004 (GPS cục bộ):** Mặc định tắt; khi bật trong vùng Vườn hiện chấm xanh + vòng sai số; khi ở ngoài Vườn giữ khung Vườn + hiện thông báo ngoài khu vực; đóng bản đồ dừng `watchPosition`; không ghi tọa độ vào storage/log/Sentry.
+- **SC-MAP-004 (GPS cục bộ):** Mở bản đồ lần đầu (chưa cấp quyền) hiện hộp thoại Mila hỏi 1 lần cho cả quét trong app và quét tự do (`OD-MAP-26`); không hiện thanh GPS cố định khi tắt hoặc đang hiện chấm xanh bình thường (`OD-MAP-27`); khi bật ở chế độ online bay tới vị trí hiện tại trên bản đồ Việt Nam kể cả ngoài Vườn (`OD-MAP-25`); ở chế độ offline ngoài Vườn giữ khung Vườn + hiện thông báo gọn đóng được; khi bị từ chối quyền hiện nút Thử lại + hướng dẫn theo thiết bị; đóng bản đồ dừng `watchPosition`; không ghi tọa độ vào storage/log/Sentry.
 - **SC-MAP-005 (Hiệu năng):** Thư viện bản đồ tách chunk lazy, không làm giảm điểm Lighthouse Mobile hiện có và không làm tăng CLS.
 - **SC-MAP-006 (Khung nhìn sạch & Bottom sheet song ngữ):** Trên màn điện thoại dọc (ví dụ `390 × 844`), mở Toàn cảnh không lộ khoảng trắng ngoài rìa tile ở cả 4 cạnh; bấm bất kỳ điểm dừng nào trên thanh cuộn ngang đều phóng tới đúng điểm đó và mở bottom sheet; chuyển ngôn ngữ VI ↔ EN cập nhật ngay tên điểm, thanh cuộn ngang, mô tả và lưới thông tin nhanh của các điểm đã có dữ liệu tĩnh (mẫu 3 điểm: Khu hồ Mạc, Động Người Xưa, Rừng nguyên sinh cây Đăng).
 
@@ -248,3 +256,7 @@ Danh sách 17 điểm dừng thuộc 7 tuyến đang hoạt động (chủ dự 
 | OD-MAP-21 | Quét lại điểm đã ghi nhận (2026-12-17) | Không cần chấm báo, nhưng lần mở bản đồ kế tiếp chạy lại sóng tại điểm đó; áp dụng cho mã QR khác hoặc cùng mã của điểm |
 | OD-MAP-22 | Quét điểm ngoài tuyến khi đang có chuyến (2026-12-17) | Vẫn ghi nhận trên bản đồ và có hiệu ứng như điểm thuộc tuyến; lưu cục bộ theo phiên (`cpq.map.tripScans.v1`), không tạo lượt ghé, không đổi hành trình, không đồng bộ M03 (`BR-M02-008`). Khi mất mạng dùng bảng mã QR → điểm dừng đã lưu (`cpq.map.qrIndex.v1`) |
 | OD-MAP-23 | Phân biệt điểm quét gần nhất (2026-12-17) | Điểm quét gần nhất có màu và hiệu ứng riêng kèm chú thích, để khách mở lại web biết mình vừa quét điểm nào; các điểm đã quét trước đó giữ hiệu ứng hiện tại. Lưu cục bộ `cpq.map.lastScan.v1`; tính mọi lần quét được ghi nhận trên bản đồ, kể cả quét lại. Giảm chuyển động: giữ màu và chú thích, không chạy quầng |
+| OD-MAP-24 | Bản đồ Hybrid toàn Việt Nam khi online + Cúc Phương offline nâng độ nét (2026-12-19) | Khi có mạng nạp nền vector OpenFreeMap `liberty` (`https://tiles.openfreemap.org/styles/liberty`, `maxBounds` Việt Nam, `maxZoom` 18,5, xoay tự do) để bản đồ sắc nét và bao phủ toàn Việt Nam; khi mất mạng hoặc nguồn ngoài lỗi/quá giờ tự động chuyển sang gói offline `cuc-phuong.pmtiles` (nâng độ tương phản, bật lớp `landcover`/`pois`, `maxZoom` 18, kẹp `maxBounds` Vườn), bảo đảm 0 request ngoài lúc offline. Cập nhật phần nguồn nền của `OD-MAP-06`, `OD-MAP-13`, `OD-MAP-16` |
+| OD-MAP-25 | Bay tới vị trí hiện tại toàn Việt Nam khi online (2026-12-19) | Ở chế độ online, nút **Vị trí của tôi** bay thẳng tới chấm xanh hiện tại trên toàn bản đồ Việt Nam (ví dụ Hà Nội), không khóa cứng trong khung Cúc Phương; nút **Toàn cảnh** đưa về khung VQG Cúc Phương. Chỉ giữ hành vi không bay + báo `MSG-MAP-008` của `OD-MAP-08` khi đang ở chế độ offline ngoài phạm vi Vườn |
+| OD-MAP-26 | Hộp thoại mềm Mila hỏi bật vị trí lần đầu (2026-12-19) | Khi mở bản đồ lần đầu mà quyền chưa phải `granted` (cả quét trong app lẫn quét tự do `/q/...`), hiện hộp thoại Mila (`ma-02-map-240.webp`, tự bỏ ảnh nếu công tắc mascot tắt) hỏi xác nhận bật vị trí với 2 nút "Bật vị trí" (gọi geolocation đồng bộ trong sự kiện chạm) và "Để sau". Lưu cờ UI `cpq.map.gpsPromptSeen.v1` trong `localStorage` để chỉ hỏi 1 lần, tuyệt đối không lưu tọa độ (`FR-MAP-012`) |
+| OD-MAP-27 | Bỏ thanh GPS cố định & hướng dẫn bật quyền theo thiết bị (2026-12-19) | Ẩn hoàn toàn thanh GPS cố định ở trạng thái tắt (`off`) và đang hiện vị trí bình thường (`on`) để trả không gian bản đồ (nút tròn "Vị trí của tôi" thể hiện trực quan trạng thái tắt/đang tìm/đang bật/lỗi). Chỉ hiện thẻ thông báo gọn có nút đóng khi đang định vị, khi offline ngoài Vườn, hoặc khi gặp lỗi (kèm nút "Thử lại" và "Cách bật" hiển thị đúng hướng dẫn cho iPhone Safari, In-App Browser Zalo/Messenger, hoặc Android Chrome). Tự bật định vị nếu `Permissions API` báo đã `granted` và tự dự phòng `enableHighAccuracy: false` khi bị timeout trong nhà |

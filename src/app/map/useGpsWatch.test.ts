@@ -100,14 +100,63 @@ describe('useGpsWatch', () => {
     expect(geo.clearWatch).toHaveBeenCalledWith(42);
   });
 
-  it.each([2, 3] as const)('mã lỗi %i (không có tín hiệu / hết giờ): báo không lấy được vị trí, vẫn chờ tín hiệu', (code) => {
+  it.each([2, 3] as const)('mã lỗi %i lần đầu: tự dự phòng độ chính xác tiêu chuẩn; lỗi tiếp mới báo không lấy được vị trí (OD-MAP-27)', (code) => {
     const { result } = renderHook(() => useGpsWatch());
     act(() => result.current.enable());
+    expect(geo.watchPosition).toHaveBeenCalledTimes(1);
+    expect(geo.watchPosition.mock.calls[0]?.[2]).toMatchObject({ enableHighAccuracy: true });
+
+    // Lần lỗi đầu tiên: tự chuyển sang định vị tiêu chuẩn (Wi-Fi/mạng trong nhà), chưa báo lỗi
+    fail(code);
+    expect(geo.clearWatch).toHaveBeenCalledWith(42);
+    expect(geo.watchPosition).toHaveBeenCalledTimes(2);
+    expect(geo.watchPosition.mock.calls[1]?.[2]).toMatchObject({ enableHighAccuracy: false });
+    expect(result.current.state).toEqual({ status: 'locating' });
+
+    // Lần dự phòng cũng lỗi: báo unavailable nhưng vẫn chờ tín hiệu
     fail(code);
     expect(result.current.state).toEqual({ status: 'error', reason: 'unavailable' });
-    expect(geo.clearWatch).not.toHaveBeenCalled();
     fix(20.25, 105.715);
     expect(result.current.state).toMatchObject({ status: 'on', inside: true });
+  });
+
+  it('tự bật định vị ngay nếu Permissions API báo đã granted và lắng nghe khi quyền đổi (OD-MAP-26, OD-MAP-27)', async () => {
+    let listener: (() => void) | undefined;
+    const permStatus = {
+      state: 'prompt' as PermissionState,
+      addEventListener: vi.fn((_event: string, cb: () => void) => {
+        listener = cb;
+      }),
+      removeEventListener: vi.fn(),
+    };
+    vi.stubGlobal('navigator', {
+      ...navigator,
+      geolocation: { watchPosition: geo.watchPosition, clearWatch: geo.clearWatch },
+      permissions: { query: vi.fn().mockResolvedValue(permStatus) },
+    });
+
+    const { result } = renderHook(() => useGpsWatch());
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(result.current.permission).toBe('prompt');
+    expect(geo.watchPosition).not.toHaveBeenCalled();
+
+    // Khi người dùng cấp quyền trong Cài đặt rồi quay lại tab: tự bật định vị
+    permStatus.state = 'granted';
+    act(() => listener?.());
+    expect(result.current.permission).toBe('granted');
+    expect(geo.watchPosition).toHaveBeenCalledTimes(1);
+  });
+
+  it('retry xóa watch cũ và thử định vị lại từ đầu với độ chính xác cao', () => {
+    const { result } = renderHook(() => useGpsWatch());
+    act(() => result.current.enable());
+    fail(1);
+    expect(result.current.state).toEqual({ status: 'error', reason: 'denied' });
+    act(() => result.current.retry());
+    expect(geo.watchPosition).toHaveBeenCalledTimes(2);
+    expect(result.current.state).toEqual({ status: 'locating' });
   });
 
   it('trình duyệt không có geolocation: báo không lấy được vị trí', () => {
