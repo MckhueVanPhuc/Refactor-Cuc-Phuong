@@ -10,13 +10,25 @@ const mapDialog = (page: Page) => page.getByRole('dialog', { name: 'Bản đồ 
 
 /**
  * Bong bóng đứng nguyên trong mép (mờ nhẹ sau 3 s, không núp nửa): chạm 1 lần mở thẳng màn bản đồ (OD-MAP-12).
+ * Nếu hộp thoại Mila hỏi bật vị trí lần đầu xuất hiện (OD-MAP-26), mặc định bấm "Để sau" trừ khi ca test muốn kiểm tra nó.
  */
-async function openMap(page: Page): Promise<void> {
+async function openMap(page: Page, options: { keepGpsPrompt?: boolean } = {}): Promise<void> {
   await bubbleOf(page).click();
   await expect(mapDialog(page)).toBeVisible();
+  // Chờ chunk lazy `MapOverlay` dựng xong (phân biệt với khung chờ `MapOverlayShell`)
+  await expect(page.getByRole('button', { name: 'Tất cả' })).toBeVisible({ timeout: 20_000 });
+  if (!options.keepGpsPrompt) {
+    const later = page.getByRole('button', { name: 'Để sau' });
+    if (await later.isVisible()) {
+      await later.click();
+      await expect(page.locator('[data-gps-prompt]')).toHaveCount(0);
+    }
+  }
 }
 
 async function readyOnCatalog(page: Page): Promise<void> {
+  // Chặn OpenFreeMap trong các ca test kiểm tra logic UI để test chạy nhanh, ổn định và không phụ thuộc mạng ngoài
+  await page.route('https://tiles.openfreemap.org/**', (route) => route.abort());
   await mockPublication(page);
   await page.goto('/');
   await chooseLanguage(page);
@@ -109,6 +121,7 @@ test('SC-MAP-001 — offline: mở bản đồ từ precache, đủ 15 điểm d
 test('OD-MAP-20 — ảnh điểm dừng: lúc tải là khung chờ, không icon lá; tải lại khi mất mạng vẫn có ảnh, không request', async ({ page, context, baseURL }) => {
   // Mở bản đồ hai lần, vẽ WebGL bằng phần mềm
   test.setTimeout(120_000);
+  await page.route('https://tiles.openfreemap.org/**', (route) => route.abort());
   const mock = defaultPublication();
   // Dữ liệu giả dùng mã riêng: gán điểm có ảnh đầu tiên thành một điểm thật trên bản đồ
   const withImages = mock.snapshots.flatMap((snapshot) => snapshot.checkpoints).find((cp) => cp.offlineResources?.some((r) => r.staticImages.length > 0))!;
@@ -127,7 +140,7 @@ test('OD-MAP-20 — ảnh điểm dừng: lúc tải là khung chờ, không ico
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   await page.waitForLoadState('networkidle');
 
-  await openMap(page);
+  await openMap(page, { keepGpsPrompt: true });
   const frame = page.getByRole('button', { name: 'Động Người Xưa, Chưa quét' }).locator('[data-photo]');
   await expect(frame).toHaveAttribute('data-photo', 'loading', { timeout: 20_000 });
   await expect(frame).toHaveAttribute('data-photo', 'ready', { timeout: 20_000 });
@@ -163,9 +176,8 @@ test('US-MAP-01 — kéo thả hút mép trái và nhớ sau khi tải lại; m�
   await expect(bubbleOf(page)).toHaveAttribute('data-side', 'left');
 
   await expect(bubbleOf(page)).toHaveAttribute('data-idle', 'true', { timeout: 6_000 });
-  await bubbleOf(page).click();
-  await expect(mapDialog(page)).toBeVisible();
-  await page.getByRole('button', { name: 'Khu hồ Mạc' }).click();
+  await openMap(page);
+  await page.getByRole('button', { name: 'Khu hồ Mạc', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Khu hồ Mạc' })).toBeVisible();
   await expect(page.getByText(/Hồ nước tự nhiên yên bình/)).toBeVisible();
 });
@@ -245,32 +257,97 @@ test('SC-MAP-003 — QR đầu tiên của điểm: chấm báo → mở thấy 
   await expect(again.locator('[data-pulse-ring]')).toHaveCount(0);
 });
 
-test.describe('SC-MAP-004 — GPS cục bộ', () => {
+test.describe('SC-MAP-004 — GPS cục bộ (OD-MAP-25, OD-MAP-26, OD-MAP-27)', () => {
   test.use({ permissions: ['geolocation'], geolocation: { latitude: 20.346, longitude: 105.601, accuracy: 30 } });
 
-  test('mặc định tắt; trong Vườn có chấm xanh và không hiện dòng khoảng cách; ra ngoài Vườn báo ngoài khu vực', async ({ page, context }) => {
+  test('offline fallback: đã cấp quyền thì tự bật không hỏi lại, không hiện thanh GPS khi trong Vườn; ra ngoài Vườn báo gọn đóng được', async ({ page, context }) => {
     await readyOnCatalog(page);
-    await openMap(page);
-    await expect(page.getByRole('status')).toHaveText('Vị trí đang tắt·Bật vị trí', { timeout: 20_000 });
-    await page.getByRole('button', { name: 'Vị trí của tôi' }).click();
-    await expect(page.getByRole('status')).toHaveText('Đang hiện vị trí của bạn');
+    await openMap(page, { keepGpsPrompt: true });
+    // Đã granted: bỏ qua hộp thoại Mila, tự hiện chấm xanh và ẩn thanh GPS cố định
+    await expect(page.locator('[data-gps-prompt]')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Vị trí của tôi' })).toHaveAttribute('data-gps-control', 'on', { timeout: 20_000 });
+    await expect(page.getByRole('status')).toHaveCount(0);
     await page.getByRole('button', { name: /^Trung tâm Bống, / }).evaluate((element: HTMLElement) => element.click());
     await expect(page.getByRole('heading', { name: 'Trung tâm Bống' })).toBeVisible();
     await expect(page.getByText(/^Cách ước tính \d/)).toHaveCount(0);
     await context.setGeolocation({ latitude: 21.0285, longitude: 105.8542 });
-    await expect(page.getByRole('status')).toHaveText('Bạn đang ở ngoài khu vực phạm vi');
+    await expect(page.getByRole('status')).toContainText('Bạn đang ở ngoài khu vực phạm vi');
+    await page.getByRole('button', { name: 'Đóng thông báo vị trí' }).click();
+    await expect(page.getByRole('status')).toHaveCount(0);
+  });
+
+  test('online Hybrid (OD-MAP-24, OD-MAP-25, OD-MAP-27): nạp style OpenFreeMap, tự định vị tại Hà Nội và không hiện thanh GPS cố định', async ({ page, context }) => {
+    await page.route('https://tiles.openfreemap.org/styles/liberty', (route) =>
+      route.fulfill({
+        contentType: 'application/json',
+        json: {
+          version: 8,
+          name: 'Liberty Mock',
+          sources: {},
+          layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#f4f1ea' } }],
+        },
+      }),
+    );
+    await mockPublication(page);
+    await page.goto('/');
+    await chooseLanguage(page);
+    await context.setGeolocation({ latitude: 21.0285, longitude: 105.8542 });
+    await openMap(page, { keepGpsPrompt: true });
+    await expect(page.getByText('© OpenFreeMap · © OpenStreetMap')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole('button', { name: 'Vị trí của tôi' })).toHaveAttribute('data-gps-control', 'on', { timeout: 20_000 });
+    await expect(page.getByRole('status')).toHaveCount(0);
   });
 });
 
-test.describe('SC-MAP-004 — không có quyền vị trí', () => {
+test.describe('SC-MAP-004 — chưa cấp quyền & hộp thoại Mila lần đầu (trong app và quét tự do)', () => {
   test.use({ permissions: [] });
 
-  test('báo ngắn, bản đồ vẫn dùng được', async ({ page }) => {
+  test('trong app: mở bản đồ lần đầu hiện hộp thoại Mila; bấm "Bật vị trí" khi bị chặn hiện nút Thử lại + Cách bật + đóng', async ({ page }) => {
     await readyOnCatalog(page);
-    await openMap(page);
-    await expect(page.getByRole('status')).toHaveText('Vị trí đang tắt·Bật vị trí', { timeout: 20_000 });
+    await openMap(page, { keepGpsPrompt: true });
+    await expect(page.getByRole('alertdialog', { name: 'Bật vị trí để xem bạn đang ở đâu nhé?' })).toBeVisible({ timeout: 20_000 });
     await page.getByRole('button', { name: 'Bật vị trí' }).click();
-    await expect(page.getByRole('status')).toHaveText(/Trình duyệt chưa được cấp quyền vị trí|Không lấy được vị trí lúc này/);
+    await expect(page.locator('[data-gps-prompt]')).toHaveCount(0);
+    await expect(page.getByRole('status')).toContainText(/Trình duyệt chưa được cấp quyền vị trí|Không lấy được vị trí lúc này/);
+    await expect(page.getByRole('button', { name: 'Thử lại' })).toBeVisible();
+    const howTo = page.getByRole('button', { name: 'Cách bật' });
+    if (await howTo.isVisible()) {
+      await howTo.click();
+      await expect(page.locator('[data-gps-guide]')).toBeVisible();
+    }
+    await page.getByRole('button', { name: 'Đóng thông báo vị trí' }).click();
+    await expect(page.getByRole('status')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Toàn cảnh' })).toBeVisible();
+  });
+
+  test('quét tự do (/q/Q1a): mở bản đồ lần đầu vẫn hiện hộp thoại Mila 1 lần, bấm Để sau thì ẩn sạch thanh GPS và không hỏi lại', async ({ page }) => {
+    await page.route('https://tiles.openfreemap.org/**', (route) => route.abort());
+    await mockPublication(page);
+    await page.route('**/rest/v1/rpc/lookup_qr*', (route) =>
+      route.fulfill({
+        json: {
+          outcome: 'VALID',
+          checkpointId: CAVE,
+          checkpointName: { vi: 'Động Người Xưa', en: 'Prehistoric Man Cave' },
+          content: {
+            title: { vi: 'Cửa hang Động Người Xưa', en: 'Cave Entrance' },
+            body: { vi: 'Giới thiệu nhanh.', en: 'Short intro.' },
+            images: [],
+            audio: [],
+          },
+        },
+      }),
+    );
+    await page.goto('/q/Q1a');
+    await expect(bubbleOf(page)).toBeVisible({ timeout: 20_000 });
+    await openMap(page, { keepGpsPrompt: true });
+    await expect(page.getByRole('alertdialog', { name: 'Bật vị trí để xem bạn đang ở đâu nhé?' })).toBeVisible({ timeout: 20_000 });
+    await page.getByRole('button', { name: 'Để sau' }).click();
+    await expect(page.locator('[data-gps-prompt]')).toHaveCount(0);
+    await expect(mapDialog(page).getByRole('status')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Đóng bản đồ' }).click();
+    // Mở lại lần 2 không hiện lại hộp thoại Mila
+    await openMap(page, { keepGpsPrompt: true });
+    await expect(page.locator('[data-gps-prompt]')).toHaveCount(0);
   });
 });

@@ -1,6 +1,6 @@
 // US-MAP-04.4 (ngoài khung Vườn) và US-MAP-03.6 (khoảng cách chim bay ước tính) (specs/015-park-map tasks T011).
 import { describe, expect, it } from 'vitest';
-import { isInsideParkBounds, overviewMaxBounds, PARK_BOUNDS, PARK_CENTER, PARK_VIEW_BOUNDS, TILE_COVERAGE_BOUNDS } from './bounds';
+import { isInsideParkBounds, overviewMaxBounds, PARK_BOUNDS, PARK_CENTER, PARK_VIEW_BOUNDS, TILE_COVERAGE_BOUNDS, VIETNAM_BOUNDS } from './bounds';
 import { formatApproxDistance, haversineMeters } from './distance';
 
 describe('isInsideParkBounds', () => {
@@ -23,6 +23,21 @@ describe('isInsideParkBounds', () => {
 
   it('tọa độ không hợp lệ không nằm trong Vườn', () => {
     expect(isInsideParkBounds({ lat: Number.NaN, lng: 105.7 })).toBe(false);
+  });
+
+  it('VIETNAM_BOUNDS bao phủ Hà Nội, Cúc Phương, Đà Nẵng và TP.HCM (OD-MAP-24)', () => {
+    const [[west, south], [east, north]] = VIETNAM_BOUNDS;
+    for (const [lat, lng] of [
+      [21.0285, 105.8542], // Hà Nội
+      [20.25, 105.715], // Cúc Phương
+      [16.0544, 108.2022], // Đà Nẵng
+      [10.8231, 106.6297], // TP.HCM
+    ] as const) {
+      expect(lng).toBeGreaterThan(west);
+      expect(lng).toBeLessThan(east);
+      expect(lat).toBeGreaterThan(south);
+      expect(lat).toBeLessThan(north);
+    }
   });
 });
 

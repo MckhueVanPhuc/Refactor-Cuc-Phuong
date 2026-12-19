@@ -2,11 +2,19 @@
 // `map`. Lớp phủ modal render vào body, khóa phần còn lại của app (`inert`) và giữ nguyên màn bên dưới.
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal, flushSync } from 'react-dom';
-import { MAPPED_CHECKPOINTS, type MapLanguage, type MappedParkCheckpoint } from '../../shared/map/index';
+import {
+  detectGpsPlatform,
+  hasSeenGpsPrompt,
+  MAPPED_CHECKPOINTS,
+  markGpsPromptSeen,
+  type MapLanguage,
+  type MappedParkCheckpoint,
+} from '../../shared/map/index';
 import { TintIcon } from '../../shared/ui/Icon';
 import { mapMessages, type MapMessages } from './i18n';
-import { MapCanvas, type MapCanvasHandle } from './MapCanvas';
+import { MapCanvas, type MapCanvasHandle, type MapMode } from './MapCanvas';
 import { MapCheckpointBar } from './MapCheckpointBar';
+import { MapGpsPrompt } from './MapGpsPrompt';
 import { MapPointCard } from './MapPointCard';
 import { MapPointMarker } from './MapPointMarker';
 import { carouselImages, useCheckpointQrPhotos } from './useCheckpointQrPhotos';
@@ -18,15 +26,15 @@ const FOCUSABLE = 'button:not(:disabled), [href], [tabindex]:not([tabindex="-1"]
 /** Lệch dưới nửa độ coi như đang hướng Bắc. */
 const NORTH_TOLERANCE = 0.5;
 
-/** Dòng trạng thái GPS (MSG-MAP-005…010). */
-function gpsStatusText(state: GpsState, messages: MapMessages): string {
+/** Dòng trạng thái GPS (MSG-MAP-005…010, OD-MAP-25). */
+function gpsStatusText(state: GpsState, messages: MapMessages, mapMode: MapMode): string {
   switch (state.status) {
     case 'off':
       return messages.locationOff;
     case 'locating':
       return messages.locating;
     case 'on':
-      return state.inside ? messages.showingLocation : messages.outsidePark;
+      return mapMode === 'online' || state.inside ? messages.showingLocation : messages.outsidePark;
     case 'error':
       return state.reason === 'denied' ? messages.permissionDenied : messages.locationUnavailable;
   }
@@ -51,10 +59,14 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds, latestId }
   const stage = useRef<HTMLDivElement>(null);
   const topStack = useRef<HTMLDivElement>(null);
   const [handle, setHandle] = useState<MapCanvasHandle | null>(null);
+  const [mapMode, setMapMode] = useState<MapMode>('offline');
   const [bearing, setBearing] = useState(0);
   const [showPillLabels, setShowPillLabels] = useState(false);
   const [failed, setFailed] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [promptOpen, setPromptOpen] = useState(() => !hasSeenGpsPrompt());
+  const [noticeDismissed, setNoticeDismissed] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const visited = new Set(visitedIds);
   const visitedCount = MAPPED_CHECKPOINTS.filter((point) => visited.has(point.checkpointId)).length;
   const pulsing = new Set(pulseIds);
@@ -63,14 +75,23 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds, latestId }
   const photos = useCheckpointQrPhotos();
   const gps = useGpsWatch();
   const user = gps.state.status === 'on' ? { position: gps.state.position, accuracy: gps.state.accuracy } : null;
-  // Bấm "Vị trí của tôi" khi chưa có vị trí: bay tới ở lần đo đầu tiên nếu trong Vườn (US-MAP-04, OD-MAP-08)
+  // Bấm "Vị trí của tôi" hoặc đồng ý hộp thoại Mila: bay tới ở lần đo đầu tiên (OD-MAP-25, OD-MAP-26)
   const flyPending = useRef(false);
 
   useEffect(() => {
     if (!flyPending.current || gps.state.status !== 'on' || !handle) return;
     flyPending.current = false;
-    if (gps.state.inside) handle.flyTo(gps.state.position);
-  }, [gps.state, handle]);
+    if (mapMode === 'online' || gps.state.inside) handle.flyTo(gps.state.position);
+  }, [gps.state, handle, mapMode]);
+
+  // Có lỗi mới hoặc định vị thành công: cập nhật hiển thị thẻ thông báo gọn (OD-MAP-27)
+  useEffect(() => {
+    if (gps.state.status === 'error') setNoticeDismissed(false);
+    if (gps.state.status === 'on') {
+      setGuideOpen(false);
+      if (mapMode === 'offline' && !gps.state.inside) setNoticeDismissed(false);
+    }
+  }, [gps.state.status, gps.state.status === 'error' ? gps.state.reason : '', gps.state.status === 'on' ? gps.state.inside : false, mapMode]);
 
   function selectPoint(point: MappedParkCheckpoint) {
     // Dựng sheet ngay để đo phần bản đồ còn trống phía trên nó
@@ -91,10 +112,40 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds, latestId }
     handle?.fitPark();
   }
 
+  function acceptGpsPrompt() {
+    markGpsPromptSeen();
+    setPromptOpen(false);
+    setNoticeDismissed(false);
+    setGuideOpen(false);
+    flyPending.current = true;
+    gps.enable();
+  }
+
+  function declineGpsPrompt() {
+    markGpsPromptSeen();
+    setPromptOpen(false);
+  }
+
+  function retryGps() {
+    setNoticeDismissed(false);
+    setGuideOpen(false);
+    flyPending.current = true;
+    gps.retry();
+  }
+
   function locate() {
+    if (promptOpen) {
+      markGpsPromptSeen();
+      setPromptOpen(false);
+    }
+    setNoticeDismissed(false);
     if (gps.state.status === 'on') {
-      // Ngoài Vườn: giữ khung Vườn, dòng trạng thái báo ngoài khu vực
-      if (gps.state.inside) handle?.flyTo(gps.state.position);
+      // Online: bay thẳng tới vị trí hiện tại trên bản đồ Việt Nam; Offline ngoài Vườn: giữ khung Vườn (OD-MAP-25)
+      if (mapMode === 'online' || gps.state.inside) handle?.flyTo(gps.state.position);
+      return;
+    }
+    if (gps.state.status === 'error') {
+      retryGps();
       return;
     }
     flyPending.current = true;
@@ -108,11 +159,21 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds, latestId }
     return () => root?.removeAttribute('inert');
   }, []);
 
+  const showGpsPrompt = !failed && promptOpen && gps.permission !== 'granted' && gps.state.status === 'off';
+  const showGpsNotice =
+    !noticeDismissed &&
+    (gps.state.status === 'locating' ||
+      gps.state.status === 'error' ||
+      (gps.state.status === 'on' && mapMode === 'offline' && !gps.state.inside));
+  const gpsPlatform = detectGpsPlatform();
+
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === 'Escape') {
       event.preventDefault();
-      // Esc đóng thẻ điểm dừng trước, lần sau mới đóng bản đồ
-      if (selectedId) setSelectedId(null);
+      // Esc đóng hộp thoại/hướng dẫn/thẻ điểm dừng trước, lần sau mới đóng bản đồ
+      if (showGpsPrompt) declineGpsPrompt();
+      else if (guideOpen) setGuideOpen(false);
+      else if (selectedId) setSelectedId(null);
       else onClose();
       return;
     }
@@ -168,6 +229,7 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds, latestId }
               />
             )}
             onReady={setHandle}
+            onModeChange={setMapMode}
             onBearingChange={setBearing}
             onPillLabelsChange={setShowPillLabels}
             onBackgroundClick={() => setSelectedId(null)}
@@ -176,20 +238,6 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds, latestId }
         )}
         {!failed && (
           <div ref={topStack} className={styles.topStack}>
-            <div className={styles.gpsBar} role="status" data-gps={gps.state.status}>
-              <TintIcon name="map-pin" className={styles.gpsIcon} />
-              <span className={styles.gpsText}>
-                <span>{gpsStatusText(gps.state, messages)}</span>
-                {gps.state.status === 'off' && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <button type="button" className={styles.gpsTurnOn} onClick={gps.enable}>
-                      {messages.turnOnLocation}
-                    </button>
-                  </>
-                )}
-              </span>
-            </div>
             <MapCheckpointBar
               points={MAPPED_CHECKPOINTS}
               language={language}
@@ -198,8 +246,65 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds, latestId }
               onSelectAll={selectAll}
               onSelectPoint={selectPoint}
             />
+            {showGpsNotice && (
+              <div className={styles.gpsBar} role="status" data-gps={gps.state.status}>
+                <TintIcon name="map-pin" className={styles.gpsIcon} />
+                <span className={styles.gpsText}>
+                  <span>{gpsStatusText(gps.state, messages, mapMode)}</span>
+                  {gps.state.status === 'error' && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <button type="button" className={styles.gpsAction} onClick={retryGps}>
+                        {messages.retry}
+                      </button>
+                      {gps.state.reason === 'denied' && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <button type="button" className={styles.gpsAction} aria-expanded={guideOpen} onClick={() => setGuideOpen((open) => !open)}>
+                            {messages.howToEnable}
+                          </button>
+                        </>
+                      )}
+                    </>
+                  )}
+                </span>
+                {gps.state.status !== 'locating' && (
+                  <button
+                    type="button"
+                    className={styles.gpsDismiss}
+                    aria-label={messages.dismissNotice}
+                    onClick={() => {
+                      setNoticeDismissed(true);
+                      setGuideOpen(false);
+                    }}
+                  >
+                    <TintIcon name="close" className={styles.gpsDismissIcon} />
+                  </button>
+                )}
+              </div>
+            )}
+            {showGpsNotice && guideOpen && gps.state.status === 'error' && gps.state.reason === 'denied' && (
+              <div className={styles.gpsGuide} data-gps-guide={gpsPlatform}>
+                {gpsPlatform === 'ios-safari' ? (
+                  messages.guideIosSteps.map((step) => (
+                    <p key={step} className={styles.gpsGuideText}>
+                      {step}
+                    </p>
+                  ))
+                ) : (
+                  <p className={styles.gpsGuideText}>
+                    {gpsPlatform === 'in-app'
+                      ? messages.guideInAppText
+                      : gpsPlatform === 'android'
+                        ? messages.guideAndroidText
+                        : messages.guideOtherText}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         )}
+        {showGpsPrompt && <MapGpsPrompt messages={messages} onAccept={acceptGpsPrompt} onDecline={declineGpsPrompt} />}
         {!failed && visitedCount > 0 && (
           <span className={styles.progressPill} aria-label={messages.discoveredProgress(visitedCount, MAPPED_CHECKPOINTS.length)}>
             <TintIcon name="star" className={styles.progressIcon} />
@@ -215,7 +320,7 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds, latestId }
                 <TintIcon name="compass" className={styles.controlIcon} />
               </button>
             )}
-            <button type="button" className={styles.control} aria-label={messages.myLocation} onClick={locate}>
+            <button type="button" className={styles.control} data-gps-control={gps.state.status} aria-label={messages.myLocation} onClick={locate}>
               <TintIcon name="map-locate" className={styles.controlIcon} />
             </button>
             <button type="button" className={styles.control} aria-label={messages.overview} onClick={selectAll}>
@@ -234,7 +339,7 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds, latestId }
             onClose={() => setSelectedId(null)}
           />
         )}
-        <p className={styles.attribution}>© OpenStreetMap</p>
+        <p className={styles.attribution}>{mapMode === 'online' ? '© OpenFreeMap · © OpenStreetMap' : '© OpenStreetMap'}</p>
       </div>
     </div>,
     document.body,

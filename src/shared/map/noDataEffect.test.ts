@@ -13,12 +13,18 @@ const production = (files: Record<string, string>, prefix: string) =>
 const files = [...production(shared, 'shared/map/'), ...production(host, 'app/map/')];
 const importsOf = (source: string) => [...source.matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g)].map((m) => m[1]!);
 
-// Chỉ các file lưu trạng thái giao diện (vị trí bong bóng, điểm đã xem, điểm quét cục bộ) và bảng mã QR công khai chạm localStorage
-const LOCAL_STORAGE_ALLOWED = new Set(['shared/map/seenVisits.ts', 'shared/map/fabStorage.ts', 'shared/map/freeScans.ts', 'shared/map/qrIndex.ts']);
+// Chỉ các file lưu trạng thái giao diện (vị trí bong bóng, điểm đã xem, điểm quét cục bộ, cờ hỏi GPS 1 lần) và bảng mã QR công khai chạm localStorage
+const LOCAL_STORAGE_ALLOWED = new Set([
+  'shared/map/seenVisits.ts',
+  'shared/map/fabStorage.ts',
+  'shared/map/freeScans.ts',
+  'shared/map/qrIndex.ts',
+  'shared/map/gpsPrompt.ts',
+]);
 // Chỉ kho ảnh điểm dừng công khai dùng Cache Storage (OD-MAP-20); tọa độ GPS không bao giờ vào đây (kiểm ở SINK)
 const CACHE_STORAGE_ALLOWED = new Set(['app/map/photoStore.ts']);
-// Chỉ nguồn PMTiles tải file bản đồ tĩnh `/assets/map/...` (research R-02)
-const FETCH_ALLOWED = new Set(['shared/map/pmtilesSource.ts']);
+// Chỉ nguồn PMTiles tải file bản đồ tĩnh `/assets/map/...` (R-02) và bộ chọn style Hybrid tải style OpenFreeMap khi online (OD-MAP-24)
+const FETCH_ALLOWED = new Set(['shared/map/pmtilesSource.ts', 'app/map/hybridStyle.ts']);
 
 const FORBIDDEN_API = [/\bindexedDB\b/, /\bDexie\b/, /\.table\(/, /\.transaction\(/, /\bsessionStorage\b/, /\bsendBeacon\b/, /\bXMLHttpRequest\b/];
 const FORBIDDEN_IMPORT = [/shared\/db\//, /shared\/supabase\//, /shared\/observability\//, /@supabase\//, /@sentry\//, /app\/analytics\//, /@vercel\/analytics/, /@vercel\/speed-insights/, /modules\/m02\/storage\/(?!readers)/];
@@ -54,7 +60,7 @@ describe('Park Map chỉ đọc, không gửi tọa độ ra ngoài', () => {
     expect(offenders.map(([path]) => path)).toEqual([]);
   });
 
-  it('chỉ pmtilesSource.ts gọi fetch', () => {
+  it('chỉ pmtilesSource.ts và hybridStyle.ts gọi fetch', () => {
     const offenders = files.filter(([path, source]) => /\bfetch\(/.test(source) && !FETCH_ALLOWED.has(path));
     expect(offenders.map(([path]) => path)).toEqual([]);
   });

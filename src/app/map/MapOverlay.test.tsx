@@ -3,6 +3,7 @@
 // (specs/015-park-map tasks T030). MapLibre cần WebGL nên MapCanvas được thay bằng bản giả.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { markGpsPromptSeen, resetGpsPromptForTest } from '../../shared/map/index';
 import type { MapCanvasHandle, MapCanvasProps } from './MapCanvas';
 import { MapOverlay } from './MapOverlay';
 
@@ -28,12 +29,15 @@ const ready = () => act(() => canvas.props!.onReady(canvas.handle as MapCanvasHa
 beforeEach(() => {
   canvas.props = undefined;
   for (const fn of Object.values(canvas.handle)) fn.mockReset();
+  // Các test giao diện cơ bản giả định đã qua lần hỏi GPS đầu tiên; nhóm test riêng ở cuối kiểm tra hộp thoại Mila
+  markGpsPromptSeen();
   document.body.innerHTML = '<div id="root"><button type="button">Bong bóng</button></div>';
 });
 
 afterEach(() => {
   // Gỡ portal trước khi xóa body, nếu không React không tìm thấy node để gỡ
   cleanup();
+  resetGpsPromptForTest();
   document.body.innerHTML = '';
 });
 
@@ -200,21 +204,21 @@ describe('MapOverlay — GPS cục bộ (T042; US-MAP-04, SC-MAP-004)', () => {
     vi.unstubAllGlobals();
   });
 
-  it('mặc định "Vị trí đang tắt · Bật vị trí", chưa gọi geolocation', () => {
+  it('mặc định tắt: ẩn hoàn toàn thanh GPS cố định và chưa gọi geolocation (OD-MAP-27)', () => {
     renderOverlay();
     ready();
-    expect(screen.getByRole('status').textContent).toBe('Vị trí đang tắt·Bật vị trí');
+    expect(screen.queryByRole('status')).toBeNull();
     expect(geo.watchPosition).not.toHaveBeenCalled();
     expect(canvas.props!.user).toBeNull();
   });
 
-  it('bật vị trí trong Vườn: đang định vị → chấm xanh và không hiện dòng khoảng cách trong thẻ (OD-MAP-17)', () => {
+  it('bật vị trí trong Vườn: hiện trạng thái đang tìm rồi tự ẩn khi có chấm xanh; không hiện dòng khoảng cách trong thẻ (OD-MAP-17, OD-MAP-27)', () => {
     renderOverlay();
     ready();
-    fireEvent.click(screen.getByRole('button', { name: 'Bật vị trí' }));
-    expect(screen.getByRole('status').textContent).toBe('Đang xác định vị trí…');
+    fireEvent.click(screen.getByRole('button', { name: 'Vị trí của tôi' }));
+    expect(screen.getByRole('status').textContent).toContain('Đang xác định vị trí…');
     fix(20.25, 105.715);
-    expect(screen.getByRole('status').textContent).toBe('Đang hiện vị trí của bạn');
+    expect(screen.queryByRole('status')).toBeNull();
     expect(canvas.props!.user).toEqual({ position: { lat: 20.25, lng: 105.715 }, accuracy: 15 });
     fireEvent.click(screen.getByRole('button', { name: 'Động Người Xưa, Chưa quét' }));
     expect(screen.queryByText(/^Cách ước tính \d/)).toBeNull();
@@ -229,30 +233,78 @@ describe('MapOverlay — GPS cục bộ (T042; US-MAP-04, SC-MAP-004)', () => {
     expect(canvas.handle.flyTo).toHaveBeenCalledWith({ lat: 20.3, lng: 105.65 });
   });
 
-  it('ở ngoài Vườn: giữ khung Vườn và báo ngoài khu vực', () => {
+  it('ở chế độ offline ngoài Vườn: giữ khung Vườn, hiện thẻ báo gọn đóng được', () => {
     renderOverlay();
     ready();
     fireEvent.click(screen.getByRole('button', { name: 'Vị trí của tôi' }));
     fix(21.0285, 105.8542);
     expect(canvas.handle.flyTo).not.toHaveBeenCalled();
-    expect(screen.getByRole('status').textContent).toBe('Bạn đang ở ngoài khu vực phạm vi');
-    fireEvent.click(screen.getByRole('button', { name: 'Vị trí của tôi' }));
-    expect(canvas.handle.flyTo).not.toHaveBeenCalled();
+    expect(screen.getByRole('status').textContent).toContain('Bạn đang ở ngoài khu vực phạm vi');
+    fireEvent.click(screen.getByRole('button', { name: 'Đóng thông báo vị trí' }));
+    expect(screen.queryByRole('status')).toBeNull();
   });
 
-  it('từ chối quyền: báo ngắn, bản đồ vẫn dùng được', () => {
+  it('ở chế độ online ngoài Vườn (Hà Nội): bay thẳng tới vị trí hiện tại, ẩn thanh GPS và hiện nguồn OpenFreeMap (OD-MAP-24, OD-MAP-25, OD-MAP-27)', () => {
+    renderOverlay();
+    act(() => canvas.props!.onModeChange?.('online'));
+    ready();
+    expect(screen.getByText('© OpenFreeMap · © OpenStreetMap')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Vị trí của tôi' }));
+    fix(21.0285, 105.8542);
+    expect(canvas.handle.flyTo).toHaveBeenCalledWith({ lat: 21.0285, lng: 105.8542 });
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('từ chối quyền trên iPhone Safari: hiện nút Thử lại, Cách bật hướng dẫn 2 bước iOS và nút đóng (OD-MAP-27)', () => {
+    vi.stubGlobal('navigator', {
+      ...navigator,
+      userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 Version/18.2 Mobile/15E148 Safari/604.1',
+      geolocation: { watchPosition: geo.watchPosition, clearWatch: geo.clearWatch },
+    });
     renderOverlay();
     ready();
-    fireEvent.click(screen.getByRole('button', { name: 'Bật vị trí' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Vị trí của tôi' }));
     act(() => geo.failure!({ code: 1, PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 }));
-    expect(screen.getByRole('status').textContent).toBe('Trình duyệt chưa được cấp quyền vị trí');
+    expect(screen.getByRole('status').textContent).toContain('Trình duyệt chưa được cấp quyền vị trí');
+    fireEvent.click(screen.getByRole('button', { name: 'Cách bật' }));
+    expect(screen.getByText(/Trang web Safari/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
+    expect(geo.watchPosition).toHaveBeenCalledTimes(2);
     expect(screen.getByRole('button', { name: 'Toàn cảnh' })).toBeTruthy();
+  });
+
+  it('mở bản đồ lần đầu: hiện hộp thoại Mila hỏi 1 lần; bấm "Bật vị trí" gọi geolocation ngay, bấm "Để sau" không hỏi lại (OD-MAP-26)', () => {
+    resetGpsPromptForTest();
+    const { unmount } = renderOverlay();
+    ready();
+    expect(screen.getByRole('alertdialog', { name: 'Bật vị trí để xem bạn đang ở đâu nhé?' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Để sau' }));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(geo.watchPosition).not.toHaveBeenCalled();
+    unmount();
+
+    // Mở lại bản đồ: không hiện hộp thoại lần thứ 2
+    renderOverlay();
+    ready();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+  });
+
+  it('mở bản đồ lần đầu và bấm "Bật vị trí" trên hộp thoại Mila: gọi geolocation và bay tới Hà Nội khi online (OD-MAP-26)', () => {
+    resetGpsPromptForTest();
+    renderOverlay();
+    act(() => canvas.props!.onModeChange?.('online'));
+    ready();
+    fireEvent.click(screen.getByRole('button', { name: 'Bật vị trí' }));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(geo.watchPosition).toHaveBeenCalledTimes(1);
+    fix(21.0285, 105.8542);
+    expect(canvas.handle.flyTo).toHaveBeenCalledWith({ lat: 21.0285, lng: 105.8542 });
   });
 
   it('đóng bản đồ dừng theo dõi vị trí ngay', () => {
     const { unmount } = renderOverlay();
     ready();
-    fireEvent.click(screen.getByRole('button', { name: 'Bật vị trí' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Vị trí của tôi' }));
     unmount();
     expect(geo.clearWatch).toHaveBeenCalledWith(9);
   });

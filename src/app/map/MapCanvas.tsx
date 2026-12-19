@@ -1,29 +1,34 @@
-// Bản đồ nền VQG Cúc Phương bằng MapLibre GL JS + PMTiles offline (spec-Map US-MAP-02, FR-MAP-006; specs/015-park-map
-// tasks T032; research R-01…R-03). Chỉ chunk lazy `map` import file này. Không control `+/-`, không attribution mặc định
-// (MapOverlay tự hiện "© OpenStreetMap"); thiếu WebGL hoặc không nạp được dữ liệu → onError (MSG-MAP-014).
-import { addProtocol, Map as MapLibreMap, Marker, setWorkerUrl, type AddProtocolAction, type StyleSpecification } from 'maplibre-gl';
+// Bản đồ nền Hybrid 2 tầng bằng MapLibre GL JS (spec-Map US-MAP-02, FR-MAP-006, OD-MAP-24; specs/015-park-map
+// tasks T032; research R-01…R-03): online dùng OpenFreeMap `liberty` toàn Việt Nam, offline tự dùng PMTiles Cúc Phương.
+// Chỉ chunk lazy `map` import file này. Không control `+/-`, không attribution mặc định (MapOverlay tự hiện nguồn);
+// thiếu WebGL hoặc không nạp được cả dữ liệu offline → onError (MSG-MAP-014).
+import { addProtocol, Map as MapLibreMap, Marker, setWorkerUrl, type AddProtocolAction } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 // MapLibre 6 tìm worker cạnh file của nó (import.meta.url); sau khi bundle file đó không còn, nên Vite đóng gói worker
 // thành asset riêng (precache qua globPatterns **/*.js) và trỏ MapLibre tới đó.
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-// Import trực tiếp style.json vào chunk `map-[hash].js` để tránh HTTP cache `immutable` 1 năm trên `/assets/map/style.json`
-import rawMapStyle from '../../../assets/map/style.json';
 import {
   overviewMaxBounds,
   PARK_MAX_ZOOM,
   PARK_MIN_ZOOM,
   PARK_VIEW_BOUNDS,
+  VIETNAM_BOUNDS,
+  VIETNAM_MAX_ZOOM,
+  VIETNAM_MIN_ZOOM,
   type LatLng,
   type MapLanguage,
   type MappedParkCheckpoint,
 } from '../../shared/map/index';
 import { ensurePmtilesProtocol } from '../../shared/map/pmtilesSource';
+import { buildOfflineStyle, resolveInitialMapStyle, type MapMode } from './hybridStyle';
 import styles from './MapOverlay.module.css';
 
-/** Đệm ngang 0 để mép trái/phải bản đồ luôn sát khung điện thoại; đệm trên để Vườn không bị thanh GPS/chip che. */
-const OVERVIEW_PADDING = { top: 108, bottom: 24, left: 0, right: 0 };
+export type { MapMode };
+
+/** Đệm ngang 0 để mép trái/phải bản đồ luôn sát khung điện thoại; đệm trên gọn theo thanh chip điểm dừng (OD-MAP-27). */
+const OVERVIEW_PADDING = { top: 64, bottom: 24, left: 0, right: 0 };
 const OVERVIEW_MAX_PADDING = 0;
 const FLY_ZOOM = 15;
 const POINT_FLY_ZOOM = 14.5;
@@ -52,6 +57,7 @@ export type MapCanvasProps = {
   user: { position: LatLng; accuracy: number } | null;
   renderPoint: (point: MappedParkCheckpoint) => ReactNode;
   onReady: (handle: MapCanvasHandle) => void;
+  onModeChange?: (mode: MapMode) => void;
   onBearingChange: (bearing: number) => void;
   /** Thay đổi trạng thái zoom để hiện nhãn pill HTML khi phóng đủ gần (OD-MAP-19). */
   onPillLabelsChange?: (show: boolean) => void;
@@ -78,30 +84,24 @@ const metersPerPixel = (lat: number, zoom: number) => (EARTH_CIRCUMFERENCE_METER
 /** URL tương đối của style/glyphs → tuyệt đối theo origin (worker của MapLibre không có trang để làm gốc). */
 const absolute = (url: string) => new URL(url, window.location.origin).href;
 
-/** Ghép origin cho đường dẫn mẫu `{fontstack}/{range}` mà KHÔNG dùng `new URL` (vì `new URL` mã hóa `{}` thành `%7B%7D`). */
-const resolveTemplateUrl = (url: string) => (url.startsWith('/') ? `${window.location.origin}${url}` : url);
-
-function buildMapStyle(): StyleSpecification {
-  const base = rawMapStyle as unknown as StyleSpecification;
-  return typeof base.glyphs === 'string' ? { ...base, glyphs: resolveTemplateUrl(base.glyphs) } : base;
-}
-
 export function MapCanvas({
   points,
   focusActive,
   user,
   renderPoint,
   onReady,
+  onModeChange,
   onBearingChange,
   onPillLabelsChange,
   onBackgroundClick,
   onError,
 }: MapCanvasProps) {
   const container = useRef<HTMLDivElement>(null);
-  const callbacks = useRef({ onReady, onBearingChange, onPillLabelsChange, onBackgroundClick, onError });
-  callbacks.current = { onReady, onBearingChange, onPillLabelsChange, onBackgroundClick, onError };
+  const callbacks = useRef({ onReady, onModeChange, onBearingChange, onPillLabelsChange, onBackgroundClick, onError });
+  callbacks.current = { onReady, onModeChange, onBearingChange, onPillLabelsChange, onBackgroundClick, onError };
   const focusRef = useRef(focusActive);
   focusRef.current = focusActive;
+  const modeRef = useRef<MapMode>('offline');
   const initialPoints = useRef(points);
   const mapRef = useRef<MapLibreMap | null>(null);
   const [markerElements, setMarkerElements] = useState<ReadonlyMap<string, HTMLElement> | null>(null);
@@ -153,11 +153,11 @@ export function MapCanvas({
     [],
   );
 
-  // Bật/tắt xoay bản đồ theo trạng thái focus điểm dừng hoặc mức zoom (OD-MAP-16)
+  // Bật/tắt xoay bản đồ: chế độ online cho xoay tự do; offline chỉ xoay khi focus điểm dừng hoặc phóng đủ sâu (OD-MAP-16, OD-MAP-24)
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    const allow = focusActive || map.getZoom() >= ROTATE_MIN_ZOOM;
+    const allow = modeRef.current === 'online' || focusActive || map.getZoom() >= ROTATE_MIN_ZOOM;
     if (allow) {
       map.dragRotate.enable();
       map.touchZoomRotate.enableRotation();
@@ -171,6 +171,7 @@ export function MapCanvas({
   useEffect(() => {
     let map: MapLibreMap | null = null;
     let disposed = false;
+    let fallingBack = false;
     const fail = () => {
       if (!disposed) callbacks.current.onError();
     };
@@ -182,44 +183,86 @@ export function MapCanvas({
       setWorkerUrl(workerUrl);
       workerConfigured = true;
     }
-    ensurePmtilesProtocol((name, handler) => addProtocol(name, handler as AddProtocolAction)).then(() => {
+
+    const onWindowOffline = () => {
+      if (disposed || !map || modeRef.current === 'offline' || fallingBack) return;
+      void switchToOffline(map);
+    };
+
+    const syncRotationPolicy = (current: MapLibreMap) => {
+      const allow = modeRef.current === 'online' || focusRef.current || current.getZoom() >= ROTATE_MIN_ZOOM;
+      if (allow) {
+        current.dragRotate.enable();
+        current.touchZoomRotate.enableRotation();
+      } else {
+        current.dragRotate.disable();
+        current.touchZoomRotate.disableRotation();
+        if (Math.abs(current.getBearing()) >= 0.5) current.resetNorth({ duration: 200 });
+      }
+      callbacks.current.onPillLabelsChange?.(current.getZoom() >= PILL_LABEL_MIN_ZOOM);
+    };
+
+    const switchToOffline = async (current: MapLibreMap) => {
+      if (fallingBack || disposed) return;
+      fallingBack = true;
+      try {
+        await ensurePmtilesProtocol((name, handler) => addProtocol(name, handler as AddProtocolAction));
+        if (disposed) return;
+        modeRef.current = 'offline';
+        callbacks.current.onModeChange?.('offline');
+        current.setStyle(buildOfflineStyle());
+        current.setMinZoom(PARK_MIN_ZOOM);
+        current.setMaxZoom(PARK_MAX_ZOOM);
+        const host = current.getContainer();
+        current.setMaxBounds(overviewMaxBounds(host.clientWidth, host.clientHeight, OVERVIEW_MAX_PADDING));
+        syncRotationPolicy(current);
+      } catch {
+        fail();
+      } finally {
+        fallingBack = false;
+      }
+    };
+
+    const init = async () => {
+      const resolved = await resolveInitialMapStyle();
       if (disposed || !container.current) return;
+      if (resolved.mode === 'offline') {
+        await ensurePmtilesProtocol((name, handler) => addProtocol(name, handler as AddProtocolAction));
+        if (disposed || !container.current) return;
+      }
+      modeRef.current = resolved.mode;
+      callbacks.current.onModeChange?.(resolved.mode);
+
       let loaded = false;
+      const isOnlineMode = resolved.mode === 'online';
       try {
         map = new MapLibreMap({
           container: container.current,
-          style: buildMapStyle(),
-          transformRequest: (url) => ({ url: absolute(url) }),
+          style: resolved.style,
+          transformRequest: (url: string) => ({ url: absolute(url) }),
           bounds: PARK_VIEW_BOUNDS,
           fitBoundsOptions: { padding: OVERVIEW_PADDING },
-          // Khóa kéo gọn trong vùng tile có dữ liệu để không hở khoảng trắng mép (OD-MAP-13)
-          maxBounds: overviewMaxBounds(container.current.clientWidth, container.current.clientHeight, OVERVIEW_MAX_PADDING),
-          minZoom: PARK_MIN_ZOOM,
-          maxZoom: PARK_MAX_ZOOM,
+          // Online: mở rộng toàn Việt Nam; Offline: khóa gọn trong vùng tile Cúc Phương (OD-MAP-13, OD-MAP-24)
+          maxBounds: isOnlineMode
+            ? VIETNAM_BOUNDS
+            : overviewMaxBounds(container.current.clientWidth, container.current.clientHeight, OVERVIEW_MAX_PADDING),
+          minZoom: isOnlineMode ? VIETNAM_MIN_ZOOM : PARK_MIN_ZOOM,
+          maxZoom: isOnlineMode ? VIETNAM_MAX_ZOOM : PARK_MAX_ZOOM,
           attributionControl: false,
-          dragRotate: false,
+          dragRotate: isOnlineMode,
           pitchWithRotate: false,
           touchPitch: false,
         });
-        map.touchZoomRotate.disableRotation();
+        if (!isOnlineMode) map.touchZoomRotate.disableRotation();
       } catch {
         fail();
         return;
       }
       const current = map;
-      const syncRotationPolicy = () => {
-        const allow = focusRef.current || current.getZoom() >= ROTATE_MIN_ZOOM;
-        if (allow) {
-          current.dragRotate.enable();
-          current.touchZoomRotate.enableRotation();
-        } else {
-          current.dragRotate.disable();
-          current.touchZoomRotate.disableRotation();
-          if (Math.abs(current.getBearing()) >= 0.5) current.resetNorth({ duration: 200 });
-        }
-        callbacks.current.onPillLabelsChange?.(current.getZoom() >= PILL_LABEL_MIN_ZOOM);
-      };
-      current.on('load', () => {
+      window.addEventListener('offline', onWindowOffline);
+
+      const finishSetup = () => {
+        if (loaded || disposed) return;
         loaded = true;
         const elements = new Map<string, HTMLElement>();
         for (const point of initialPoints.current) {
@@ -231,7 +274,7 @@ export function MapCanvas({
         }
         setMarkerElements(elements);
         mapRef.current = current;
-        syncRotationPolicy();
+        syncRotationPolicy(current);
         callbacks.current.onReady({
           resetNorth: () => current.resetNorth(),
           fitPark: () => {
@@ -253,13 +296,27 @@ export function MapCanvas({
             });
           },
         });
-      });
+      };
+
+      current.on('load', finishSetup);
       current.on('error', () => {
-        if (!loaded) fail();
+        if (loaded) return;
+        // Đang nạp nền online mà gặp lỗi mạng/tile → chuyển mượt sang offline Cúc Phương trước khi báo lỗi (OD-MAP-24)
+        if (modeRef.current === 'online') {
+          void switchToOffline(current).then(() => {
+            if (!loaded && !disposed) current.once('style.load', finishSetup);
+          });
+          return;
+        }
+        fail();
       });
-      current.on('zoomend', syncRotationPolicy);
+      current.on('zoomend', () => syncRotationPolicy(current));
       current.on('rotate', () => {
         const bearing = current.getBearing();
+        if (modeRef.current === 'online') {
+          callbacks.current.onBearingChange(bearing);
+          return;
+        }
         const allow = focusRef.current || current.getZoom() >= ROTATE_MIN_ZOOM;
         if (!allow) {
           if (Math.abs(bearing) >= 0.1) current.setBearing(0);
@@ -275,14 +332,18 @@ export function MapCanvas({
         callbacks.current.onBearingChange(bearing);
       });
       current.on('click', () => callbacks.current.onBackgroundClick());
-      // Xoay máy / đổi cỡ cửa sổ: tính lại khung giới hạn theo tỷ lệ mới
+      // Xoay máy / đổi cỡ cửa sổ: tính lại khung giới hạn khi đang ở chế độ offline
       current.on('resize', () => {
-        const canvas = current.getCanvasContainer();
-        current.setMaxBounds(overviewMaxBounds(canvas.clientWidth, canvas.clientHeight, OVERVIEW_MAX_PADDING));
+        if (modeRef.current !== 'offline') return;
+        const host = current.getContainer();
+        current.setMaxBounds(overviewMaxBounds(host.clientWidth, host.clientHeight, OVERVIEW_MAX_PADDING));
       });
-    }, fail);
+    };
+
+    void init().catch(fail);
     return () => {
       disposed = true;
+      window.removeEventListener('offline', onWindowOffline);
       mapRef.current = null;
       map?.remove();
     };
