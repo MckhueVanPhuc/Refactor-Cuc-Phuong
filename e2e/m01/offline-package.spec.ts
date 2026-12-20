@@ -134,7 +134,9 @@ test('V15 — đóng tab giữa lúc tải, mở lại app: candidate mồ côi 
   expect(((await stores(reopened)).packageCandidates as { phase: string }[]).map((row) => row.phase)).toEqual(['CHUA_HOAN_TAT']);
 });
 
-test('V16 — xóa gói A ở SCR-M01-004 khi đã có context A: dialog xác nhận; gói mất, context còn', async ({ page }) => {
+test('V16 — xóa gói A ở SCR-M01-004 khi đã có context A: dialog nổi cố định giữa màn không đẩy UI; gói mất, context còn', async ({
+  page,
+}) => {
   await openA(page);
   await panel(page).getByRole('button', { name: 'Tải về' }).click();
   await expect(panel(page).getByText('Sẵn sàng – mới nhất')).toBeVisible();
@@ -142,9 +144,34 @@ test('V16 — xóa gói A ở SCR-M01-004 khi đã có context A: dialog xác nh
   await callM01Hook(page, 'seedContext', context);
 
   await page.getByRole('link', { name: 'Cài đặt' }).click();
-  await page.getByRole('button', { name: 'Xóa' }).click();
+  const deleteButton = page.getByRole('button', { name: 'Xóa' });
+  await expect(deleteButton).toBeVisible();
+  const groundTopBefore = await page
+    .locator('[data-forest-ground]')
+    .evaluate((el) => Math.round(el.getBoundingClientRect().top + window.scrollY));
+  const scrollHeightBefore = await page.evaluate(() => document.documentElement.scrollHeight);
+
+  await deleteButton.click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('Xóa gói tải trước của tuyến "Tuyến thử Bách Thảo"?');
+
+  // Hồi quy BUG-028: lớp phủ hộp thoại giữ position: fixed phủ kín viewport, không rơi vào flow đẩy UI xuống;
+  // khối nội dung vẫn giữ position: relative để vẽ trên dải ForestCritters.
+  const backdrop = dialog.locator('xpath=..');
+  expect(await backdrop.evaluate((el) => getComputedStyle(el).position)).toBe('fixed');
+  const viewport = page.viewportSize()!;
+  const backdropBox = (await backdrop.boundingBox())!;
+  expect(backdropBox.x).toBe(0);
+  expect(backdropBox.y).toBe(0);
+  expect(Math.round(backdropBox.width)).toBe(viewport.width);
+  expect(Math.round(backdropBox.height)).toBe(viewport.height);
+  expect(await page.locator('#downloads').evaluate((el) => getComputedStyle(el).position)).toBe('relative');
+  const groundTopAfter = await page
+    .locator('[data-forest-ground]')
+    .evaluate((el) => Math.round(el.getBoundingClientRect().top + window.scrollY));
+  expect(groundTopAfter).toBe(groundTopBefore);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(scrollHeightBefore);
+
   await dialog.getByRole('button', { name: 'Xóa' }).click();
   await expect(page.getByText('Bạn chưa tải tuyến nào.')).toBeVisible();
   const data = await stores(page);
