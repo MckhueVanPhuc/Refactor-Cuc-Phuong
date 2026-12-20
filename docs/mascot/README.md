@@ -4,9 +4,8 @@ Bộ tài liệu thiết kế hệ thống hành vi cho mascot rái cá đồng 
 
 | Trường | Giá trị |
 |---|---|
-| Trạng thái | Tài liệu thiết kế. Quyết định của người dùng 2026-11-21 đã áp vào (tên Mila; không nút ẩn/chế độ yên lặng; chạm để hỏi đơn giản). Hành vi canonical: [spec-Mascot](../spec/spec-Mascot.md) v1.0 (baseline 2026-11-21; brief CHG-MASCOT-2026-11-21-01 APPROVED). Chưa có code |
-| Branch khi viết | `feat/m02-end-screen-redesign` (không commit) |
-| Phạm vi | Màn du khách M01, M02. M03 không đổi |
+| Trạng thái | Bộ tài liệu thiết kế dẫn xuất. Hành vi canonical: [spec-Mascot](../spec/spec-Mascot.md) v1.11 (2026-11-28). Code đã triển khai hoàn chỉnh trong [specs/005-visitor-mascot/](../../specs/005-visitor-mascot/) (142/142 task, 48 ảnh WebP trong `assets/mascot/web/`, bật/tắt qua `VITE_FEATURE_MASCOT`) |
+| Phạm vi | Màn du khách M01, M02 (và popup hỏi bật vị trí GPS lần đầu của Park Map v1.6). M03 không đổi |
 
 ## 1. Thứ tự đọc
 

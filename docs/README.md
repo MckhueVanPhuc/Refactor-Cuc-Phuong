@@ -28,6 +28,9 @@ Spec M01, M02, M03, Spec AI Integration, Spec Mascot và Spec Park Map là behav
 - [Tech Stack](architecture/tech-stack.md)
 - [Environment Configuration](architecture/environment.md)
 - [Observability, SLI/SLO & Log Retention](architecture/observability-slo.md) ([Dashboard & Alerts](operations/))
+- [Ma trận Truy vết Toàn trình (Traceability Matrix)](traceability-matrix.md)
+- [Báo cáo Kiểm thử & Thẩm định Hệ thống (Test Report)](test-report.md) ([Ma trận Kịch bản AC & Nhật ký Bug — Excel](test-cases-and-bug-log.xlsx))
+- [Nhật ký Sử dụng AI & Kiểm duyệt Con người (AI Usage Log)](ai-usage-log.md)
 
 ---
 
@@ -60,10 +63,10 @@ Spec M01, M02, M03, Spec AI Integration, Spec Mascot và Spec Park Map là behav
 - [04 — Logical Data Model](../data/04-data-model.md) & [DBML](../data/04-data-model.dbml)
 - [08 — Data Acceptance Criteria (DAC)](../data/08-data-acceptance-criteria.md) (*V2 — hoàn tất, 118 tiêu chí*)
 - [05 — Data Review Gate](../data/05-review.md) (*V2 — PASS, 2026-10-28*)
-- [06 — Physical Schema](../data/06-physical-schema.md) (*V2 — thiết kế vật lý; đã hiện thực bằng 14 migration trong `supabase/migrations/` trên stack local, chưa áp lên cloud*)
+- [06 — Physical Schema](../data/06-physical-schema.md) (*V2 — thiết kế vật lý; đã hiện thực bằng 16 migration trong `supabase/migrations/` trên cả stack local và Supabase Cloud*)
 
 > **Lưu ý về phạm vi:**  
-> - data/06-physical-schema.md là tầng tài liệu dữ liệu cuối cùng của V2; phần hiện thực (SQL migration, RPC, pgTAP) nằm trong `supabase/` theo change brief CHG-M03-2026-10-30-01, đã chạy trên stack local; áp lên cloud theo CHG-M03-2026-11-05-01.
+> - data/06-physical-schema.md là tầng tài liệu dữ liệu cuối cùng của V2; phần hiện thực (16 SQL migration, RPC, 15 file pgTAP) nằm trong `supabase/` theo change brief CHG-M03-2026-10-30-01 và các change brief mở rộng (`007`, `010`), đã áp trên cả stack local và Supabase Cloud theo CHG-M03-2026-11-05-01.
 > - data/05-review.md (review gate) và data/06-physical-schema.md đã được làm lại cho V2 (2026-10-28). Khi Physical Schema đổi, migration phải được viết mới (forward), không sửa migration đã có.
 > - Các tài liệu downstream cũ như Field Mapping (data/schema/field-mapping.md), Seed Data (data/seed/**), Storage Validation (data/07-storage-validation.md) và implementation packages không thuộc active documentation set của V2.
 
@@ -77,10 +80,11 @@ Mỗi gói là bản dẫn xuất từ spec của module, gồm spec, plan, rese
 |---|---|---|
 | [001-m01-route-planning-preparation](../specs/001-m01-route-planning-preparation/) | M01 | Đã cài đặt (106/106 task) |
 | [002-m02-field-quest-experience](../specs/002-m02-field-quest-experience/) | M02 | Đã cài đặt (106/106 task) |
-| [003-m03-operations-content-administration](../specs/003-m03-operations-content-administration/) | M03 | Đã cài đặt trên stack local (203/210 task); Phase 16 — đưa lên cloud — đang làm theo change brief CHG-M03-2026-11-05-01 |
-| [004-ai-translation](../specs/004-ai-translation/) | AI Integration (dùng cho M03) | Đã cài đặt (34/34 task); deploy lên cloud trong M03 Phase 16 |
-| [005-visitor-mascot](../specs/005-visitor-mascot/) | Mascot Mila (màn du khách M01/M02) | Change brief CHG-MASCOT-2026-11-21-01 đã duyệt; đang cài đặt (50/74 task: Phase 1–6 — engine, host, US3, US1, US2, US4 — và ảnh Mila đợt 1, T067, T070); spec-Mascot v1.3 theo CHG-MASCOT-2026-11-22-02, CHG-MASCOT-2026-11-23-03 và CHG-MASCOT-2026-11-23-04 đã duyệt; công tắc `VITE_FEATURE_MASCOT` mặc định tắt |
-| [006-visitor-motion](../specs/006-visitor-motion/) | Motion & micro-interactions (màn du khách M01/M02) | Change brief CHG-MOTION-2026-11-24-01 đã duyệt 2026-11-24; spec-Mascot v1.4, design-system §4.3.1; chưa chạy Spec-Kit |
-| [015-park-map](../specs/015-park-map/) | Park Map — Bản đồ VQG Cúc Phương (màn du khách M01/M02, chỉ frontend) | Change brief `CHG-MAP-2026-12-11-01` **APPROVED** 2026-12-11; đã đồng bộ tài liệu nền (`T001`) và hoàn tất `spec.md`, `plan.md`, `research.md`, `tasks.md` (Constitution Gate PASS); 2026-12-13 xong `T001b` (17 điểm dừng ở spec-Map §5.3, khớp theo `checkpointId`) và `T002` (`maplibre-gl` 6.20.0, `pmtiles` 4.5.0); 2026-12-14 cài đặt xong Phase 1–8 trừ đo Lighthouse trên Production (T048) và thiết bị thật (T049) — [validation report](../specs/015-park-map/validation-report.md) |
+| [003-m03-operations-content-administration](../specs/003-m03-operations-content-administration/) | M03 | Đã cài đặt frontend & backend và triển khai cloud (`209/210` task, `CHG-M03-2026-11-05-01`: Single Vercel Project + Single Supabase Cloud Project, 16 migration, 4 Edge Functions); còn T209 chốt hằng provisional trước khi in tem hàng loạt |
+| [004-ai-translation](../specs/004-ai-translation/) | AI Integration (dùng cho M03) | Đã cài đặt (34/34 task) và deploy Edge Function `translate` lên cloud |
+| [005-visitor-mascot](../specs/005-visitor-mascot/) | Mascot Mila (màn du khách M01/M02) | Đã cài đặt hoàn chỉnh (142/142 task, đồng bộ `spec-Mascot.md` v1.11, 48 ảnh WebP Mila); bật/tắt qua `VITE_FEATURE_MASCOT` |
+| [006-visitor-motion](../specs/006-visitor-motion/) | Motion & micro-interactions (màn du khách M01/M02) | Đã cài đặt 58/59 task qua cả 3 đợt (`CHG-MOTION-2026-11-24-01`); còn T055 chờ 3 ảnh khung phụ |
+| [007](../specs/007-recommend-filters/)–[014](../specs/014-perf-images/) | Change briefs cải tiến trải nghiệm & hiệu năng | Đã cài đặt trên `main`: lọc gợi ý tuyến & hướng dẫn viên (`007`, `010`), tìm kiếm tuyến (`008`), thẻ tuyến (`009`), nhạc nền & âm thanh/nút (`011`, `012`), tinh chỉnh UI du khách (`013`), tối ưu ảnh tải đầu (`014`) |
+| [015-park-map](../specs/015-park-map/) | Park Map — Bản đồ VQG Cúc Phương (màn du khách M01/M02, chỉ frontend) | Đã cài đặt và merge vào `main` tới `spec-Map.md` v1.6 (PR #122–#126, 2026-12-19): nền Hybrid OpenFreeMap toàn Việt Nam khi online + PMTiles Cúc Phương 100% offline, 15/17 điểm dừng kèm ảnh lưu offline, popup Mila hỏi bật GPS cục bộ lần đầu; còn đo Lighthouse Production (T048) và kiểm thiết bị thật (T049) — [validation report](../specs/015-park-map/validation-report.md) |
 
 Quy tắc chung của repo: [AGENTS.md](../AGENTS.md); constitution: [.specify/memory/constitution.md](../.specify/memory/constitution.md).

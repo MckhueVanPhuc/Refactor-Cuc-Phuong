@@ -10,7 +10,7 @@
 | Reviewed artifacts | [S1 Entity Dictionary](01-entity-dictionary.md), [S2 CRUD Matrix](02-crud-matrix.md), [S3 ERD](03-erd.mmd), [S3 Preview](03-erd-preview.md), [S3 Review](03-erd-review.md), [S4 Logical Model](04-data-model.md), [S4 DBML](04-data-model.dbml), [Data Acceptance Criteria](08-data-acceptance-criteria.md) |
 | Process reference | [Runbook](../M03_Documentation_Refactor_Runbook_v2.md) §7 (P9), §7.2 and §7.3; hosting and test-data policy in Runbook §1.3 |
 | Baseline history | The V1 review (based on the V1 specs, a 17-file seed package and executed storage checks) is superseded. No V1 conclusion or number is reused here; every figure below was recounted from the V2 artifacts. |
-| Status | PASS — S6 (V2) review accepted 2026-10-28; ready for physical schema design, with the NOT RUN items listed in §5 |
+| Status | PASS — S6 (V2) review accepted 2026-10-28 (synced 2026-12-20 for M03 v3.8–v3.9 `groupTags`/`guideTags` in S4 and DAC-M03-034; entity/REL/DAC totals unchanged: 16 entities, 25 active REL, 118 DAC); ready for physical schema design, with the NOT RUN items listed in §5 |
 
 The three module specs own behavior and logical contracts. This review judges whether S1–S4 and the DAC are good enough to start the Physical Schema; it adds no product requirement. Physical table/column names, storage types, indexes, migrations and policy syntax belong to the next stage. At the time of this review the repository was documentation-only; code scope was opened afterwards (see AGENTS.md §2).
 

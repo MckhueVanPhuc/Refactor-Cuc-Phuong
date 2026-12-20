@@ -1,6 +1,6 @@
 # Feature Specification: Bản đồ VQG Cúc Phương (Park Map)
 
-**Feature Branch**: `015-park-map` | **Created**: 2026-12-11 | **Updated**: 2026-12-19 (v1.6 Hybrid toàn Việt Nam + popup Mila hỏi bật vị trí lần đầu + bỏ thanh GPS cố định & hướng dẫn bật quyền theo thiết bị — OD-MAP-24…27) | **Status**: v1.6 in progress
+**Feature Branch**: `015-park-map` | **Created**: 2026-12-11 | **Updated**: 2026-12-20 (v1.6 Hybrid toàn Việt Nam + popup Mila hỏi bật vị trí lần đầu + bỏ thanh GPS cố định & hướng dẫn bật quyền theo thiết bị — OD-MAP-24…27) | **Status**: Implemented (v1.6 — merged to `main` via PR #121–#126)
 **Input**: [spec-Map.md](../../docs/spec/spec-Map.md) v1.6, [change-brief-CHG-MAP-2026-12-11-01.md](change-brief-CHG-MAP-2026-12-11-01.md)
 
 ## User Scenarios & Testing

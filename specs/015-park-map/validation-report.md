@@ -76,3 +76,17 @@ Bản build `vite preview`, Chromium SwiftShader, 390×844 cảm ứng: bản đ
 | DV-MAP-11 | E2E SC-MAP-003 ghi phiên/lượt ghé vào IndexedDB trực tiếp: dữ liệu giả M02 dùng mã C1…C3 không có trên bản đồ; không thêm đường chỉ dành cho test vào danh sách điểm Production | Ghi nhận |
 | DV-MAP-12 | Ẩn bong bóng khi có hộp thoại / camera quét: kiểm bằng component test (`Dialog.test`, `QrScanner.test`), chưa có E2E riêng | Ghi nhận |
 | DV-MAP-13 | Rủi ro cache: `vercel.json` đặt `immutable` 1 năm cho `/assets/*`, file bản đồ dùng URL cố định — khi thay bản đồ nên đổi tên file | Ghi nhận |
+
+
+## 7. Đợt kiểm chứng đồng bộ v1.2–v1.6 trên `main` (2026-12-20)
+
+Kiểm chứng lại trên `main` @ `33e2def` (sau khi merge đầy đủ PR #122–#126: `OD-MAP-12..27` — bong bóng mờ tại chỗ, xóa khoảng trắng mép, một nguồn nhãn tiếng Việt, ảnh pin lưu offline, quét lại chạy sóng, điểm ngoài tuyến & điểm gần nhất, căn pin nằm trọn trên bottom sheet bằng `getContainer()`, nền Hybrid OpenFreeMap toàn Việt Nam + PMTiles Cúc Phương 100% offline, hộp thoại Mila hỏi bật GPS lần đầu & hướng dẫn bật quyền theo thiết bị iOS/Android):
+
+| Cổng kiểm tra | Lệnh | Kết quả |
+|---|---|---|
+| Typecheck | `npm run typecheck` | **PASS** (`exit 0`) |
+| Lint token | `npm run lint` | **PASS** — **886 / 886** |
+| Unit / Component | `npm run test` | **PASS** — **2 910 pass**, 133 skip (214/215 file) |
+| Build PWA | `npm run build` | **PASS** — precache **130 mục (5 883,95 KiB)** |
+| E2E Park Map (v1.6) | `npx playwright test --project=park-map --workers=1` | **PASS — 12 / 12 ca** (`SC-MAP-001` offline, `OD-MAP-20` ảnh pin offline, `US-MAP-01` kéo/mờ tại chỗ/1 chạm, `OD-MAP-14` pin trên bottom sheet ở `390×844` & `360×640`, `US-MAP-01.6` ẩn ở 5 ngữ cảnh, `US-MAP-02.2` nút Back, `SC-MAP-003` sóng QR, `SC-MAP-004` GPS Hybrid online/offline + hộp thoại Mila lần đầu ở cả trong app và `/q/Q1a`) |
+| Kiểm thử thủ công trên điện thoại thật (`T049`) | Android Chrome & iOS Safari (Production) | **PASS** sau vòng Retest (`TC-MAP-01..08`, đã đóng `BUG-023..026` — xem [docs/test-report.md](../../docs/test-report.md) & [docs/test-cases-and-bug-log.xlsx](../../docs/test-cases-and-bug-log.xlsx)) |

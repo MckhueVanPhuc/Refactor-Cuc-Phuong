@@ -1,74 +1,85 @@
 # Cúc Phương Quest
 
-Ứng dụng web (PWA) cho Vườn quốc gia Cúc Phương:
+Ứng dụng web (PWA) hướng dẫn tham quan và quản trị nội dung cho **Vườn quốc gia Cúc Phương**, phát triển theo quy trình **spec-first**: đặc tả nghiệp vụ trong `docs/spec/` là nguồn sự thật, mọi tài liệu thiết kế, gói triển khai Spec-Kit (`specs/`) và code (`src/`, `supabase/`) đều dẫn xuất từ đặc tả. Trước khi sửa bất kỳ thứ gì, đọc [AGENTS.md](AGENTS.md).
 
-- **Du khách** chọn tuyến tham quan, tải trước nội dung cho khu vực không có sóng, rồi quét mã QR dọc đường để đọc giới thiệu về cây, con, địa điểm.
-- **Nhân viên vườn** soạn và xuất bản tuyến, điểm dừng, mã QR, đóng/mở tuyến khi cần, quản lý tài khoản và xem báo cáo.
-
-Repository làm theo hướng **spec-first**: đặc tả nghiệp vụ là nguồn sự thật, mọi tài liệu thiết kế, gói triển khai và code đều dẫn xuất từ đặc tả. Trước khi sửa bất kỳ thứ gì, đọc [AGENTS.md](AGENTS.md).
+- **Live Production (Vercel):** <https://cuc-phuong-innovation.vercel.app/>
+- **Trang quản trị M03:** <https://cuc-phuong-innovation.vercel.app/admin/login>
+- **Hướng dẫn sử dụng:** [Hướng dẫn sử dụng Cúc Phương Quest (PDF)](Hướng%20dẫn%20sử%20dụng%20Cúc%20Phương%20Quest.pdf)
+- **Báo cáo kiểm thử & Nhật ký Bug:** [Test Report](docs/test-report.md) · [Kịch bản AC & Bug Log (Excel)](docs/test-cases-and-bug-log.xlsx)
+- **Ma trận truy vết Spec → Code → Test:** [Traceability Matrix](docs/traceability-matrix.md)
+- **Nhật ký sử dụng AI & Human Review:** [AI Usage Log](docs/ai-usage-log.md)
 
 ---
 
-## 1. Trạng thái (cập nhật 2026-12-11)
+## Định vị sản phẩm (Product Framing)
 
-Hệ thống là một modular monolith gồm ba module logic, chạy chung một website và một backend Supabase.
+- **Vấn đề:** Nhiều tuyến sâu trong Vườn quốc gia Cúc Phương bị mất sóng di động; du khách thiếu hướng dẫn song ngữ tin cậy theo từng điểm dừng, còn cán bộ Vườn khó cập nhật nội dung kịp thời, đóng tạm điểm gặp sự cố và theo dõi lượt tham quan mà không xâm phạm quyền riêng tư.
+- **Người dùng mục tiêu:** (1) **Du khách theo tuyến** cần chọn tuyến, tải trước nội dung offline, quét QR dọc đường và xem bản đồ tham khảo; (2) **Khách tự do** quét mã QR bất kỳ bằng camera điện thoại để đọc nhanh không cần chọn tuyến; (3) **Nhân viên nội dung** & **Quản lý Vườn** biên tập, xuất bản an toàn, đóng/mở tuyến khẩn cấp và xem báo cáo vận hành.
+- **Giá trị cốt lõi:** PWA chạy trực tiếp trên trình duyệt điện thoại (không cần cài app), tải gói offline gọn nhẹ, check-in QR hoạt động cả khi mất sóng, đồng bộ phiên kết thúc ẩn danh (không thu thập PII/GPS), kết hợp quy trình xuất bản atomic có snapshot bất biến, lịch sử khôi phục và nhật ký kiểm toán.
+- **Phạm vi MVP:** Phân tách rõ `Must` / `Should` / `Could` / `Won't` trong [MVP-Scope.md](MVP-Scope.md) (luồng cốt lõi `Must`: xuất bản tuyến/điểm dừng/QR → chọn tuyến & Start → phiên thực địa & quét QR → khách tự do; phần mở rộng `Should`/`Could`: gói offline, đồng bộ & báo cáo, dịch AI, mascot Mila, motion/âm thanh, bản đồ VQG Cúc Phương).
+
+---
+
+## 1. Trạng thái (cập nhật 2026-12-20)
+
+Hệ thống là một **modular monolith** gồm ba module logic, chạy chung một Single Vercel Project và một Single Supabase Cloud Project.
 
 | Module | Làm gì | Đặc tả | Code |
 |---|---|---|---|
-| **M01 — Route Planning & Preparation** | Chọn ngôn ngữ, xem và gợi ý tuyến, tải gói offline, bắt đầu chuyến đi | [Spec v3.2](docs/spec/spec-M01.md) | ✅ Xong ([gói 001](specs/001-m01-route-planning-preparation/), 106/106 task) |
-| **M02 — Field Quest Experience** | Phiên thực địa, quét QR, hiển thị nội dung, kết thúc chuyến, đồng bộ ẩn danh | [Spec v3.6](docs/spec/spec-M02.md) | ✅ Xong ([gói 002](specs/002-m02-field-quest-experience/), 106/106 task; giao diện và luồng kết thúc chuyến đã cập nhật tới v3.6); còn checklist trên thiết bị thật |
-| **M03 — Operations & Content Administration** | Đăng nhập quản trị, tuyến, thư viện điểm dừng, mã QR, xem lại và xuất bản, đóng/mở, báo cáo, nhật ký | [Spec v3.7](docs/spec/spec-M03.md) | ✅ Frontend và backend xong ([gói 003](specs/003-m03-operations-content-administration/), 203/210 task; còn lại thuộc Phase 16) |
+| **M01 — Route Planning & Preparation** | Chọn ngôn ngữ VI/EN, xem/tìm kiếm/gợi ý tuyến, tải gói offline, bắt đầu chuyến đi (`SelectedRouteContext v3`) | [Spec v3.8](docs/spec/spec-M01.md) | ✅ Xong ([gói 001](specs/001-m01-route-planning-preparation/), 106/106 task + gói `007`–`014`) |
+| **M02 — Field Quest Experience** | Phiên thực địa, quét QR (trong app & từ camera), hiển thị nội dung online/offline, khách tự do, kết thúc chuyến, đồng bộ ẩn danh | [Spec v3.8](docs/spec/spec-M02.md) | ✅ Xong ([gói 002](specs/002-m02-field-quest-experience/), 106/106 task; cập nhật tới v3.8); còn checklist trên thiết bị thật |
+| **M03 — Operations & Content Administration** | Đăng nhập quản trị, tuyến, thư viện điểm dừng dùng chung, mã QR, màn xem lại & xuất bản, snapshot bất biến, đóng/mở khẩn cấp, báo cáo, tài khoản, nhật ký | [Spec v3.9](docs/spec/spec-M03.md) | ✅ Frontend và backend xong ([gói 003](specs/003-m03-operations-content-administration/), 209/210 task; 16 migration + Edge Functions; còn chốt hằng provisional T209 trước khi in tem hàng loạt) |
 
-Ngoài ba module còn các năng lực dùng chung (không phải module nghiệp vụ mới):
+Ngoài ba module còn các năng lực dùng chung và đợt cải tiến (không phải module nghiệp vụ mới):
 
 - **AI Integration** — nút "→" dịch ô tiếng Việt sang ô tiếng Anh theo yêu cầu trong các editor M03 ([Spec v1.0](docs/spec/spec-AI_integration.md), priority Could, [gói 004](specs/004-ai-translation/): ✅ 34/34 task).
-- **Mascot Mila** — rái cá đồng hành của du khách trên các màn M01/M02, chỉ ở frontend ([Spec v1.10](docs/spec/spec-Mascot.md), priority Could, [bộ thiết kế](docs/mascot/README.md), [gói 005](specs/005-visitor-mascot/): ✅ 142/142 task — US1–US9, ảnh Mila, lớp phủ giới thiệu, xác nhận lượt quét thay toast, ba cấp ăn mừng, hướng dẫn theo màn và các đợt tinh chỉnh giao diện M01/M02 tới v1.10; bật/tắt qua `VITE_FEATURE_MASCOT`, mặc định `off` trong `.env.example`, bật `on` trong `.env.fake` và `.env.e2e`).
-- **Motion & micro-interactions** — hiệu ứng chuyển động trên màn du khách M01/M02, chỉ ở frontend ([gói 006](specs/006-visitor-motion/), change brief CHG-MOTION-2026-11-24-01, priority Could: ✅ 58/59 task qua cả 3 đợt — công tắc "Hiệu ứng chuyển động" dùng chung ở màn Tài nguyên, phản hồi chạm, thanh tiến trình hành trình và tải gói, View Transitions, hiện thẻ khi cuộn, skeleton shimmer, confetti lá và hiệu ứng rừng; còn T055 chờ làm lại 3 ảnh khung phụ).
-- **Park Map (Bản đồ VQG Cúc Phương)** — bong bóng bản đồ kéo thả lấp ló trên màn du khách M01/M02, chạy 100% offline bằng vector tiles (`MapLibre GL JS` + `PMTiles`), hiển thị 17 điểm dừng tĩnh khớp theo `checkpointId` với lượt ghé M02 và định vị GPS cục bộ ([Spec v1.1](docs/spec/spec-Map.md), priority Could, [gói 015](specs/015-park-map/), change brief [CHG-MAP-2026-12-11-01](specs/015-park-map/change-brief-CHG-MAP-2026-12-11-01.md) **APPROVED** 2026-12-11 — đã cài đặt trên branch `feat/015-park-map` (2026-12-14): `npm run ci` PASS, E2E Park Map 7/7; còn đo Lighthouse trên Production và kiểm thiết bị thật — xem [validation report](specs/015-park-map/validation-report.md)).
+- **Mascot Mila** — rái cá đồng hành của du khách trên các màn M01/M02, chỉ ở frontend ([Spec v1.11](docs/spec/spec-Mascot.md), priority Could, [bộ thiết kế](docs/mascot/README.md), [gói 005](specs/005-visitor-mascot/): ✅ 142/142 task; bật/tắt qua `VITE_FEATURE_MASCOT`, mặc định `off` trong `.env.example`, bật `on` trong `.env.fake`, `.env.e2e` và Production).
+- **Motion & micro-interactions** — hiệu ứng chuyển động trên màn du khách M01/M02, chỉ ở frontend ([gói 006](specs/006-visitor-motion/), `CHG-MOTION-2026-11-24-01`, priority Could: ✅ 58/59 task; còn T055 chờ 3 ảnh khung phụ).
+- **Park Map (Bản đồ VQG Cúc Phương)** — bong bóng bản đồ kéo thả trên màn du khách M01/M02, kết hợp nền Hybrid **OpenFreeMap** toàn Việt Nam khi online + vector tiles **PMTiles** (`MapLibre GL JS`) khu vực Cúc Phương chạy **100% offline** khi mất sóng, hiển thị 15/17 điểm dừng có tọa độ kèm ảnh lưu offline, đánh dấu điểm đã quét/gần nhất khớp theo `checkpointId`, popup Mila hỏi bật GPS cục bộ lần đầu và hướng dẫn bật quyền theo thiết bị ([Spec v1.6](docs/spec/spec-Map.md), priority Could, [gói 015](specs/015-park-map/): ✅ đã merge vào `main` tới v1.6 qua PR #122–#126; còn đo điểm Lighthouse trên Production T048 và kiểm thiết bị thật T049 — xem [validation report](specs/015-park-map/validation-report.md)).
+- **Cải tiến trải nghiệm & hiệu năng (`specs/007`–`014`)** — gợi ý tuyến chọn nhiều + nhóm nhãn "Hướng dẫn viên" & loại trừ bắt buộc (`007`, `010`), tìm kiếm tuyến theo tên tuyến/điểm dừng (`008`), cải tiến thẻ tuyến (`009`), nhạc nền & hiệu ứng âm thanh/nút (`011`, `012`), tinh chỉnh giao diện du khách (`013`), tối ưu ảnh tải đầu (`014`).
+- **Observability & hiệu năng** — Edge Function `health`, Sentry, Vercel Web Analytics & Speed Insights, định nghĩa SLI/SLO, alert rules, dashboard Grafana và báo cáo hiệu năng ([observability-slo.md](docs/architecture/observability-slo.md), [docs/operations/](docs/operations/)).
 
-**Môi trường cloud (M03 Phase 16):** đã dựng Single Vercel Project + Single Supabase Cloud Project theo [change brief CHG-M03-2026-11-05-01](specs/003-m03-operations-content-administration/change-brief-CHG-M03-2026-11-05-01-deployment.md) và [cloud-runbook.md](specs/003-m03-operations-content-administration/cloud-runbook.md) (đã áp 14 migration, deploy 3 Edge Functions `session-intake`, `admin-accounts`, `translate`, cấu hình Auth/SMTP và cấp tài khoản Quản lý đầu tiên); đang hoàn tất smoke check và kiểm thử thiết bị thật (T203–T209) trước khi phát hành chính thức.
-
-Phạm vi Must/Should/Could/Won't: [MVP-Scope.md](MVP-Scope.md) · Tài liệu cho người dùng: [Hướng dẫn sử dụng Cúc Phương Quest (PDF)](Hướng%20dẫn%20sử%20dụng%20Cúc%20Phương%20Quest.pdf).
+**Môi trường cloud (M03 Phase 16):** Đã triển khai Single Vercel Project (<https://cuc-phuong-innovation.vercel.app/>) + Single Supabase Cloud Project theo [CHG-M03-2026-11-05-01](specs/003-m03-operations-content-administration/change-brief-CHG-M03-2026-11-05-01-deployment.md) và [cloud-runbook.md](specs/003-m03-operations-content-administration/cloud-runbook.md) (đã áp **16 migration**, deploy Edge Functions `session-intake`, `admin-accounts`, `translate`, `health`, cấu hình Auth/SMTP và cấp Quản lý đầu tiên).
 
 ---
 
 ## 2. Chạy thử trên máy
 
-Mục này dành cho lập trình viên chạy app trên máy của mình, nên mọi địa chỉ đều là `localhost`. Mật khẩu và tài khoản dưới đây là dữ liệu giả, không tồn tại trên website thật. Địa chỉ website thật không ghi trong repo.
+Mục này dành cho chạy và kiểm thử cục bộ trên `localhost`. Tài khoản và mật khẩu dưới đây là dữ liệu giả phục vụ phát triển, không tồn tại trên website Production.
 
-Yêu cầu: **Node.js 24** và npm. Sau khi clone:
+**Yêu cầu môi trường:** **Node.js 24** (`>=24 <25`, khai báo trong `package.json`) và `npm`. Sau khi clone repository:
 
 ```bash
 npm ci
 ```
 
-### 2.1 Không cần backend — trang quản trị M03 với dữ liệu giả
+### 2.1 Nhanh nhất (không cần Docker/backend) — Trang quản trị M03 với dữ liệu giả
 
 ```bash
 npm run dev:fake
 ```
 
-Mở <http://localhost:5174/admin/login>. Mật khẩu chung `Matkhau-thu-123`:
+Mở <http://localhost:5174/admin/login> (đọc cấu hình an toàn từ [.env.fake](.env.fake), bật sẵn Mascot). Mật khẩu chung `Matkhau-thu-123`:
 
 | Tài khoản | Vai trò |
 |---|---|
 | `reviewer@example.test` | Quản lý (đủ quyền) |
 | `staff@example.test` | Nhân viên nội dung |
-| `locked@example.test` | Tài khoản bị khóa (để thử lỗi) |
+| `locked@example.test` | Tài khoản bị khóa (để thử lỗi đăng nhập) |
 
-Dữ liệu nằm trong bộ nhớ trình duyệt: lúc đầu chỉ có tài khoản, chưa có tuyến hay điểm dừng; tải lại trang là mất. Phần du khách (M01, M02) cần backend nên không có dữ liệu ở chế độ này.
+Dữ liệu nằm trong bộ nhớ trình duyệt (tải lại trang là đặt lại). Phần du khách (M01, M02) đọc từ Supabase Data API nên cần stack local ở §2.2 (hoặc chạy bộ E2E ở §2.3, nơi Playwright giả lập API/Storage).
 
-### 2.2 Đầy đủ — stack Supabase local
+### 2.2 Đầy đủ (M01, M02, M03, AI, Mascot, Park Map) — Stack Supabase local
 
-Cần thêm **Docker Desktop** và **Supabase CLI**.
+Cần thêm **Docker Desktop** (đang chạy) và **Supabase CLI**.
 
 ```bash
 supabase start        # dựng Postgres, Auth, Storage, Edge Functions trong Docker
-supabase db reset     # chạy 14 migration trong supabase/migrations và nạp supabase/seed.sql
-supabase status       # lấy API URL và publishable key
+supabase db reset     # áp 16 migration trong supabase/migrations và nạp supabase/seed.sql
+supabase status       # lấy API URL và publishable key local
 ```
 
-Tạo `.env.local` (đã bị `.gitignore` bỏ qua) với giá trị từ `supabase status`, theo mẫu [.env.example](.env.example):
+Tạo file `.env.local` ở thư mục gốc (đã được `.gitignore` bỏ qua) theo mẫu [.env.example](.env.example), điền giá trị từ `supabase status`:
 
 ```bash
 VITE_SUPABASE_URL=http://127.0.0.1:54321
@@ -77,26 +88,38 @@ VITE_QR_PUBLIC_BASE_URL=http://localhost:5173
 VITE_FEATURE_MASCOT=on
 ```
 
-Rồi `npm run dev` và mở <http://localhost:5173> (du khách) hoặc <http://localhost:5173/admin/login> (quản trị). Đổi `VITE_FEATURE_MASCOT=off` nếu muốn chạy không có mascot Mila. Seed local tạo cùng ba tài khoản ở bảng trên; tuyến và điểm dừng tạo qua giao diện quản trị.
+Khởi chạy ứng dụng:
 
-**Không** trỏ app local tới Supabase Cloud. `supabase link` và `db push` chỉ do người vận hành cloud chạy, theo change brief triển khai; không seed và không reset trên cloud.
+```bash
+npm run dev
+```
 
-### 2.3 Lệnh kiểm tra
+Mở <http://localhost:5173> (giao diện du khách M01/M02 + Mascot Mila + Park Map) hoặc <http://localhost:5173/admin/login> (giao diện quản trị M03). Seed local tạo sẵn ba tài khoản ở bảng §2.1; tạo và xuất bản điểm dừng, mã QR, tuyến qua giao diện quản trị để xem ngay bên phía du khách. Đổi `VITE_FEATURE_MASCOT=off` nếu muốn chạy không có mascot Mila.
 
-| Lệnh | Việc |
+> **Lưu ý an toàn:** Không trỏ môi trường local tới Supabase Cloud. Các thao tác `supabase link`, `db push`, deploy Edge Function lên cloud chỉ do người vận hành cloud thực hiện theo [cloud-runbook.md](specs/003-m03-operations-content-administration/cloud-runbook.md); không seed và không reset trên cloud.
+
+### 2.3 Lệnh kiểm tra (CI, E2E, pgTAP)
+
+| Lệnh | Mục đích |
 |---|---|
-| `npm run ci` | Typecheck, lint token (không màu/px viết tay ngoài `tokens.css`), unit test (Vitest), build |
-| `npm run e2e` | E2E Playwright trên dữ liệu giả (project `m03`, `m01`, `m02`, `m02-cam-evil`); máy bị quá tải thì thêm `-- --workers=4` |
-| `PW_LOCAL_STACK=1 npx playwright test --project=m03-local-stack --workers=1` | E2E M03 trên stack local |
-| `supabase test db` | pgTAP trong `supabase/tests` trên stack local |
+| `npm run ci` | Chạy đủ 4 cổng: `typecheck` (`tsc -b --noEmit`), `lint` token (cấm màu/px viết tay ngoài `tokens.css`), `test` (Vitest unit/component), `build` (Vite production PWA) |
+| `npm run e2e` | E2E Playwright dùng bản build `preview:e2e` ([.env.e2e](.env.e2e)) với dữ liệu giả — gồm 5 project: `m03`, `m01`, `m02`, `m02-cam-evil`, `park-map`. Lần đầu cài trình duyệt bằng `npx playwright install chromium`; nếu máy bị quá tải thêm `-- --workers=2` |
+| `npx playwright test --project=park-map` | Chạy riêng bộ E2E của Bản đồ VQG Cúc Phương (Park Map) |
+| `PW_LOCAL_STACK=1 npx playwright test --project=m03-local-stack --workers=1` | E2E trên stack Supabase local (tương tự cho `m01-local-stack`, `m02-local-stack`; cần đã chạy `supabase start` & `supabase db reset`) |
+| `supabase test db` | Chạy 15 file test pgTAP trong `supabase/tests/` trên stack Supabase local |
 
-CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) chạy `verify` (`npm run ci`) và `e2e` cho mọi push và pull request; job `local-stack` (Supabase trong runner, pgTAP, contract và E2E local) chỉ chạy khi push vào `main` hoặc chạy tay.
+CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) tự động chạy `verify` (`npm run ci`) và `e2e` cho mọi push và pull request; job `local-stack` (dựng Supabase trong runner, chạy pgTAP, contract và E2E local) chạy khi push vào `main` hoặc kích hoạt thủ công.
 
 ---
 
 ## 3. Công nghệ
 
-React + TypeScript + Vite (PWA, React Router data mode, CSS Modules với design token), Dexie/IndexedDB cho dữ liệu offline của du khách, Supabase (Postgres với RPC và RLS, Auth, Storage, Edge Functions chạy Deno), Zod, Vitest + Testing Library, Playwright, pgTAP. Chi tiết và lý do: [tech-stack.md](docs/architecture/tech-stack.md).
+- **Frontend & PWA:** React 19 + TypeScript 7 + Vite 8 (`vite-plugin-pwa`, React Router 8 data mode, CSS Modules với design token trong `tokens.css`), Zod cho kiểm tra schema/contract.
+- **Offline & Bản đồ:** Dexie / IndexedDB cho gói nội dung offline & phiên thực địa M02; `@zxing/browser` cho quét QR; `qrcode` sinh tem QR; `MapLibre GL JS` + `PMTiles` (OpenFreeMap khi online + bản đồ vector Cúc Phương đóng gói offline).
+- **Backend (Supabase):** PostgreSQL (16 migration với RPC, triggers, RLS), Supabase Auth, Supabase Storage, Deno Edge Functions (`admin-accounts`, `session-intake`, `translate`, `health`).
+- **Kiểm thử & Quan sát:** Vitest + Testing Library, Playwright (65 file E2E), pgTAP (15 file SQL test), Sentry, Vercel Web Analytics & Speed Insights.
+
+Chi tiết và lý do lựa chọn: [tech-stack.md](docs/architecture/tech-stack.md).
 
 ---
 
@@ -104,40 +127,42 @@ React + TypeScript + Vite (PWA, React Router data mode, CSS Modules với design
 
 | Đường dẫn | Nội dung |
 |---|---|
-| `docs/spec/` | **Đặc tả nghiệp vụ** — nguồn sự thật về hành vi và contract |
-| `docs/function list/`, `docs/architecture/`, `docs/design/`, `docs/mascot/` | Function list, kiến trúc, design system, bộ thiết kế mascot Mila (dẫn xuất từ spec) |
-| `screens/` | Danh mục màn hình, đặc tả từng màn, mockup HTML tĩnh và demo tương tác M03 |
-| `data/` | Mô hình dữ liệu S1 → S4, tiêu chí chấp nhận dữ liệu (DAC), review gate, Physical Schema |
-| `specs/` | Gói triển khai Spec-Kit (`001`–`015`): spec, plan, research, contracts, tasks, validation report |
-| `src/app/` | Khung ứng dụng: router, PWA, cập nhật service worker, host mascot Mila |
-| `src/modules/m01/`, `src/modules/m02/`, `src/modules/m03/` | Code của từng module |
-| `src/shared/` | UI dùng chung, design token, hiệu ứng chuyển động (`motion`), engine `mascot`, cấu hình, Supabase client, contract dùng chung, IndexedDB |
-| `assets/` | Tài nguyên tĩnh dùng chung (`assets/icons/` SVG/PWA icon, `assets/mascot/` ảnh Mila) |
-| `supabase/` | Migration, seed local, Edge Functions (`admin-accounts`, `session-intake`, `translate`), pgTAP, script cấp Quản lý đầu tiên |
-| `e2e/` | Test Playwright của M01, M02 và M03 |
+| `docs/spec/` | **Đặc tả nghiệp vụ** — nguồn sự thật về hành vi và contract (M01, M02, M03, AI, Mascot, Park Map) |
+| `docs/function list/`, `docs/architecture/`, `docs/design/`, `docs/mascot/` | Function list, kiến trúc & observability/SLO, design system, bộ thiết kế mascot Mila (dẫn xuất từ spec) |
+| `docs/operations/` | Tài liệu vận hành & hiệu năng: runbooks, alert rules, Grafana golden signals, báo cáo hiệu năng |
+| `screens/` | Danh mục 18 màn hình, đặc tả từng màn, mockup HTML tĩnh và demo tương tác M03 |
+| `data/` | Mô hình dữ liệu S1 → S4, 118 tiêu chí chấp nhận dữ liệu (DAC), review gate, Physical Schema |
+| `specs/` | Gói triển khai Spec-Kit đầy đủ (`001`–`006`, `015`: spec, plan, research, tasks, validation report) và các change brief mở rộng (`007`–`014`) |
+| `src/app/` | Khung ứng dụng: router, PWA & cập nhật SW, analytics, host mascot Mila (`mascot/`), host bản đồ (`map/`) |
+| `src/modules/m01/`, `m02/`, `m03/` | Mã nguồn từng module logic |
+| `src/shared/` | UI dùng chung & design token (`ui/`), hiệu ứng (`motion/`), nhạc/âm thanh (`music/`), engine `mascot/`, engine `map/`, `observability/`, cấu hình, Supabase client, contract & IndexedDB (`db/`) |
+| `assets/` | Tài nguyên tĩnh dùng chung: `icons/` (SVG/PWA icon), `mascot/` (48 ảnh WebP Mila), `map/` (`cuc-phuong.pmtiles`, glyphs tiếng Việt, `style.json`), `audio/` (nhạc nền) |
+| `supabase/` | 16 SQL migration, `seed.sql` local, 4 Edge Functions (`admin-accounts`, `session-intake`, `translate`, `health`), 15 file test pgTAP, script cấp Quản lý đầu tiên |
+| `e2e/` | 65 file kiểm thử Playwright cho M01, M02, M03 và Park Map |
 | `vercel.json` | Cấu hình rewrite SPA và cache header cho Single Vercel Project |
-| `.specify/`, `.claude/skills/` | Constitution và skill Spec-Kit |
+| `.specify/`, `.claude/skills/` | Constitution (v2.3.0) và bộ skill Spec-Kit |
 
 ---
 
 ## 5. Bản đồ tài liệu
 
 ### A. Đặc tả (nguồn sự thật)
-- [Spec M01 — Route Planning & Preparation](docs/spec/spec-M01.md)
-- [Spec M02 — Field Quest Experience](docs/spec/spec-M02.md)
-- [Spec M03 — Operations & Content Administration](docs/spec/spec-M03.md)
-- [Spec AI Integration — dịch theo yêu cầu cho M03](docs/spec/spec-AI_integration.md)
-- [Spec Mascot — Mila đồng hành cùng du khách M01/M02](docs/spec/spec-Mascot.md)
-- [Spec Park Map — Bản đồ VQG Cúc Phương cho M01/M02](docs/spec/spec-Map.md)
+- [Spec M01 — Route Planning & Preparation](docs/spec/spec-M01.md) (v3.8)
+- [Spec M02 — Field Quest Experience](docs/spec/spec-M02.md) (v3.8)
+- [Spec M03 — Operations & Content Administration](docs/spec/spec-M03.md) (v3.9)
+- [Spec AI Integration — dịch theo yêu cầu cho M03](docs/spec/spec-AI_integration.md) (v1.0)
+- [Spec Mascot — Mila đồng hành cùng du khách M01/M02](docs/spec/spec-Mascot.md) (v1.11)
+- [Spec Park Map — Bản đồ VQG Cúc Phương cho M01/M02](docs/spec/spec-Map.md) (v1.6)
 - [MVP Scope](MVP-Scope.md)
 
 ### B. Function list
 - [M01](docs/function%20list/function-list-M01.md) · [M02](docs/function%20list/function-list-M02.md) · [M03](docs/function%20list/function-list-M03.md) · [AI](docs/function%20list/function-list-AI.md) · [Mascot](docs/function%20list/function-list-Mascot.md) · [Park Map](docs/function%20list/function-list-Map.md)
 
-### C. Kiến trúc
-- [Tổng quan kiến trúc](docs/architecture/README.md)
+### C. Kiến trúc & Vận hành
+- [Tổng quan kiến trúc](docs/architecture/README.md) · [Chỉ mục tài liệu V2](docs/README.md)
 - [Context diagram](docs/architecture/context-diagram.md) · [Usage flow](docs/architecture/usage-flow.md) · [Sequence diagrams](docs/architecture/sequence-diagrams.md)
 - [System configuration](docs/architecture/system-configuration.md) · [Tech stack](docs/architecture/tech-stack.md) · [Environment](docs/architecture/environment.md)
+- [Observability & SLO](docs/architecture/observability-slo.md) · [Runbooks](docs/operations/runbooks.md) · [Báo cáo hiệu năng](docs/operations/performance-report-2026-12-08.md)
 
 ### D. Màn hình và giao diện
 - [Danh mục màn hình và quy ước](screens/screen%20list/README.md)
@@ -151,11 +176,14 @@ React + TypeScript + Vite (PWA, React Router data mode, CSS Modules với design
 - [S3 — ERD](data/03-erd.mmd) · [ERD preview](data/03-erd-preview.md) · [ERD review](data/03-erd-review.md)
 - [S4 — Logical Data Model](data/04-data-model.md) · [DBML](data/04-data-model.dbml)
 - [Data Acceptance Criteria](data/08-data-acceptance-criteria.md) (118 tiêu chí) · [Review gate](data/05-review.md) (PASS 2026-10-28)
-- [Physical Schema](data/06-physical-schema.md) — thiết kế vật lý; đã hiện thực bằng 14 migration trong `supabase/migrations/` (stack local và Supabase Cloud)
+- [Physical Schema](data/06-physical-schema.md) — thiết kế vật lý; đã hiện thực bằng **16 migration** trong `supabase/migrations/` (stack local và Supabase Cloud)
 
 ### F. Gói triển khai (Spec-Kit) và tài liệu vận hành
-- [001 — M01](specs/001-m01-route-planning-preparation/) · [002 — M02](specs/002-m02-field-quest-experience/) · [003 — M03](specs/003-m03-operations-content-administration/) · [004 — AI Integration](specs/004-ai-translation/) · [005 — Mascot Mila](specs/005-visitor-mascot/) · [006 — Motion](specs/006-visitor-motion/) · [015 — Park Map](specs/015-park-map/)
-- Mỗi gói có `validation-report.md` ghi lệnh đã chạy thật và phần `NOT RUN`.
+- **Gói Spec-Kit đầy đủ:** [001 — M01](specs/001-m01-route-planning-preparation/) · [002 — M02](specs/002-m02-field-quest-experience/) · [003 — M03](specs/003-m03-operations-content-administration/) · [004 — AI Integration](specs/004-ai-translation/) · [005 — Mascot Mila](specs/005-visitor-mascot/) · [006 — Motion](specs/006-visitor-motion/) · [015 — Park Map](specs/015-park-map/)
+- **Change briefs mở rộng:** [007 — Recommend Filters](specs/007-recommend-filters/) · [008 — Catalog Search](specs/008-catalog-search/) · [009 — Route Card](specs/009-route-card/) · [010 — Guide Exclusive](specs/010-guide-exclusive/) · [011 — Background Music](specs/011-background-music/) · [012 — Sound & Button Motion](specs/012-sound-and-button-motion/) · [013 — Visitor UI Polish](specs/013-visitor-ui-polish/) · [014 — Perf Images](specs/014-perf-images/)
+- Mỗi gói tính năng chính đều có `validation-report.md` ghi lệnh đã chạy thật và phần `NOT RUN`.
+- **Tổng hợp kiểm thử & truy vết toàn hệ thống:** [Ma trận Truy vết (Traceability Matrix)](docs/traceability-matrix.md) · [Báo cáo Kiểm thử & Thẩm định](docs/test-report.md) · [Ma trận AC & Nhật ký Bug (Excel)](docs/test-cases-and-bug-log.xlsx)
+- **Quy trình AI-native & Kiểm duyệt con người:** [AI Usage Log](docs/ai-usage-log.md) · [AGENTS.md](AGENTS.md) · [Constitution v2.3.0](.specify/memory/constitution.md)
 - [Cloud Runbook (T203–T209)](specs/003-m03-operations-content-administration/cloud-runbook.md) · [Hướng dẫn sử dụng Cúc Phương Quest (PDF)](Hướng%20dẫn%20sử%20dụng%20Cúc%20Phương%20Quest.pdf)
 
 ---
@@ -166,6 +194,6 @@ React + TypeScript + Vite (PWA, React Router data mode, CSS Modules với design
 2. **Quy tắc repo:** [AGENTS.md](AGENTS.md) (chính), [CLAUDE.md](CLAUDE.md) (frontend: token, icon từ `assets/icons/`), [constitution](.specify/memory/constitution.md) 2.3.0.
 3. **Code** chỉ trong phạm vi change brief và plan đã duyệt. Thao tác trên cloud chỉ do người vận hành cloud chạy, theo change brief triển khai.
 4. **Git:** mỗi phase hoặc user story một branch, pull request vào `main`.
-5. **Không** commit secret, `.env.local`, dữ liệu thật hay định danh production.
+5. **Không** commit secret, `.env.local` hay dữ liệu cá nhân thật của người dùng.
 
 Lịch sử rebaseline tài liệu V2 (P0–P11): [M03 Documentation Refactor Runbook v2](M03_Documentation_Refactor_Runbook_v2.md).

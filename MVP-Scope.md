@@ -5,8 +5,8 @@
 | Thuộc tính | Giá trị |
 |---|---|
 | Phạm vi | MVP cho M01–M03, năng lực AI Integration dùng cho M03, mascot Mila và bản đồ VQG Cúc Phương (Park Map) cho màn du khách M01/M02 |
-| Trạng thái | Implementation baseline — đồng bộ Spec M01 v3.2, M02 v3.8, M03 v3.7, AI Integration v1.0, Mascot v1.11, Park Map v1.0 |
-| Cập nhật | 2026-12-11 |
+| Trạng thái | Implementation baseline — đồng bộ Spec M01 v3.8, M02 v3.8, M03 v3.9, AI Integration v1.0, Mascot v1.11, Park Map v1.6 |
+| Cập nhật | 2026-12-20 |
 | Nguồn hành vi và contract | Ba module spec |
 
 Tài liệu này chỉ tóm tắt ranh giới MVP. Khi có khác biệt, module spec tương ứng là nguồn sự thật duy nhất.
@@ -36,8 +36,8 @@ Tài liệu này chỉ tóm tắt ranh giới MVP. Khi có khác biệt, module 
 | Function ID | Function | Phạm vi MVP | Priority |
 |---|---|---|---|
 | FN-M01-001 | Language Preference | Chọn, lưu và chia sẻ ngôn ngữ `vi/en`; nút đổi ngôn ngữ có trên mọi màn du khách; vào từ link QR thì dùng ngôn ngữ của máy, không chặn. | Must |
-| FN-M01-002 | Route Discovery | Thẻ tuyến và trang chi tiết tuyến (ảnh, mô tả, điểm xuất phát, yêu cầu, cảnh báo an toàn, tên các điểm dừng theo thứ tự) của các tuyến đang hoạt động. | Must |
-| FN-M01-003 | Route Recommendation | Lọc theo bốn nhóm tag tùy chọn (thời gian, đối tượng, trải nghiệm, hướng dẫn viên): trong nhóm HOẶC, giữa các nhóm VÀ, nhóm bỏ trống không lọc; trả `0..N` kết quả; nhãn thời gian do M03 suy ra (CHG-REC-2026-11-28-01). | Should |
+| FN-M01-002 | Route Discovery | Thẻ tuyến, tìm kiếm tuyến trên thiết bị theo tên tuyến hoặc tên điểm dừng (FR-M01-015, CHG-SEARCH-2026-11-30-01) và trang chi tiết tuyến (ảnh, mô tả, điểm xuất phát, yêu cầu, cảnh báo an toàn, tên các điểm dừng theo thứ tự) của các tuyến đang hoạt động. | Must |
+| FN-M01-003 | Route Recommendation | Lọc theo bốn nhóm tag tùy chọn (thời gian, đối tượng, trải nghiệm, hướng dẫn viên): trong nhóm HOẶC, giữa các nhóm VÀ, nhóm bỏ trống không lọc; trả `0..N` kết quả; nhãn thời gian do M03 suy ra, hai giá trị hướng dẫn viên loại trừ nhau trên tuyến (CHG-REC-2026-11-28-01, CHG-GUIDE-2026-11-30-02). | Should |
 | FN-M01-004 | Offline Need & Decision | Xác định nhu cầu offline (điểm dừng cần tải trước hoặc sơ đồ tuyến offline), hiện dung lượng ước tính, cho phép Download, Continue hoặc Back và hướng dẫn quét bằng nút trong app khi không có mạng. | Should* |
 | FN-M01-005 | Offline Package Lifecycle | Tải gói theo từng mã QR, sơ đồ tuyến offline và chữ cốt lõi của tuyến; kiểm tra, publish atomic, cập nhật và xóa gói local; giữ bản cũ nếu cập nhật lỗi. | Should* |
 | FN-M01-006 | Route Start & Handoff | Kiểm tra điều kiện Start online/offline và tạo `SelectedRouteContext v3` dùng một lần, hạn 24 giờ. | Must |
@@ -113,18 +113,21 @@ Hai function này đi cùng một increment. Thiếu chúng thì admin vẫn gõ
 
 Năm function đi cùng một increment. Thiếu chúng thì app chạy như hiện tại; không chặn luồng `Must` nào. Mila không thêm điểm, huy hiệu hay phần thưởng: dòng "Hint chain, hidden message, điểm, huy hiệu hoặc leaderboard" ở §4 giữ nguyên.
 
-### 3.7 Motion & micro-interactions trên màn du khách
+### 3.7 Motion, micro-interactions & âm thanh trên màn du khách
 
-Chuyển động phản hồi, chuyển cảnh và trang trí trên SCR-M01-001…004 và SCR-M02-001…005 theo [design-system](docs/design/design-system.md) §4.3.1 (ba tầng T1/T2/T3) và công tắc "Hiệu ứng chuyển động" của [Spec Mascot](docs/spec/spec-Mascot.md) BR-MAS-21 (v1.4); change brief CHG-MOTION-2026-11-24-01, gói `specs/006-visitor-motion/`. Priority **Could** (quyết định 2026-11-24). Chỉ là hình thức: không đổi luồng, dữ liệu hay câu cố định; ăn mừng chỉ các sự kiện đã có, §4 Won't giữ nguyên.
+- **Chuyển động:** phản hồi, chuyển cảnh và trang trí trên SCR-M01-001…004 và SCR-M02-001…005 theo [design-system](docs/design/design-system.md) §4.3.1 (ba tầng T1/T2/T3) và công tắc "Hiệu ứng chuyển động" của [Spec Mascot](docs/spec/spec-Mascot.md) BR-MAS-21; change brief CHG-MOTION-2026-11-24-01, gói `specs/006-visitor-motion/`.
+- **Âm thanh:** nhạc nền nhẹ và 5 hiệu ứng âm thanh ngắn bằng Web Audio API ở các thao tác/kết quả chính, điều khiển chung bằng công tắc "Âm thanh" ở màn Cài đặt/Tài nguyên (`FR-M01-016`, `FR-M01-017`, `BR-M02-027`, `BR-M02-028`; CHG-MUSIC-2026-12-07-01, CHG-AUDIO-2026-12-07-02; gói `specs/011`, `specs/012`).
+
+Cả hai nhóm có Priority **Could**, chỉ ở frontend: không đổi luồng, dữ liệu hay contract; §4 Won't giữ nguyên.
 
 ### 3.8 Park Map — Bản đồ VQG Cúc Phương cho màn du khách
 
 | Function ID | Function | Phạm vi MVP | Priority |
 |---|---|---|---|
-| FN-MAP-001 | Floating Map Bubble | Bong bóng bản đồ kéo thả, hút mép, thu lấp ló sau 3s, 2 chạm khi lấp ló, tự ẩn ở admin/chọn ngôn ngữ/giới thiệu Mila/camera QR/hộp thoại và hiện chấm báo khi có điểm dừng mới được quét lần đầu. | Could |
-| FN-MAP-002 | Offline Park Map Viewer | Bản đồ vector VQG Cúc Phương đóng gói sẵn (`PMTiles` + glyphs tiếng Việt) chạy 100% offline ở lần mở đầu, không có nút `+/-`, hỗ trợ thao tác tay + La bàn/Vị trí/Toàn cảnh, ghi nguồn OSM. | Could |
-| FN-MAP-003 | Static Checkpoints & QR Visit Highlight | Hiển thị 17 điểm dừng tĩnh (không số thứ tự), đọc lượt ghé M02 (read-only) khớp theo `checkpointId`, sáng và chạy sóng 1 lần duy nhất ở mã QR đầu tiên của mỗi điểm dừng, thẻ tóm tắt điểm khi chạm. | Could |
-| FN-MAP-004 | Local-Only GPS Position | Định vị GPS cục bộ trên thiết bị theo yêu cầu (mặc định tắt), thông báo khi ngoài vùng Vườn, dừng khi đóng bản đồ/ẩn trang, không lưu và không gửi tọa độ. | Could |
+| FN-MAP-001 | Floating Map Bubble | Bong bóng bản đồ kéo thả, hút mép, mờ nhẹ tại chỗ sau 3s (không núp nửa mép), tự ẩn ở `/admin/*`/chọn ngôn ngữ/giới thiệu Mila/camera QR/hộp thoại và hiện chấm báo khi có điểm dừng mới được quét lần đầu. | Could |
+| FN-MAP-002 | Offline Park Map Viewer | Bản đồ toàn màn hình Hybrid (`OD-MAP-24`): online nạp OpenFreeMap toàn Việt Nam, offline 100% bằng `PMTiles` Cúc Phương + glyphs tiếng Việt đóng gói sẵn, không có nút `+/-`, có thanh cuộn ngang chọn nhanh điểm dừng, thao tác tay + La bàn/Vị trí/Toàn cảnh, ghi nguồn OpenFreeMap/OSM. | Could |
+| FN-MAP-003 | Static Checkpoints & QR Visit Highlight | Hiển thị 17 điểm dừng tĩnh (15 điểm đã có tọa độ, marker pin ảnh đại diện lưu offline, không số thứ tự), đọc lượt ghé M02 & quét tự do (read-only) khớp theo `checkpointId`, sáng và chạy sóng sau lượt quét, nổi bật điểm quét gần nhất, mở bottom sheet chi tiết song ngữ khi chạm. | Could |
+| FN-MAP-004 | Local-Only GPS Position | Định vị GPS cục bộ trên thiết bị theo yêu cầu (hộp thoại Mila hỏi 1 lần đầu, ẩn thanh GPS cố định khi bình thường), online bay tới vị trí thật toàn Việt Nam, offline ngoài Vườn giữ khung Vườn + báo gọn, hướng dẫn bật quyền theo thiết bị (iOS/Android), dừng ngay khi đóng/ẩn trang, không lưu và không gửi tọa độ. | Could |
 
 Bốn function đi cùng gói `specs/015-park-map/` theo change brief CHG-MAP-2026-12-11-01 (duyệt 2026-12-11), chỉ ở frontend; không đổi dữ liệu, contract hay hành vi của M01/M02/M03 và không chặn luồng `Must` nào.
 
@@ -168,9 +171,9 @@ Bốn function đi cùng gói `specs/015-park-map/` theo change brief CHG-MAP-20
 
 ## 6. Tài liệu nguồn
 
-- [Specification M01](docs/spec/spec-M01.md) v3.2
-- [Specification M02](docs/spec/spec-M02.md) v3.3
-- [Specification M03](docs/spec/spec-M03.md) v3.7
+- [Specification M01](docs/spec/spec-M01.md) v3.8
+- [Specification M02](docs/spec/spec-M02.md) v3.8
+- [Specification M03](docs/spec/spec-M03.md) v3.9
 - [Function List M01](docs/function%20list/function-list-M01.md)
 - [Function List M02](docs/function%20list/function-list-M02.md)
 - [Function List M03](docs/function%20list/function-list-M03.md)
@@ -178,5 +181,5 @@ Bốn function đi cùng gói `specs/015-park-map/` theo change brief CHG-MAP-20
 - [Function List AI](docs/function%20list/function-list-AI.md)
 - [Specification Mascot](docs/spec/spec-Mascot.md) v1.11
 - [Function List Mascot](docs/function%20list/function-list-Mascot.md)
-- [Specification Park Map](docs/spec/spec-Map.md) v1.0
+- [Specification Park Map](docs/spec/spec-Map.md) v1.6
 - [Function List Park Map](docs/function%20list/function-list-Map.md)

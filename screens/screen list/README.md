@@ -1,6 +1,6 @@
 # Screen Inventory — Cúc Phương Quest
 
-Cập nhật 2026-11-03 theo Spec M01 v3.2, M02 v3.3, M03 v3.7 và function lists hiện hành. Đây là danh mục màn hình và coverage; screen specification chi tiết (Draft) đã được viết lại theo cùng baseline; mockup HTML tĩnh có cho 13 màn trong screens/html/ (M01: 1, M02: 2, M03: 10), kèm demo tương tác M03 trong screens/html/interactive/. Màn M01 (4) và M03 (10) đã được hiện thực trong `src/`; màn M02 (4) chưa có code.
+Cập nhật 2026-12-20. Danh mục 18 màn hình và FR coverage gốc lập theo baseline V2 (M01 v3.2, M02 v3.3, M03 v3.7); spec hiện hành đã phát triển tới M01 v3.8, M02 v3.8, M03 v3.9 cùng Mascot v1.11 và Park Map v1.6. Toàn bộ **18/18 màn** (M01: 4, M02: 4, M03: 10) đã được hiện thực trong `src/` kèm các overlay dùng chung trên màn du khách (Mascot Mila, Park Map). Mockup HTML tĩnh có cho 13 màn trong `screens/html/` (M01: 1, M02: 2, M03: 10), kèm demo tương tác M03 trong `screens/html/interactive/`.
 
 | Danh mục | Screens | Coverage | Nội dung |
 |---|---:|---|---|
