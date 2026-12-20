@@ -3,9 +3,9 @@
 | Thuộc tính | Giá trị |
 |---|---|
 | **Dự án** | Cúc Phương Quest (`Refactor-Cuc-Phuong`) |
-| **Phiên bản mã kiểm chứng** | `main` @ `33e2def` (cập nhật 20/12/2026) |
+| **Phiên bản mã kiểm chứng** | `main` @ `e239484` (cập nhật 20/12/2026) |
 | **Môi trường Production** | <https://cuc-phuong-innovation.vercel.app/> (Single Vercel Project + Single Supabase Cloud Project) |
-| **Bảng kịch bản AC & Nhật ký Bug (Excel)** | [test-cases-and-bug-log.xlsx](test-cases-and-bug-log.xlsx) *(60 kịch bản AC · 2 vòng test · 27 bug thực tế & commit sửa lỗi)* |
+| **Bảng kịch bản AC & Nhật ký Bug (Excel)** | [test-cases-and-bug-log.xlsx](test-cases-and-bug-log.xlsx) *(61 kịch bản AC · 2 vòng test · 28 bug thực tế & commit sửa lỗi)* |
 | **Báo cáo chi tiết từng gói Spec-Kit** | [001 (M01)](../specs/001-m01-route-planning-preparation/validation-report.md) · [002 (M02)](../specs/002-m02-field-quest-experience/validation-report.md) · [003 (M03)](../specs/003-m03-operations-content-administration/validation-report.md) · [004 (AI)](../specs/004-ai-translation/validation-report.md) · [005 (Mascot)](../specs/005-visitor-mascot/validation-report.md) · [006 (Motion)](../specs/006-visitor-motion/validation-report.md) · [015 (Park Map)](../specs/015-park-map/validation-report.md) · [Hiệu năng & SLO](operations/performance-report-2026-12-08.md) |
 
 ---
@@ -24,7 +24,7 @@ Hệ thống áp dụng chiến lược kiểm thử đa tầng bám sát đặc
 
 ## 2. Kết quả Kiểm thử Tự động (Automated Test Results)
 
-### 2.1 Cổng CI & E2E chạy trên commit mới nhất (`main @ 33e2def`, 20/12/2026)
+### 2.1 Cổng CI & E2E chạy trên commit mới nhất (`main @ e239484`, 20/12/2026)
 
 Môi trường chạy: Windows 11, Node.js `v24.16.0`, npm `11.13.0`, Playwright Chromium `1.64.1`.
 
@@ -33,9 +33,10 @@ Môi trường chạy: Windows 11, Node.js `v24.16.0`, npm `11.13.0`, Playwright
 | **Typecheck** | `npm run typecheck` | **PASS** (`exit 0`) | 0 lỗi kiểu trên toàn bộ `src/` và `e2e/` |
 | **Design Token Lint** | `npm run lint` | **PASS** (`exit 0`) | **886 / 886** kiểm tra CSS/token đạt |
 | **Unit & Component** | `npm run test` (Vitest) | **PASS** (`exit 0`) | **214 file pass** (1 file skip), **2.910 tests pass** \| 133 skipped* |
-| **Production Build** | `npm run build` (Vite PWA) | **PASS** (`exit 0`) | Bundle sạch, Service Worker `generateSW` precache **130 mục (5.883,95 KiB)** |
-| **E2E (Full 5 projects)** | `npx playwright test --workers=2` | **210/211 PASS** | 210 pass, 46 skipped*, 1 ca chập chờn do tải song song (`US-MAP-01.6`) |
+| **Production Build** | `npm run build` (Vite PWA) | **PASS** (`exit 0`) | Bundle sạch, Service Worker `generateSW` precache **130 mục (5.883,96 KiB)** |
+| **E2E (Full 5 projects, baseline `33e2def`)** | `npx playwright test --workers=2` | **210/211 PASS** | 210 pass, 46 skipped*, 1 ca chập chờn do tải song song (`US-MAP-01.6`) |
 | **E2E Park Map (chạy riêng)** | `npx playwright test --project=park-map --workers=1` | **PASS** (`exit 0`) | **12 / 12 tests pass** (gồm cả `US-MAP-01.6`) → tổng cộng **211 / 211 E2E active PASS** |
+| **E2E Hồi quy `BUG-028` (sau sửa)** | `npx playwright test e2e/m01/offline-package.spec.ts e2e/m01/motion-critters.spec.ts --project=m01 --workers=1` | **PASS** (`exit 0`) | **12 / 12 tests pass** (xác nhận dialog xóa gói giữ `position: fixed` phủ kín viewport, không đẩy UI và vẫn giữ `position: relative` trên `ForestCritters`) |
 
 *\*Ghi chú về các ca `skipped`:* 133 ca trong Vitest (`supabaseAdminApi.contract.local.test.ts`) và 46 ca trong Playwright (`*.local.spec.ts`) là nhóm test tích hợp yêu cầu biến cờ `M03_LOCAL_STACK=1` / `PW_LOCAL_STACK=1` nối vào container Docker Supabase local; nhóm này được chạy riêng trong job `local-stack` của GitHub Actions CI ([.github/workflows/ci.yml](../.github/workflows/ci.yml)) và đợt kiểm định backend dưới đây.
 
@@ -62,24 +63,24 @@ Toàn bộ kịch bản kiểm thử ánh xạ tới Acceptance Criteria (`FR-*`
 
 | Module / Hạng mục | Tổng số TC | Lần 1: PASS | Lần 1: FAIL (Có Bug) | Tỷ lệ Pass Lần 1 | Lần 2 (Retest): PASS | Lần 2: FAIL | Tỷ lệ Pass Lần 2 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **M01 — Route Planning & Preparation** | 11 | 5 | 6 | 45,5% | **11** | 0 | **100,0%** |
+| **M01 — Route Planning & Preparation** | 12 | 5 | 7 | 41,7% | **12** | 0 | **100,0%** |
 | **M02 — Field Quest Experience** | 14 | 6 | 8 | 42,9% | **14** | 0 | **100,0%** |
 | **M03 — Operations & Content Administration** | 13 | 7 | 6 | 53,8% | **13** | 0 | **100,0%** |
 | **AI Integration — Dịch theo yêu cầu (M03)** | 3 | 3 | 0 | 100,0% | **3** | 0 | **100,0%** |
 | **Mascot Mila, Chuyển động & Âm thanh** | 7 | 4 | 3 | 57,1% | **7** | 0 | **100,0%** |
 | **Park Map — Bản đồ VQG Cúc Phương** | 8 | 4 | 4 | 50,0% | **8** | 0 | **100,0%** |
 | **PWA Offline, Hiệu năng & Vận hành Cloud** | 4 | 1 | 3 | 25,0% | **4** | 0 | **100,0%** |
-| **TỔNG CỘNG TOÀN HỆ THỐNG** | **60** | **30** | **30** | **50,0%** | **60** | **0** | **100,0%** |
+| **TỔNG CỘNG TOÀN HỆ THỐNG** | **61** | **30** | **31** | **49,2%** | **61** | **0** | **100,0%** |
 
-### 3.2 Thống kê 27 Bug thực tế đã phát hiện, khắc phục & đóng (Closed)
+### 3.2 Thống kê 28 Bug thực tế đã phát hiện, khắc phục & đóng (Closed)
 
 | Mức độ (Severity) | Số lượng | Đã sửa & Retest PASS | Tồn đọng | Các lỗi điển hình đã xử lý (chi tiết xem Sheet `3_Nhat_Ky_Bug_Fix`) |
 |---|---:|---:|---:|---|
 | **Critical** | 1 | **1** | 0 | `BUG-003` (`405abfc`): Biến `VITE_QR_PUBLIC_BASE_URL` trên Vercel dính ký tự Tab trắng có nguy cơ làm hỏng link in trên tem QR thật. |
 | **High** | 4 | **4** | 0 | `BUG-002` (`bcdf3e0`): `setState` sau unmount ở `/q/{id}` & `/trip`; `BUG-004` (`159d465`): `supabase-js` xóa `#access_token` trước khi trang khôi phục mật khẩu lazy mount; `BUG-013` (`ed330a3`): hiện 2 thông báo mâu thuẫn & 2 hình Mila khi quét QR lúc mất mạng chưa tải gói; `BUG-024` (`428ca59`): mất placeholder `{fontstack}/{range}` làm bản đồ offline không nạp được chữ tiếng Việt. |
-| **Medium** | 13 | **13** | 0 | `BUG-005` (`ef4f344`): mất xuống dòng bài giới thiệu QR trên điện thoại; `BUG-008` (`7518e17`, `eb34292`): vỡ cột bảng Nhật ký hệ thống & lệch dòng trường song ngữ M03; `BUG-009` (`4473920`, `a4a6abf`): Mila nói đè khi phát 2 tệp audio & mất Mila khi bấm Back nhanh; `BUG-010` (`195acb0`): trượt ngang trang trên màn hẹp; `BUG-012` (`244dc5a`): thiếu nút VI/EN trên lớp phủ máy quét; `BUG-014` (`8258bc0`): nút "Thử lại" khi bị chặn camera; `BUG-016` (`ddeacf3`): khó đọc chữ và thiếu ảnh điểm dừng ở màn Kết thúc chuyến; `BUG-019` (`a34bb53`): loại trừ bắt buộc nhãn Hướng dẫn viên; `BUG-021` (`eeaf8ad`): lộ 19 biến `VITE_VERCEL_*` trong bundle; `BUG-025` (`c2f59dd`): pin bản đồ bị bottom sheet che khuất; `BUG-026` (`2f8a8e8`): trải nghiệm GPS ngoài Vườn & hướng dẫn mở quyền iOS/Android. |
+| **Medium** | 14 | **14** | 0 | `BUG-005` (`ef4f344`): mất xuống dòng bài giới thiệu QR trên điện thoại; `BUG-008` (`7518e17`, `eb34292`): vỡ cột bảng Nhật ký hệ thống & lệch dòng trường song ngữ M03; `BUG-009` (`4473920`, `a4a6abf`): Mila nói đè khi phát 2 tệp audio & mất Mila khi bấm Back nhanh; `BUG-010` (`195acb0`): trượt ngang trang trên màn hẹp; `BUG-012` (`244dc5a`): thiếu nút VI/EN trên lớp phủ máy quét; `BUG-014` (`8258bc0`): nút "Thử lại" khi bị chặn camera; `BUG-016` (`ddeacf3`): khó đọc chữ và thiếu ảnh điểm dừng ở màn Kết thúc chuyến; `BUG-019` (`a34bb53`): loại trừ bắt buộc nhãn Hướng dẫn viên; `BUG-021` (`eeaf8ad`): lộ 19 biến `VITE_VERCEL_*` trong bundle; `BUG-025` (`c2f59dd`): pin bản đồ bị bottom sheet che khuất; `BUG-026` (`2f8a8e8`): trải nghiệm GPS ngoài Vườn & hướng dẫn mở quyền iOS/Android; `BUG-028` (`e239484`): hộp thoại xác nhận xóa gói tải trước ở màn Cài đặt bị ghi đè `position: relative`, tụt xuống dưới thẻ tuyến và đẩy UI xuống. |
 | **Low (UX)** | 9 | **9** | 0 | `BUG-006` (`6ee6095`) & `BUG-007` (`7932d39`): rớt dòng thẻ tuyến ở 375 px và nút Download tiếng Anh ở 393 px; `BUG-011` (`PR #86`), `BUG-015` (`2b6b6da`), `BUG-017` (`c4df539`), `BUG-018` (`814b011`), `BUG-022` (`7757207`), `BUG-023` (`eb0f78e`), `BUG-027` (`b8137e9`). |
-| **Tổng cộng** | **27** | **27** | **0** | **100% lỗi đã được sửa và khóa bằng unit/E2E test hồi quy.** |
+| **Tổng cộng** | **28** | **28** | **0** | **100% lỗi đã được sửa và khóa bằng unit/E2E test hồi quy.** |
 
 ---
 
@@ -90,7 +91,7 @@ Phần này tổng hợp ngắn gọn kết quả kiểm thử thủ công thự
 - **Thiết bị & trình duyệt đã kiểm thử trên Production (<https://cuc-phuong-innovation.vercel.app/>):**
   - Điện thoại iPhone (iOS Safari, khung nhìn hẹp 375 px – 393 px) và điện thoại Android (Chrome, khung nhìn 360 px – 412 px) qua cả kết nối 4G/Wi-Fi lẫn **Chế độ máy bay (Airplane Mode — 100% Offline)**.
   - Máy tính Desktop Chrome cho toàn bộ quy trình biên tập, dịch AI, xem lại & xuất bản, in tem QR, đóng/mở khẩn cấp, báo cáo và nhật ký M03.
-- **Kết quả theo hành trình thực tế sau vòng Retest (Lần 2 — 60/60 PASS):**
+- **Kết quả theo hành trình thực tế sau vòng Retest (Lần 2 — 61/61 PASS):**
   - **Trước chuyến đi (M01):** Hiển thị cân đối không cuộn ngang từ 320–412 px; lọc gợi ý & tìm kiếm tuyến mượt; tải gói offline hoàn tất và cho phép bắt đầu chuyến ngay cả khi đang bật Chế độ máy bay.
   - **Thực địa & Khách tự do (M02 + Mila + Âm thanh):** Quét tem QR thật bằng máy quét trong app (online & offline) và bằng camera gốc của điện thoại (`/q/{id}`); xử lý rõ ràng khi người dùng từ chối quyền camera hoặc mất sóng chưa tải gói; âm lượng nhạc nền (0.67) và tiếng phản hồi Web Audio vừa vặn trên loa điện thoại; tự đồng bộ phiên ẩn danh ngay khi có mạng lại.
   - **Bản đồ VQG Cúc Phương (Park Map v1.6):** Nạp bản đồ Hybrid toàn Việt Nam khi online và tự chuyển sang `cuc-phuong.pmtiles` đầy đủ dấu tiếng Việt khi offline (0 request ra ngoài); chọn điểm dừng không bị bottom sheet che pin; định vị GPS cục bộ có hộp thoại Mila hỏi lần đầu và hướng dẫn bật lại quyền theo đúng iOS Safari / Android.
