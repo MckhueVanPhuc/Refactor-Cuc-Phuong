@@ -24,7 +24,7 @@ Hệ thống áp dụng chiến lược kiểm thử đa tầng bám sát đặc
 
 ## 2. Kết quả Kiểm thử Tự động (Automated Test Results)
 
-### 2.1 Cổng CI & E2E chạy trên commit mới nhất (`main @ e239484`, 20/12/2026)
+### 2.1 Cổng CI & E2E kiểm chứng tại commit `e239484` (20/12/2026)
 
 Môi trường chạy: Windows 11, Node.js `v24.16.0`, npm `11.13.0`, Playwright Chromium `1.64.1`.
 
