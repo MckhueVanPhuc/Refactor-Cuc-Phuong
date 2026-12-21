@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 // Logo WebP đúng cỡ thanh app (CHG-PERF-2026-12-08-01)
 import logoUrl from '../../../../assets/icons/logo-emblem-header.webp';
 import { emitMascotEvent } from '../../../shared/mascot/index';
+import { useAutoHideHeader } from '../../../shared/ui/useAutoHideHeader';
 import { useM02DisplayLanguage, useM02Messages } from '../i18n/useM02Messages';
 import { LanguageControl } from '../m01Port';
 import { useAutoEndNotice } from '../session/autoEnd';
@@ -42,6 +43,7 @@ export function FieldLayout({ surface, title, children }: { surface: FieldSurfac
   // Chuyến trước vừa tự kết thúc (BR-M02-022): thông báo một lần trên màn M02 đang mở
   const autoEnded = useAutoEndNotice();
   const [noticeSlot, setNoticeSlot] = useState<HTMLElement | null>(null);
+  const header = useAutoHideHeader(surface);
 
   // Mila im lặng khi có thông báo tự kết thúc chuyến trước (MAS-B-035; specs/005 T030). Chỉ phát tín hiệu.
   useEffect(() => {
@@ -57,7 +59,11 @@ export function FieldLayout({ surface, title, children }: { surface: FieldSurfac
 
   return (
     <div className={`${styles.shell} ${SURFACE_CLASS[surface] ?? ''}`} data-surface={surface}>
-      <header className={styles.appBar}>
+      <header
+        className={styles.appBar}
+        data-hidden={header.hidden ? 'true' : undefined}
+        data-scrolled={header.scrolled ? 'true' : undefined}
+      >
         <div className={styles.brand}>
           {/* Nội dung một mã QR và màn kết quả: logo vườn trên thanh app deep như M01; chỉ trang trí, không phải liên kết */}
           {BRANDED.has(surface) && <img className={styles.logo} src={logoUrl} alt="" width={140} height={120} />}
