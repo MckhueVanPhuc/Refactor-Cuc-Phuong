@@ -3,7 +3,7 @@
 | Thuộc tính | Giá trị |
 |---|---|
 | **Dự án** | Cúc Phương Quest (`Refactor-Cuc-Phuong`) |
-| **Phiên bản mã kiểm chứng** | `main` @ `e239484` (20/12/2026) · Hồi quy `BUG-029` tại `7a7bcc4` / PR `#128` (21/12/2026) |
+| **Phiên bản mã kiểm chứng** | `7a7bcc4` (PR `#128` — đóng `BUG-029`, 21/12/2026) |
 | **Môi trường Production** | <https://cuc-phuong-innovation.vercel.app/> (Single Vercel Project + Single Supabase Cloud Project) |
 | **Bảng kịch bản AC & Nhật ký Bug (Excel)** | [test-cases-and-bug-log.xlsx](test-cases-and-bug-log.xlsx) *(61 kịch bản AC · 2 vòng test · 29 bug thực tế & commit sửa lỗi)* |
 | **Báo cáo chi tiết từng gói Spec-Kit** | [001 (M01)](../specs/001-m01-route-planning-preparation/validation-report.md) · [002 (M02)](../specs/002-m02-field-quest-experience/validation-report.md) · [003 (M03)](../specs/003-m03-operations-content-administration/validation-report.md) · [004 (AI)](../specs/004-ai-translation/validation-report.md) · [005 (Mascot)](../specs/005-visitor-mascot/validation-report.md) · [006 (Motion)](../specs/006-visitor-motion/validation-report.md) · [015 (Park Map)](../specs/015-park-map/validation-report.md) · [Hiệu năng & SLO](operations/performance-report-2026-12-08.md) |
@@ -24,20 +24,20 @@ Hệ thống áp dụng chiến lược kiểm thử đa tầng bám sát đặc
 
 ## 2. Kết quả Kiểm thử Tự động (Automated Test Results)
 
-### 2.1 Cổng CI & E2E kiểm chứng tại commit `e239484` (20/12/2026) và hồi quy `BUG-029` (`7a7bcc4`, 21/12/2026)
+### 2.1 Cổng CI & E2E kiểm chứng tại commit `7a7bcc4` (21/12/2026)
 
 Môi trường chạy: Windows 11, Node.js `v24.16.0`, npm `11.13.0`, Playwright Chromium `1.64.1`.
 
 | Cổng kiểm tra | Lệnh thực thi | Kết quả | Chi tiết số lượng |
 |---|---|---|---|
 | **Typecheck** | `npm run typecheck` | **PASS** (`exit 0`) | 0 lỗi kiểu trên toàn bộ `src/` và `e2e/` |
-| **Design Token Lint** | `npm run lint` | **PASS** (`exit 0`) | **886 / 886** kiểm tra CSS/token đạt |
-| **Unit & Component** | `npm run test` (Vitest) | **PASS** (`exit 0`) | **214 file pass** (1 file skip), **2.910 tests pass** \| 133 skipped* |
-| **Production Build** | `npm run build` (Vite PWA) | **PASS** (`exit 0`) | Bundle sạch, Service Worker `generateSW` precache **130 mục (5.883,96 KiB)** |
+| **Design Token Lint** | `npm run lint` | **PASS** (`exit 0`) | **888 / 888** kiểm tra CSS/token đạt |
+| **Unit & Component** | `npm run test` (Vitest) | **PASS** (`exit 0`) | **215 file pass** (1 file skip), **2.915 tests pass** \| 133 skipped* |
+| **Production Build** | `npm run build` (Vite PWA) | **PASS** (`exit 0`) | Bundle sạch, Service Worker `generateSW` precache **130 mục (5.885,75 KiB)** |
 | **E2E (Full 5 projects, baseline `33e2def`)** | `npx playwright test --workers=2` | **210/211 PASS** | 210 pass, 46 skipped*, 1 ca chập chờn do tải song song (`US-MAP-01.6`) |
 | **E2E Park Map (chạy riêng)** | `npx playwright test --project=park-map --workers=1` | **PASS** (`exit 0`) | **12 / 12 tests pass** (gồm cả `US-MAP-01.6`) → tổng cộng **211 / 211 E2E active PASS** |
-| **E2E Hồi quy `BUG-028` (sau sửa)** | `npx playwright test e2e/m01/offline-package.spec.ts e2e/m01/motion-critters.spec.ts --project=m01 --workers=1` | **PASS** (`exit 0`) | **12 / 12 tests pass** (xác nhận dialog xóa gói giữ `position: fixed` phủ kín viewport, không đẩy UI và vẫn giữ `position: relative` trên `ForestCritters`) |
-| **CI & E2E Hồi quy `BUG-029` (`7a7bcc4`, 21/12)** | `npm run ci` + `npx playwright test e2e/m01/no-horizontal-scroll.spec.ts e2e/m02/end.spec.ts e2e/m02/mascot-layout.spec.ts e2e/m01/mascot-motion.spec.ts --workers=2` | **PASS** (`exit 0`) | **888 / 888** token lint, toàn bộ Vitest (kèm `useAutoHideHeader.test.tsx`), `vite build` (130 mục precache, 5.885,75 KiB) và **19 / 19 E2E pass** (xác nhận màn kết thúc 360 px tên tuyến dài không tràn ngang và thanh header M01/M02 tự ẩn/hiện khi cuộn) |
+| **E2E Hồi quy `BUG-028` (`e239484`)** | `npx playwright test e2e/m01/offline-package.spec.ts e2e/m01/motion-critters.spec.ts --project=m01 --workers=1` | **PASS** (`exit 0`) | **12 / 12 tests pass** (xác nhận dialog xóa gói giữ `position: fixed` phủ kín viewport, không đẩy UI và vẫn giữ `position: relative` trên `ForestCritters`) |
+| **E2E Hồi quy `BUG-029` (`7a7bcc4`)** | `npx playwright test e2e/m01/no-horizontal-scroll.spec.ts e2e/m02/end.spec.ts e2e/m02/mascot-layout.spec.ts e2e/m01/mascot-motion.spec.ts --workers=2` | **PASS** (`exit 0`) | **19 / 19 tests pass** (xác nhận màn kết thúc 360 px tên tuyến dài không tràn ngang và thanh header M01/M02 tự ẩn/hiện khi cuộn) |
 
 *\*Ghi chú về các ca `skipped`:* 133 ca trong Vitest (`supabaseAdminApi.contract.local.test.ts`) và 46 ca trong Playwright (`*.local.spec.ts`) là nhóm test tích hợp yêu cầu biến cờ `M03_LOCAL_STACK=1` / `PW_LOCAL_STACK=1` nối vào container Docker Supabase local; nhóm này được chạy riêng trong job `local-stack` của GitHub Actions CI ([.github/workflows/ci.yml](../.github/workflows/ci.yml)) và đợt kiểm định backend dưới đây.
 
