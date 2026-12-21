@@ -27,11 +27,18 @@
 }
 
 .title {
-  font-size: var(--font-size-page-heading-mobile);
+  font-size: var(--font-size-section-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+  text-align: justify;
+  text-align-last: left;
+  text-wrap: pretty;
 }
 
 .body {
   font-size: var(--font-size-body);
+  text-align: justify;
+  text-align-last: left;
 }
 
 .actions {
