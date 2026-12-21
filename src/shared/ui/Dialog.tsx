@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { holdMapHidden } from '../map/index';
 import { holdMascotSignal } from '../mascot/events';
 import { Button } from './Button';
@@ -79,7 +80,8 @@ export function Dialog({
     }
   }
 
-  return (
+  // Portal ra body: cha có `position`/transform riêng (vd. `.page > *` của Cài đặt) không kéo hộp thoại khỏi giữa màn
+  return createPortal(
     <div className={styles.backdrop}>
       <div
         ref={panelRef}
@@ -107,6 +109,7 @@ export function Dialog({
           </Button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
