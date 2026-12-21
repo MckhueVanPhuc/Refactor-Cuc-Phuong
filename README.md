@@ -5,6 +5,7 @@
 - **Live Production (Vercel):** <https://cuc-phuong-innovation.vercel.app/>
 - **Trang quản trị M03:** <https://cuc-phuong-innovation.vercel.app/admin/login>
 - **Hướng dẫn sử dụng:** [Hướng dẫn sử dụng Cúc Phương Quest (PDF)](Hướng%20dẫn%20sử%20dụng%20Cúc%20Phương%20Quest.pdf)
+- **Khảo sát & Khai thác yêu cầu (Requirement Elicitation):** [Requirement Elicitation (PDF)](Requirement%20Elicitation.pdf)
 - **Báo cáo kiểm thử & Nhật ký Bug:** [Test Report](docs/test-report.md) · [Kịch bản AC & Bug Log (Excel)](docs/test-cases-and-bug-log.xlsx)
 - **Ma trận truy vết Spec → Code → Test:** [Traceability Matrix](docs/traceability-matrix.md)
 - **Nhật ký sử dụng AI & Human Review:** [AI Usage Log](docs/ai-usage-log.md)

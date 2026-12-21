@@ -8,6 +8,7 @@ Spec M01, M02, M03, Spec AI Integration, Spec Mascot và Spec Park Map là behav
 
 ## 1. Product Baseline (Canonical Specifications)
 
+- [Requirement Elicitation (PDF)](../Requirement%20Elicitation.pdf)
 - [MVP Scope](../MVP-Scope.md)
 - [Spec M01 — Route Planning & Preparation](spec/spec-M01.md)
 - [Spec M02 — Field Quest Experience](spec/spec-M02.md)
