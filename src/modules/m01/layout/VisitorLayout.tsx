@@ -3,10 +3,11 @@
 // nguồn, research R-13).
 import { createContext, useContext, useEffect, useState, ViewTransition, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, Outlet, useMatch } from 'react-router';
+import { Link, Outlet, useLocation, useMatch } from 'react-router';
 // Logo WebP đúng cỡ thanh app (CHG-PERF-2026-12-08-01)
 import logoUrl from '../../../../assets/icons/logo-emblem-header.webp';
 import { PATHS } from '../../../app/paths';
+import { useAutoHideHeader } from '../../../shared/ui/useAutoHideHeader';
 import { useM01Messages } from '../i18n/useM01Messages';
 import { LanguageControl } from '../language/LanguageControl';
 import { useDisplayLanguage } from '../language/useLanguagePreference';
@@ -25,6 +26,8 @@ export function SourceNotice({ children }: { children: ReactNode }) {
 export function VisitorLayout() {
   const messages = useM01Messages();
   const language = useDisplayLanguage();
+  const { pathname } = useLocation();
+  const header = useAutoHideHeader(pathname);
   const [noticeSlot, setNoticeSlot] = useState<HTMLElement | null>(null);
   // Chi tiết tuyến và Gợi ý tuyến đặt trên ảnh rừng: thanh app trong suốt, nội dung là lớp kính tối (mockup Route
   // details, Recommendation); mỗi màn một ảnh
@@ -43,7 +46,11 @@ export function VisitorLayout() {
 
   return (
     <div className={shellClass} data-surface={immersive ? 'forest' : 'paper'}>
-      <header className={styles.appBar}>
+      <header
+        className={styles.appBar}
+        data-hidden={header.hidden ? 'true' : undefined}
+        data-scrolled={header.scrolled ? 'true' : undefined}
+      >
         <Link className={styles.brand} to={PATHS.catalog}>
           <img className={styles.logo} src={logoUrl} alt={messages.nav.catalog} width={140} height={120} />
           {/* Tên sản phẩm là tên riêng, giống nhau ở VI và EN (như thanh app M03). Dấu cách để tên truy cập của

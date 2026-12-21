@@ -26,7 +26,7 @@ for (const width of [320, 390]) {
   });
 }
 
-test('thanh trên cùng vẫn dính khi cuộn dọc (overflow-x: clip không tạo khung cuộn)', async ({ page }) => {
+test('thanh trên cùng tự ẩn khi cuộn xuống và hiện dính lại khi cuộn lên (overflow-x: clip không phá position: sticky)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 600 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Tiếng Việt' }).click();
@@ -41,5 +41,12 @@ test('thanh trên cùng vẫn dính khi cuộn dọc (overflow-x: clip không t�
   await page.mouse.move(100, 300);
   await page.mouse.wheel(0, 1500);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(500);
-  expect(await header.evaluate((element) => Math.round(element.getBoundingClientRect().top))).toBe(0);
+  await expect(header).toHaveAttribute('data-hidden', 'true');
+  await expect.poll(() => header.evaluate((element) => element.getBoundingClientRect().top)).toBeLessThan(0);
+
+  // Lướt lên nhẹ ở giữa trang → thanh header trượt hiện lại dính ở mép trên (top === 0)
+  await page.mouse.wheel(0, -120);
+  await expect(header).not.toHaveAttribute('data-hidden', 'true');
+  await expect.poll(() => header.evaluate((element) => Math.round(element.getBoundingClientRect().top))).toBe(0);
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
 });

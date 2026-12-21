@@ -1,7 +1,8 @@
 // Quickstart M02 V16–V19 (tasks T068): câu hỏi cuối chuyến, Kết thúc / Đi tiếp, thay phiên (và lỗi), tự đóng sau
 // hơn 24 giờ. Mã đi qua `window.__cpqTestHooks.m02.scan`; giờ thiết bị điều khiển bằng `page.clock` cho V19.
 import { expect, test, type Page } from '@playwright/test';
-import { contextV3 } from '../../src/modules/m02/api/fake/fixtures';
+import { contextV3, readyPackage } from '../../src/modules/m02/api/fake/fixtures';
+import { en } from '../../src/modules/m02/i18n/en';
 import { vi } from '../../src/modules/m02/i18n/vi';
 import { callM01Hook, dumpStores, seedValidContext } from './helpers';
 import { mockIntakeUnavailable, mockLookup, mockStorage } from './network';
@@ -152,4 +153,63 @@ test.describe('V19 — giờ thiết bị +24 h rồi đưa trang hiện lại',
       expect(items).toEqual([expect.objectContaining({ syncStatus: 'PENDING' })]);
     });
   }
+});
+
+test('màn kết thúc chuyến 360 px: tên tuyến dài không tràn vỡ cột và header tự ẩn/hiện khi cuộn', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.addInitScript(() => Object.defineProperty(navigator, 'language', { get: () => 'en-US' }));
+  await mockLookup(page);
+  await mockStorage(page);
+  await mockIntakeUnavailable(page);
+  await page.goto('/');
+  await seedValidContext(page);
+  const pkg = readyPackage();
+  pkg.routeEssentials = {
+    ...pkg.routeEssentials,
+    name: {
+      vi: 'Theo dấu người tiền sử',
+      en: 'In the Footsteps of the Ancients',
+    },
+  };
+  await callM01Hook(page, 'seedPackage', pkg);
+  await page.goto('/trip');
+  await page.getByRole('button', { name: en.trip.finish }).click();
+  await (await promptButton(page, en.endPrompt.end)).click();
+  await expect(page).toHaveURL(/\/trip\/end$/);
+
+  const summary = page.locator('[data-end-summary]');
+  const title = summary.getByText('In the Footsteps of the Ancients');
+  await expect(title).toBeVisible();
+
+  // Toàn bộ thẻ tóm tắt, danh sách điểm và tên tuyến nằm gọn trong viewport 360 px
+  const metrics = await page.evaluate(() => {
+    const sum = document.querySelector('[data-end-summary]') as HTMLElement;
+    const stopRects = [...document.querySelectorAll('ol > li')].map((el) => el.getBoundingClientRect().right);
+    const titleEl = [...sum.querySelectorAll('p')].find((p) => p.textContent?.includes('In the Footsteps')) as HTMLElement;
+    return {
+      vw: window.innerWidth,
+      summaryRight: Math.ceil(sum.getBoundingClientRect().right),
+      maxStopRight: Math.ceil(Math.max(...stopRects)),
+      titleScrollW: titleEl.scrollWidth,
+      titleClientW: titleEl.clientWidth,
+    };
+  });
+  expect(metrics.summaryRight).toBeLessThanOrEqual(metrics.vw);
+  expect(metrics.maxStopRight).toBeLessThanOrEqual(metrics.vw);
+  expect(metrics.titleScrollW).toBeLessThanOrEqual(metrics.titleClientW + 1);
+
+  // Header tự ẩn khi cuộn xuống và hiện lại dính ở top khi cuộn lên
+  const header = page.locator('header').first();
+  await page.evaluate(() => {
+    const filler = document.createElement('div');
+    filler.style.height = '1800px';
+    document.querySelector('main')?.append(filler);
+  });
+  await page.mouse.move(100, 300);
+  await page.mouse.wheel(0, 600);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+  await expect(header).toHaveAttribute('data-hidden', 'true');
+  await page.mouse.wheel(0, -120);
+  await expect(header).not.toHaveAttribute('data-hidden', 'true');
+  await expect.poll(() => header.evaluate((element) => Math.round(element.getBoundingClientRect().top))).toBe(0);
 });

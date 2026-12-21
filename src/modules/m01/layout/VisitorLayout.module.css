@@ -30,6 +30,14 @@
   padding: var(--space-2) var(--space-5);
   color: var(--color-paper);
   background: var(--color-m01-deep);
+  transition:
+    transform var(--duration-expand) var(--ease-standard),
+    background-color var(--duration-expand) var(--ease-standard);
+}
+
+.appBar[data-hidden='true']:not(:focus-within) {
+  transform: translateY(-100%);
+  pointer-events: none;
 }
 
 .brand {
@@ -132,7 +140,11 @@
 }
 
 .immersive .appBar {
-  position: static;
   padding-top: max(var(--space-3), env(safe-area-inset-top));
   background: transparent;
+}
+
+.immersive .appBar[data-scrolled='true'] {
+  background: color-mix(in srgb, var(--color-m01-deep) 92%, transparent);
+  backdrop-filter: blur(var(--space-2));
 }

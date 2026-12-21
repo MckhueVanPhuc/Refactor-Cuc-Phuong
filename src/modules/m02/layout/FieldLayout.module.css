@@ -98,6 +98,14 @@
   padding: var(--space-3) var(--space-5);
   background: var(--m02-bg);
   border-bottom: var(--border-width-thin) solid var(--m02-line);
+  transition:
+    transform var(--duration-expand) var(--ease-standard),
+    background-color var(--duration-expand) var(--ease-standard);
+}
+
+.appBar[data-hidden='true']:not(:focus-within) {
+  transform: translateY(-100%);
+  pointer-events: none;
 }
 
 /* Reader: header trắng trên nền paper như mockup SCR-M02-004 */
@@ -131,12 +139,16 @@
   border-radius: var(--radius-sm);
 }
 
-/* Scanner: header nằm thẳng trên ảnh, không dải nền, không đường kẻ; cuộn theo trang để không che danh sách */
+/* Scanner: ở đầu trang header trong suốt trên ảnh; lướt xuống tự ẩn, lướt lên hiện lại với lớp kính mờ */
 .scanner .appBar {
-  position: static;
   padding-top: max(var(--space-5), env(safe-area-inset-top));
   background: transparent;
   border-bottom: 0;
+}
+
+.scanner .appBar[data-scrolled='true'] {
+  background: color-mix(in srgb, var(--color-m02-scanner-bg) 90%, transparent);
+  backdrop-filter: var(--m02-glass-blur);
 }
 
 .title {
