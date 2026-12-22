@@ -34,10 +34,8 @@ Môi trường chạy: Windows 11, Node.js `v24.16.0`, npm `11.13.0`, Playwright
 | **Design Token Lint** | `npm run lint` | **PASS** (`exit 0`) | **888 / 888** kiểm tra CSS/token đạt |
 | **Unit & Component** | `npm run test` (Vitest) | **PASS** (`exit 0`) | **215 file pass** (1 file skip), **2.915 tests pass** \| 133 skipped* |
 | **Production Build** | `npm run build` (Vite PWA) | **PASS** (`exit 0`) | Bundle sạch, Service Worker `generateSW` precache **130 mục (5.885,75 KiB)** |
-| **E2E (Full 5 projects, baseline `33e2def`)** | `npx playwright test --workers=2` | **210/211 PASS** | 210 pass, 46 skipped*, 1 ca chập chờn do tải song song (`US-MAP-01.6`) |
-| **E2E Park Map (chạy riêng)** | `npx playwright test --project=park-map --workers=1` | **PASS** (`exit 0`) | **12 / 12 tests pass** (gồm cả `US-MAP-01.6`) → tổng cộng **211 / 211 E2E active PASS** |
-| **E2E Hồi quy `BUG-028` (`e239484`)** | `npx playwright test e2e/m01/offline-package.spec.ts e2e/m01/motion-critters.spec.ts --project=m01 --workers=1` | **PASS** (`exit 0`) | **12 / 12 tests pass** (xác nhận dialog xóa gói giữ `position: fixed` phủ kín viewport, không đẩy UI và vẫn giữ `position: relative` trên `ForestCritters`) |
-| **E2E Hồi quy `BUG-029` (`7a7bcc4`)** | `npx playwright test e2e/m01/no-horizontal-scroll.spec.ts e2e/m02/end.spec.ts e2e/m02/mascot-layout.spec.ts e2e/m01/mascot-motion.spec.ts --workers=2` | **PASS** (`exit 0`) | **19 / 19 tests pass** (xác nhận màn kết thúc 360 px tên tuyến dài không tràn ngang và thanh header M01/M02 tự ẩn/hiện khi cuộn) |
+| **E2E (Full 5 projects)** | `npx playwright test --workers=2` | **211/212 PASS** | 211 pass (bao gồm đầy đủ các ca hồi quy tới `BUG-029`), 46 skipped*, 1 ca chập chờn do tải song song (`US-MAP-01.6`) |
+| **E2E Park Map (chạy riêng)** | `npx playwright test --project=park-map --workers=1` | **PASS** (`exit 0`) | **12 / 12 tests pass** (gồm cả `US-MAP-01.6`) → tổng cộng **212 / 212 E2E active PASS** |
 
 *\*Ghi chú về các ca `skipped`:* 133 ca trong Vitest (`supabaseAdminApi.contract.local.test.ts`) và 46 ca trong Playwright (`*.local.spec.ts`) là nhóm test tích hợp yêu cầu biến cờ `M03_LOCAL_STACK=1` / `PW_LOCAL_STACK=1` nối vào container Docker Supabase local; nhóm này được chạy riêng trong job `local-stack` của GitHub Actions CI ([.github/workflows/ci.yml](../.github/workflows/ci.yml)) và đợt kiểm định backend dưới đây.
 
