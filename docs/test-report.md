@@ -3,7 +3,7 @@
 | Thuộc tính | Giá trị |
 |---|---|
 | **Dự án** | Cúc Phương Quest (`Refactor-Cuc-Phuong`) |
-| **Phiên bản mã kiểm chứng** | `7a7bcc4` (PR `#128` — đóng `BUG-029`, 21/12/2026) |
+| **Phiên bản mã kiểm chứng** | `844d397` (merge PR `#131` — bong bóng Mila dạng popover, bottom sheet bản đồ, header mới, 22/12/2026); các bug `BUG-001`–`BUG-029` đóng tới `7a7bcc4` (PR `#128`) |
 | **Môi trường Production** | <https://cuc-phuong-innovation.vercel.app/> (Single Vercel Project + Single Supabase Cloud Project) |
 | **Bảng kịch bản AC & Nhật ký Bug (Excel)** | [test-cases-and-bug-log.xlsx](test-cases-and-bug-log.xlsx) *(61 kịch bản AC · 2 vòng test · 29 bug thực tế & commit sửa lỗi)* |
 | **Báo cáo chi tiết từng gói Spec-Kit** | [001 (M01)](../specs/001-m01-route-planning-preparation/validation-report.md) · [002 (M02)](../specs/002-m02-field-quest-experience/validation-report.md) · [003 (M03)](../specs/003-m03-operations-content-administration/validation-report.md) · [004 (AI)](../specs/004-ai-translation/validation-report.md) · [005 (Mascot)](../specs/005-visitor-mascot/validation-report.md) · [006 (Motion)](../specs/006-visitor-motion/validation-report.md) · [015 (Park Map)](../specs/015-park-map/validation-report.md) · [Hiệu năng & SLO](operations/performance-report-2026-12-08.md) |
@@ -24,18 +24,18 @@ Hệ thống áp dụng chiến lược kiểm thử đa tầng bám sát đặc
 
 ## 2. Kết quả Kiểm thử Tự động (Automated Test Results)
 
-### 2.1 Cổng CI & E2E kiểm chứng tại commit `7a7bcc4` (21/12/2026)
+### 2.1 Cổng CI & E2E kiểm chứng tại commit `844d397` (22/12/2026)
 
-Môi trường chạy: Windows 11, Node.js `v24.16.0`, npm `11.13.0`, Playwright Chromium `1.64.1`.
+Môi trường chạy: Windows 11, Node.js `v24.15.0`, npm `11.12.1`, Playwright Chromium `1.64.1`.
 
 | Cổng kiểm tra | Lệnh thực thi | Kết quả | Chi tiết số lượng |
 |---|---|---|---|
 | **Typecheck** | `npm run typecheck` | **PASS** (`exit 0`) | 0 lỗi kiểu trên toàn bộ `src/` và `e2e/` |
 | **Design Token Lint** | `npm run lint` | **PASS** (`exit 0`) | **888 / 888** kiểm tra CSS/token đạt |
-| **Unit & Component** | `npm run test` (Vitest) | **PASS** (`exit 0`) | **215 file pass** (1 file skip), **2.915 tests pass** \| 133 skipped* |
-| **Production Build** | `npm run build` (Vite PWA) | **PASS** (`exit 0`) | Bundle sạch, Service Worker `generateSW` precache **130 mục (5.885,75 KiB)** |
-| **E2E (Full 5 projects)** | `npx playwright test --workers=2` | **211/212 PASS** | 211 pass (bao gồm đầy đủ các ca hồi quy tới `BUG-029`), 46 skipped*, 1 ca chập chờn do tải song song (`US-MAP-01.6`) |
-| **E2E Park Map (chạy riêng)** | `npx playwright test --project=park-map --workers=1` | **PASS** (`exit 0`) | **12 / 12 tests pass** (gồm cả `US-MAP-01.6`) → tổng cộng **212 / 212 E2E active PASS** |
+| **Unit & Component** | `npm run test` (Vitest) | **PASS** (`exit 0`) | **215 file pass** (1 file skip), **2.916 tests pass** \| 133 skipped* |
+| **Production Build** | `npm run build` (Vite PWA) | **PASS** (`exit 0`) | Bundle sạch, Service Worker `generateSW` precache **130 mục (5.905,06 KiB)** |
+| **E2E (Full 5 projects)** | `npx playwright test --workers=2` | **207/212 PASS** lần đầu | 207 pass, 46 skipped*, 5 ca chập chờn do tải song song (`Q32`, `Q22`, `Q4/Q5`, `V26` 429, `OD-MAP-20`); chạy lại `--last-failed --workers=1`: 4/5 pass ngay |
+| **E2E Park Map (chạy riêng)** | `npx playwright test --project=park-map --workers=1` | **PASS** (`exit 0`) | **12 / 12 tests pass** (gồm `OD-MAP-20`) → tổng cộng **212 / 212 E2E active PASS**; CI GitHub [`51097959324`](https://github.com/MckhueVanPhuc/Refactor-Cuc-Phuong/actions/runs/51097959324) trên `844d397`: `verify`, `e2e`, `local-stack` đều xanh |
 
 *\*Ghi chú về các ca `skipped`:* 133 ca trong Vitest (`supabaseAdminApi.contract.local.test.ts`) và 46 ca trong Playwright (`*.local.spec.ts`) là nhóm test tích hợp yêu cầu biến cờ `M03_LOCAL_STACK=1` / `PW_LOCAL_STACK=1` nối vào container Docker Supabase local; nhóm này được chạy riêng trong job `local-stack` của GitHub Actions CI ([.github/workflows/ci.yml](../.github/workflows/ci.yml)) và đợt kiểm định backend dưới đây.
 
