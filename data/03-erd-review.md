@@ -4,6 +4,8 @@
 
 The Mermaid labels are uppercase renderings of the 16 canonical S1 names; underscores only separate words visually and do not introduce aliases or additional entities. Cardinality is written from Entity A to Entity B. Sources: [Entity Dictionary](01-entity-dictionary.md) (S1 V2), [Spec M01](../docs/spec/spec-M01.md) v3.2, [Spec M02](../docs/spec/spec-M02.md) v3.3, [Spec M03](../docs/spec/spec-M03.md) v3.7, [CRUD Matrix](02-crud-matrix.md) (S2 V2).
 
+> **Reconciliation with the built system (2026-12-22):** The ERD still matches the current baseline — Spec M01 v3.8, M02 v3.8, M03 v3.9, AI Integration v1.0, Mascot v1.11, Park Map v1.6 — and the **16 migrations** in `supabase/migrations/`. The nine server tables `app.routes`, `app.checkpoints`, `app.qr_codes`, `app.media`, `app.revisions`, `app.journey_snapshots`, `app.admin_accounts`, `app.audit_records`, `app.session_records` map one-to-one to `ENT-DATA-009`…`017`; the other seven entities live in browser IndexedDB ([traceability-matrix.md](../docs/traceability-matrix.md) §3). Changes after M03 v3.7 (`guideTags`, derived time tags, route search, audio, Mascot, Park Map, AI translation) add attributes or display behaviour only, no new entity or relationship; new attributes are recorded in the [Physical Schema](06-physical-schema.md).
+
 | ID | Entity A | Cardinality | Entity B | Relationship | Source | Status |
 |---|---|---|---|---|---|---|
 | REL-001 | Route | `1 : 0..*` | Checkpoint | V1: Route contains Checkpoints; every Checkpoint belongs to exactly one Route. | M03 §6.4: "A checkpoint belongs to no route"; replaced by REL-022 | RETIRED (V2) |

@@ -141,7 +141,7 @@ Bốn function đi cùng gói `specs/015-park-map/` theo change brief CHG-MAP-20
 | Khuyến khích cài app lên màn hình chính iPhone | M01/M02 | App đã cài trên iOS không nhận link mở từ camera và có dữ liệu riêng. |
 | GPS check-in, geofence, turn-by-turn navigation hoặc thu thập/lưu vị trí GPS | Cross-module | QR là cơ chế check-in duy nhất; không theo dõi, lưu trữ hay gửi vị trí du khách về server. Ngoại lệ duy nhất (CHG-MAP-2026-12-11-01): cho phép hiển thị chấm vị trí GPS cục bộ trên thiết bị ở Bản đồ tham khảo (`spec-Map.md`) khi du khách chủ động bật. |
 | Bắt buộc ghé checkpoint theo thứ tự hoặc đủ 100% để hoàn tất | M02 | Chỉ cần quét điểm dừng có sequence cao nhất rồi xác nhận kết thúc, hoặc phiên tự đóng sau 24 giờ. |
-| Hint chain, hidden message, điểm, huy hiệu hoặc leaderboard | M02 | Không thuộc hành trình MVP. |
+| Hint chain, hidden message, điểm, huy hiệu hoặc leaderboard | M02 | Không thuộc hành trình MVP. Hiệu ứng nổi bật điểm đã quét trên Park Map (`OD-MAP-17`) chỉ là cách hiển thị trạng thái lượt ghé có sẵn, không tạo điểm thưởng, huy hiệu lưu trữ hay bảng xếp hạng. |
 | Visitor account hoặc thu thập PII/device identifier | M02/M03 | Session đồng bộ là ẩn danh. |
 | Cảnh báo real-time hoặc ngắt phiên đang chạy khi route đóng | M03 → M02 | An toàn thực địa được bổ trợ bằng biện pháp ngoài hệ thống. |
 | Offline admin hoặc đồng bộ draft quản trị | M03 | M03 hoạt động online-only. |
