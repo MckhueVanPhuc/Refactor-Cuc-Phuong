@@ -58,6 +58,8 @@ Toàn bộ kịch bản kiểm thử ánh xạ tới Acceptance Criteria (`FR-*`
 
 👉 **[docs/test-cases-and-bug-log.xlsx](test-cases-and-bug-log.xlsx)** *(gồm 3 sheet: `1_Tong_Quan_Kiem_Thu`, `2_Kich_Ban_Test_AC`, `3_Nhat_Ky_Bug_Fix`)*
 
+👉 **Độ phủ từng tiêu chí chấp nhận `SC-*`:** [traceability-matrix.md §4](traceability-matrix.md#4-ma-trận-phủ-tiêu-chí-chấp-nhận-success-criteria--task--test--kết-quả) — **100/100** tiêu chí đang dùng của 6 đặc tả có kiểm thử tự động, truy vết tới task Spec-Kit và kết quả CI.
+
 ### 3.1 Tổng hợp kết quả 2 vòng kiểm thử theo Module
 
 | Module / Hạng mục | Tổng số TC | Lần 1: PASS | Lần 1: FAIL (Có Bug) | Tỷ lệ Pass Lần 1 | Lần 2 (Retest): PASS | Lần 2: FAIL | Tỷ lệ Pass Lần 2 |
@@ -197,7 +199,7 @@ Phần này tổng hợp ngắn gọn kết quả kiểm thử thủ công thự
   - Nâng cấp màn Chuyến đi (`SCR-M02-001`): bổ sung thẻ tên tuyến đang đi, thanh tiến trình chia đoạn và nhãn *"Tiếp theo"* cho điểm cần tìm (`BUG-011`, PR `#86`).
   - Xây dựng trọn gói **Park Map** ([spec-Map.md](spec/spec-Map.md) v1.0 → v1.6, Change Brief [CHG-MAP-2026-12-11-01](../specs/015-park-map/change-brief-CHG-MAP-2026-12-11-01.md), gói [015-park-map](../specs/015-park-map/), PR `#120–#126`):
     - Hiển thị **15 điểm dừng** theo tọa độ thực tế do nhóm đối chiếu `checkpointId`, có pin ảnh và tên VI/EN, xem được **100% offline** bằng `cuc-phuong.pmtiles` (`TC-MAP-04`).
-    - Điểm vừa quét QR được làm nổi bật trên bản đồ (kèm mở khóa gamification), giúp du khách biết vị trí hiện tại ngay cả khi không bật GPS (`TC-MAP-06`).
+    - Điểm vừa quét QR được làm nổi bật trên bản đồ (kèm hiệu ứng mở khóa điểm), giúp du khách biết vị trí hiện tại ngay cả khi không bật GPS (`TC-MAP-06`).
     - GPS hoàn toàn là tùy chọn cục bộ trên thiết bị, không lưu và không gửi tọa độ ra máy chủ (`TC-MAP-07`, `TC-MAP-08`, khóa bằng `noDataEffect.test.ts`).
   - Đóng toàn bộ các lỗi thực địa phát sinh qua 5 vòng thử điện thoại: `BUG-023` (`eb0f78e` xóa viền trắng & gọn nhãn), `BUG-024` (`428ca59` khôi phục dấu tiếng Việt offline), `BUG-025` (`c2f59dd` chống bottom sheet che pin), `BUG-026` (`2f8a8e8` bản đồ Hybrid OpenFreeMap toàn Việt Nam khi online + popup Mila hỏi GPS lần đầu + hướng dẫn bật quyền iOS/Android).
 - **Kết quả kiểm chứng:** Nhóm Park Map đạt **8/8 TC PASS**.

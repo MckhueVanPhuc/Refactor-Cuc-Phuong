@@ -1,5 +1,7 @@
 # Conceptual ERD Preview
 
+16 canonical entities, reconciled with the current spec baseline and the 16 migrations on 2026-12-22 — see [ERD Review](03-erd-review.md) §1.
+
 ```mermaid
 erDiagram
     ROUTE }o--o{ CHECKPOINT : lists
