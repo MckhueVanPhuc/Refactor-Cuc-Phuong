@@ -3,24 +3,24 @@
 | Thuộc tính | Giá trị |
 |---|---|
 | **Dự án** | Cúc Phương Quest (`Refactor-Cuc-Phuong`) |
-| **Giai đoạn ghi nhận** | 26/10/2026 – 22/12/2026 (toàn bộ vòng đời từ `Initial commit c22954b` tới `main @ 0d9f729`) |
-| **Quy mô lịch sử Git** | **382 commit** trên `main` (**254** commit nội dung `--no-merges` + **128** merge commit, gồm **111 PR merge** `#1`–`#129` và **17** branch-sync merge; **137** mốc đầu-nhánh trên `main`) |
+| **Giai đoạn ghi nhận** | 26/10/2026 – 22/12/2026 (toàn bộ vòng đời từ `Initial commit c22954b` tới merge PR `#130` trên `main`) |
+| **Quy mô lịch sử Git** | **386 commit** trên `main` (**257** commit nội dung `--no-merges` + **129** merge commit, gồm **112 PR merge** `#1`–`#130` và **17** branch-sync merge; **138** mốc đầu-nhánh trên `main`) |
 | **Quy tắc điều phối AI** | [AGENTS.md](../AGENTS.md) · [CLAUDE.md](../CLAUDE.md) · [Constitution v2.3.0](../.specify/memory/constitution.md) · [M03 Runbook v2](../M03_Documentation_Refactor_Runbook_v2.md) |
 | **Chuỗi Spec-Kit & Change Brief** | [specs/001](../specs/001-m01-route-planning-preparation/) – [015](../specs/015-park-map/) (**7** gói Spec-Kit đầy đủ + **8** gói thay đổi gọn) · **25 Change Brief (`CHG-*`)** |
 
-Tài liệu này công khai trung thực và **đầy đủ toàn bộ** quá trình sử dụng AI của nhóm từ ngày khởi tạo rebaseline V2 đến mốc hoàn thiện Stage 1; đồng thời trình bày chi tiết: (1) kiến trúc quản trị AI và **luồng Spec-Kit chặt chẽ**, (2) **quy trình quản trị thay đổi, review đầu ra AI và duyệt Pull Request**, (3) **cấu trúc tổng quát của các Key Prompts**, và (4) **nhật ký đầy đủ 100% toàn bộ 137 mốc trên `main` (111/111 PR merge)** cùng các bằng chứng can thiệp **Human-in-the-Loop** truy vết trực tiếp được trên Git.
+Tài liệu này công khai trung thực và **đầy đủ toàn bộ** quá trình sử dụng AI của nhóm từ ngày khởi tạo rebaseline V2 đến mốc hoàn thiện Stage 1; đồng thời trình bày chi tiết: (1) kiến trúc quản trị AI và **luồng Spec-Kit chặt chẽ**, (2) **quy trình quản trị thay đổi, review đầu ra AI và duyệt Pull Request**, (3) **cấu trúc tổng quát của các Key Prompts**, và (4) **nhật ký đầy đủ 100% toàn bộ 138 mốc trên `main` (112/112 PR merge)** cùng các bằng chứng can thiệp **Human-in-the-Loop** truy vết trực tiếp được trên Git.
 
 ---
 
 ## 1. Công cụ AI sử dụng, Thống kê toàn dự án & Kiến trúc Quản trị AI
 
-### 1.1 Công khai các công cụ & mô hình AI (Thống kê đến `main @ 0d9f729`)
+### 1.1 Công khai các công cụ & mô hình AI (Thống kê đến merge PR `#130`)
 
 | Công cụ / Mô hình | Vai trò sử dụng trong dự án | Dấu vết truy vết trong repo |
 |---|---|---|
-| **Claude Code** *(Claude Opus 5.5, Sonnet 5.5, Haiku 5.5)* | Rebaseline bộ tài liệu V2, vận hành luồng Spec-Kit (`specify → clarify → checklist → plan → tasks → analyze → implement → converge`), sinh code TypeScript/React/SQL/pgTAP/Playwright theo TDD, chạy benchmark & kiểm định observability/hiệu năng, tinh chỉnh UI/UX sau từng đợt test thiết bị thật. | Ghi nhận công khai qua trailer `Co-Authored-By` trên **217/254 commit nội dung** (`205` Opus 5.5, `8` Sonnet 5.5, `4` Haiku 5.5; cộng `4` merge commit đồng bộ nhánh mang trailer Opus → tổng `221` trailer trên toàn lịch sử Git) và 7 file `validation-report.md`. |
+| **Claude Code** *(Claude Opus 5.5, Sonnet 5.5, Haiku 5.5)* | Rebaseline bộ tài liệu V2, vận hành luồng Spec-Kit (`specify → clarify → checklist → plan → tasks → analyze → implement → converge`), sinh code TypeScript/React/SQL/pgTAP/Playwright theo TDD, chạy benchmark & kiểm định observability/hiệu năng, tinh chỉnh UI/UX sau từng đợt test thiết bị thật. | Ghi nhận công khai qua trailer `Co-Authored-By` trên **220/257 commit nội dung** (`208` Opus 5.5, `8` Sonnet 5.5, `4` Haiku 5.5; cộng `4` merge commit đồng bộ nhánh mang trailer Opus → tổng `224` trailer trên toàn lịch sử Git) và 7 file `validation-report.md`. |
 | **Antigravity (Google DeepMind / Gemini)** | Hỗ trợ các phiên rà soát tổng thể, hoàn thiện gói bàn giao Stage 1 đối chiếu rubric, đồng bộ toàn bộ hệ thống `README.md`, lập [docs/traceability-matrix.md](traceability-matrix.md), [docs/test-cases-and-bug-log.xlsx](test-cases-and-bug-log.xlsx), [docs/test-report.md](test-report.md), vá `BUG-028` (`e239484`) và chuẩn hóa đầy đủ [docs/ai-usage-log.md](ai-usage-log.md). | Phiên hoàn thiện Stage 1 (`6fb0c09`, `e239484`, `22cc8ba` ngày 20/12/2026) và phiên bổ sung nhật ký đầy đủ (`7a7d213`, PR `#129`, 21/12/2026). |
-| **Commit không gắn `Co-Authored-By`** *(37/254 commit nội dung)* | Gồm: giai đoạn đầu rebaseline V2 (26–28/10) khi quy trình tự động gắn trailer chưa tối ưu, một số commit chỉnh tay/tài liệu (`b1ed7bc`, `ac156f4`, `8342f2c`), các phiên Observability/Park Map v1.2–v1.6 (`1ee3718`, `90241cb`–`2f8a8e8`), 3 commit Stage 1 (`6fb0c09`–`22cc8ba`) và 7 commit đóng gói 21–22/12 (`7a7bcc4`, `7a7d213`, `801a3b8`–`0d9f729`). | Được liệt kê đầy đủ trong **Phần 5** (`Không gắn trailer` / `Antigravity` / `Thủ công`) — không gán ghép mô hình khi Git không có trailer. |
+| **Commit không gắn `Co-Authored-By`** *(37/257 commit nội dung)* | Gồm: giai đoạn đầu rebaseline V2 (26–28/10) khi quy trình tự động gắn trailer chưa tối ưu, một số commit chỉnh tay/tài liệu (`b1ed7bc`, `ac156f4`, `8342f2c`), các phiên Observability/Park Map v1.2–v1.6 (`1ee3718`, `90241cb`–`2f8a8e8`), 3 commit Stage 1 (`6fb0c09`–`22cc8ba`) và 7 commit đóng gói 21–22/12 (`7a7bcc4`, `7a7d213`, `801a3b8`–`0d9f729`). | Được liệt kê đầy đủ trong **Phần 5** (`Không gắn trailer` / `Antigravity` / `Thủ công`) — không gán ghép mô hình khi Git không có trailer. |
 | **Gemini API (`gemini-3.5-flash-lite`)** *(Runtime trong sản phẩm)* | **Không phải công cụ sinh code** — là dịch vụ dịch thuật chạy phía server trong Edge Function `translate` phục vụ nút dịch `→` (VI → EN theo yêu cầu) của quản trị viên M03. | [spec-AI_integration.md](spec/spec-AI_integration.md), `supabase/functions/translate/`, [specs/004/validation-report.md](../specs/004-ai-translation/validation-report.md). |
 
 ### 1.2 Bốn lớp hàng rào kiểm soát AI (AI Governance Guardrails)
@@ -186,7 +186,7 @@ Nhóm không bao giờ chấp nhận đầu ra AI chỉ vì test xanh mà áp d�
   1. **Đọc diff trực tiếp trên GitHub** (kiểm tra scope file, logic nghiệp vụ, bản dịch VI/EN và cập nhật `validation-report.md`).
   2. **Chờ toàn bộ check CI (`verify` + `e2e`) chuyển xanh** trên PR; nếu fail (kể cả flaky như PR #38 hay PR #109), yêu cầu AI tìm gốc nguyên nhân và sửa dứt điểm trước khi merge.
   3. **Kiểm thử thực tế trên Vercel Preview / môi trường local / điện thoại thật** với các PR chạm giao diện, PWA, âm thanh, camera QR hoặc bản đồ.
-  4. **Kiểm tra chéo (Cross-review) giữa hai tài khoản thành viên:** Trên tổng **111 GitHub PR merge** trong lịch sử repo, **`NTD138` (Nguyễn Tuấn Đạt) duyệt & merge 69 PR** và **`MckhueVanPhuc` duyệt & merge 42 PR** (cộng 17 lần merge đồng bộ nhánh cục bộ).
+  4. **Kiểm tra chéo (Cross-review) giữa hai tài khoản thành viên:** Trên tổng **112 GitHub PR merge** trong lịch sử repo, **`NTD138` (Nguyễn Tuấn Đạt) duyệt & merge 70 PR** và **`MckhueVanPhuc` duyệt & merge 42 PR** (cộng 17 lần merge đồng bộ nhánh cục bộ).
 - **Trường hợp commit thẳng vào `main`:** Chỉ áp dụng cho giai đoạn khởi tạo tài liệu V2 (26–30/10, trước khi dựng CI PR), cập nhật PDF hướng dẫn sử dụng, đồng bộ README/tài liệu bàn giao và hotfix nhỏ khẩn cấp đã kiểm chứng trực tiếp (như `405abfc`, `868a022`, `428ca59`, `e239484`).
 - **Phân quyền triển khai Cloud:** Agent tuyệt đối chỉ soạn runbook/lệnh ([cloud-runbook.md](../specs/003-m03-operations-content-administration/cloud-runbook.md)); `MckhueVanPhuc` trực tiếp quản trị Vercel Production & merge PR release, còn người vận hành cloud (`NTD138`) trực tiếp chạy `supabase db push`, deploy Edge Function, cấu hình SMTP/Auth và secret trên Supabase Cloud (`D-141`).
 
@@ -233,11 +233,11 @@ Chạy <npm run ci / e2e / supabase test db / git diff --check>; ghi rõ lệnh 
 
 ## 5. Nhật ký Đầy đủ Toàn bộ Dự án (Full Chronological AI Usage Log: 26/10 – 22/12/2026)
 
-Nhật ký dưới đây ghi nhận **100% toàn bộ 137 mốc đầu-nhánh trên `main`** từ `c22954b` đến `0d9f729`, bao gồm **toàn bộ 94 PR merge trực tiếp vào `main`**, **43 commit trực tiếp trên `main`**, và **17 stacked PR con (`#55, #56, #58, #61–#74`)** nằm trong PR `#52` — tổng đủ **111/111 GitHub PR merge** trong lịch sử Git.
+Nhật ký dưới đây ghi nhận **100% toàn bộ 138 mốc đầu-nhánh trên `main`** từ `c22954b` đến merge PR `#130`, bao gồm **toàn bộ 95 PR merge trực tiếp vào `main`**, **43 commit trực tiếp trên `main`**, và **17 stacked PR con (`#55, #56, #58, #61–#74`)** nằm trong PR `#52` — tổng đủ **112/112 GitHub PR merge** trong lịch sử Git.
 
 > **Ghi chú về mã bug:** Các Change Brief `CHG-MASCOT-2026-11-27-08/09` (27/11) dùng mã `M02-xx` / `BUG-0xx` của **bảng kiểm thử thực địa M02 nội bộ** tại thời điểm đó (ví dụ `BUG-020`, `BUG-028`, `BUG-031` trong bảng này). Hệ mã `BUG-001`–`BUG-029` trong [docs/test-cases-and-bug-log.xlsx](test-cases-and-bug-log.xlsx) và [docs/test-report.md](test-report.md) là hệ mã tổng hợp riêng của Stage 1; hai hệ mã không trùng nghĩa (ví dụ lỗi scanner thiếu VI/EN là `BUG-020` trong bảng M02 nhưng là `BUG-012` trong Excel).
 
-> **Ghi chú về đánh số PR (`#1`–`#129`):** Trong 129 số thứ tự PR trên GitHub, có **111 PR** tạo merge commit trong lịch sử `main`; **18 số PR trung gian** (`#5–#9`, `#13–#21`, `#53–#54`, `#57`, `#60`) thuộc chuỗi nhánh stacked của M03, M01 và Mascot có commit đã được gộp toàn bộ vào các PR tổng kế tiếp (`#10`, `#22`, `#52`, `#59`) khi rebase/hợp nhất nhánh. Các commit không có trailer `Co-Authored-By` được ghi trung thực là `Không gắn trailer`.
+> **Ghi chú về đánh số PR (`#1`–`#130`):** Trong 130 số thứ tự PR trên GitHub, có **112 PR** tạo merge commit trong lịch sử `main`; **18 số PR trung gian** (`#5–#9`, `#13–#21`, `#53–#54`, `#57`, `#60`) thuộc chuỗi nhánh stacked của M03, M01 và Mascot có commit đã được gộp toàn bộ vào các PR tổng kế tiếp (`#10`, `#22`, `#52`, `#59`) khi rebase/hợp nhất nhánh. Các commit không có trailer `Co-Authored-By` được ghi trung thực là `Không gắn trailer`.
 
 ### Chặng 1 — Khởi tạo & Rebaseline Bộ tài liệu V2 (`P0–P11`, 26/10 – 30/10/2026, Mốc #1–#22)
 
@@ -423,7 +423,7 @@ Nhật ký dưới đây ghi nhận **100% toàn bộ 137 mốc đầu-nhánh tr
 | 128 | 20/12 | `e239484` | Antigravity (`MckhueVanPhuc`) | Vá dứt điểm `BUG-028` trên màn Cài đặt | Sửa CSS hộp thoại xác nhận xóa gói offline luôn nổi cố định (`OfflinePage.module.css`) + thêm E2E hồi quy (`offline-package.spec.ts`). |
 | 129 | 20/12 | `22cc8ba` | Antigravity (`MckhueVanPhuc`) | Đồng bộ Test Report & Excel sau khi đóng `BUG-028` | Cập nhật trạng thái đóng `BUG-028` trên cả [test-report.md](test-report.md) và [test-cases-and-bug-log.xlsx](test-cases-and-bug-log.xlsx). |
 
-### Chặng 12 — Vá lỗi sau test Production, Phản hồi người dùng & Hoàn thiện gói nộp (21/12 – 22/12/2026, Mốc #130–#137)
+### Chặng 12 — Vá lỗi sau test Production, Phản hồi người dùng & Hoàn thiện gói nộp (21/12 – 22/12/2026, Mốc #130–#138)
 
 | # | Ngày | PR / SHA | Công cụ AI / Người duyệt | Yêu cầu / Change Brief | Đầu ra chính & Review của Con người |
 |---|---|---|---|---|---|
@@ -435,6 +435,7 @@ Nhật ký dưới đây ghi nhận **100% toàn bộ 137 mốc đầu-nhánh tr
 | 135 | 21/12 | `ed4b4e3` | Không gắn trailer (`MckhueVanPhuc`) | Cập nhật phản hồi người dùng thật & Excel | Bổ sung Phần 5 [test-report.md](test-report.md) (`FB-01`–`FB-07`), thay file Excel mới, thêm `BUG-029`. |
 | 136 | 21/12 | `c8f93e6` | Không gắn trailer (`MckhueVanPhuc`) | Chốt mốc kiểm chứng `7a7bcc4` | Gom gọn mục 2.1 Test Report về đúng commit đóng `BUG-029`. |
 | 137 | 22/12 | `0d9f729` | Không gắn trailer (`MckhueVanPhuc`) | Gộp kết quả E2E toàn trình | Ghi tổng `212/212` E2E active PASS (gồm lần chạy riêng project `park-map`) vào bảng 2.1 Test Report. |
+| 138 | 22/12 | **PR #130** (merge commit) | Claude Opus 5.5 · Duyệt: `NTD138` | Hoàn thiện gói nộp Stage 1 theo rà soát rubric (`3` commit) | Đồng bộ số liệu tài liệu này, sửa trạng thái T049, ghi chú hai hệ mã bug, làm rõ ranh giới Won't của Park Map, ghi chú đối chiếu ERD với 16 migration và thêm ma trận phủ **100/100** tiêu chí chấp nhận `SC-*` ([traceability-matrix.md](traceability-matrix.md) §4). Nhóm chọn các hạng mục cần sửa từ báo cáo rà soát và duyệt PR trước khi merge. |
 
 ---
 
@@ -468,10 +469,10 @@ Bảng dưới đây tổng hợp đầy đủ **14 nhóm quyết định phản
 1. **Lệch đồng bộ tài liệu (Documentation Drift):** Khi tốc độ triển khai code nhanh qua nhiều PR liên tiếp (như đợt Park Map v1.1 → v1.6 hay đợt redesign M01/M02), AI thường cập nhật tốt code và spec chính nhưng bỏ sót số version/migration trong `README.md` và `docs/README.md`. → *Khắc phục:* Áp dụng bước repo-wide audit (`P11`) và kiểm tra tự động toàn bộ relative links trước mốc bàn giao.
 2. **Mù ngữ cảnh vật lý & thiết bị thật:** AI không nghe được loa điện thoại (`0.85` vs `0.67`), không nhìn thấy ảnh ghép bị lệch mõm/mờ thân (`Đợt 4B`), không cảm nhận được ngón tay chạm màn 375 px hay cảm giác bị từ chối quyền GPS/camera trên iOS Safari. → *Khắc phục:* Duy trì kiểm thử thủ công nhiều vòng trên điện thoại iOS/Android thật (ghi nhận 29 bug thực tế trong [docs/test-cases-and-bug-log.xlsx](test-cases-and-bug-log.xlsx)).
 3. **Sai lệch môi trường test & cache cục bộ:** Trên máy đa nhân chạy song song, Playwright dễ gặp timeout khi precache tăng lên ~5,8 MB hoặc nút đang chạy animation lơ lửng (`2d06672`), còn Vitest từng cache cũ `import.meta.glob` khi thêm icon SVG mới (`DV-5`, `DV-32`, `DV-102`). → *Khắc phục:* Tắt hiệu ứng lơ lửng ở môi trường Playwright, preload route lazy trong `beforeAll`, đặt `maxWorkers: 6` và chạy E2E ổn định với `--workers=2` (hoặc `--workers=1` cho `local-stack`).
-4. **Sức mạnh tối đa khi kết hợp Spec-Kit chặt chẽ + Automated Guardrails:** Khi yêu cầu được khóa bằng 3 tầng thẩm quyền (`H0–H3` → `I1–I5` → `§13`) và mã hóa thành test tự động (`tokens.lint`, `no-presence-words`, `noDataEffect`, `sqlCatalog`, `pgTAP`), AI tăng tốc phát triển vượt bậc mà vẫn giữ sạch kiến trúc modular monolith xuyên suốt **382 commit và 111 PR merge**.
+4. **Sức mạnh tối đa khi kết hợp Spec-Kit chặt chẽ + Automated Guardrails:** Khi yêu cầu được khóa bằng 3 tầng thẩm quyền (`H0–H3` → `I1–I5` → `§13`) và mã hóa thành test tự động (`tokens.lint`, `no-presence-words`, `noDataEffect`, `sqlCatalog`, `pgTAP`), AI tăng tốc phát triển vượt bậc mà vẫn giữ sạch kiến trúc modular monolith xuyên suốt **386 commit và 112 PR merge**.
 
 ### 7.2 Cam kết Minh bạch Học thuật (Academic Integrity)
 
-- Nhóm công khai đầy đủ mọi công cụ AI hỗ trợ phát triển đã dùng (Claude Code, Antigravity) kèm số liệu commit/trailer chính xác đến `main @ 0d9f729`, đồng thời phân biệt rạch ròi với năng lực dịch thuật runtime trong sản phẩm (`gemini-3.5-flash-lite`).
-- Mọi quyết định sản phẩm, kiến trúc, phê duyệt 25 Change Brief, ranh giới bảo mật cloud, 15 tọa độ thực địa Cúc Phương, kiểm duyệt hình ảnh/âm thanh/UI trên thiết bị thật và kiểm tra chéo phê duyệt 111 Pull Request đều do thành viên nhóm trực tiếp thực hiện và chịu trách nhiệm.
+- Nhóm công khai đầy đủ mọi công cụ AI hỗ trợ phát triển đã dùng (Claude Code, Antigravity) kèm số liệu commit/trailer chính xác đến merge PR `#130`, đồng thời phân biệt rạch ròi với năng lực dịch thuật runtime trong sản phẩm (`gemini-3.5-flash-lite`).
+- Mọi quyết định sản phẩm, kiến trúc, phê duyệt 25 Change Brief, ranh giới bảo mật cloud, 15 tọa độ thực địa Cúc Phương, kiểm duyệt hình ảnh/âm thanh/UI trên thiết bị thật và kiểm tra chéo phê duyệt 112 Pull Request đều do thành viên nhóm trực tiếp thực hiện và chịu trách nhiệm.
 - Toàn bộ thành viên nhóm nắm vững bộ đặc tả (`docs/spec/`), mô hình dữ liệu (`data/`), kiến trúc mã nguồn (`src/`, `supabase/`) và sẵn sàng giải trình trực tiếp từng phần trong buổi đánh giá.
