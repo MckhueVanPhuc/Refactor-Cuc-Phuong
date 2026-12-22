@@ -17,8 +17,7 @@
    */
   grid-template-areas:
     'title title'
-    'action scene'
-    'bubble bubble';
+    'action scene';
   grid-template-columns: minmax(0, 1fr) var(--hero-mila);
   align-items: end;
   column-gap: var(--space-3);
@@ -33,8 +32,8 @@
 }
 
 /*
- * Slot của Mila và khung Mila không tạo hộp riêng (R-29): hình Mila vào ô "scene" trên dải đồi, bong bóng vào hàng
- * "bubble" bên dưới, đuôi chỉ lên Mila. Mila không đổi chỗ khi nói; danh sách tuyến trượt xuống bằng chiều cao bong bóng.
+ * Slot của Mila và khung Mila không tạo hộp riêng (R-29): hình Mila vào ô "scene" trên dải đồi, bong bóng nổi dạng
+ * popover (position: absolute) ngay dưới hero, đuôi chỉ lên Mila. Mila không đổi chỗ và danh sách tuyến đứng yên (CLS = 0).
  */
 .hero > :global([data-mascot-slot='catalog-hero']),
 .hero > :global([data-mascot-slot='catalog-hero']) > :global([data-mascot-mode]) {
@@ -52,9 +51,11 @@
 }
 
 .hero > :global([data-mascot-slot='catalog-hero']) > :global([data-mascot-mode]) > :nth-child(2) {
-  grid-area: bubble;
-  justify-self: end;
-  margin-top: var(--space-3);
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: var(--z-mascot-bubble);
+  width: min(100%, calc(var(--mascot-bubble-max-width) + var(--space-8)));
 }
 
 .title {

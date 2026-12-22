@@ -1,47 +1,66 @@
 /*
- * Control VI/EN dùng chung (mockup SCR-M01-003 `.lang`; design-system §5.3).
- * Hai tông: trên nền sáng (trang M02, mặc định) và trên thanh app deep của M01.
+ * Control VI/EN dạng viên thuốc bo tròn dùng chung (header redesign 2026-12-22):
+ * viền kem sáng nổi mềm, nửa đang chọn vàng hổ phách ấm (chữ xanh đậm), nửa chưa chọn xanh rừng sâu (chữ trắng).
  */
 .group {
-  --lang-border: var(--color-m01-secondary);
-  --lang-text: var(--color-m01-ink);
-  --lang-pressed-bg: var(--color-m01-forest);
-  --lang-pressed-text: var(--color-paper);
+  --lang-rim: var(--lang-pill-rim);
 
+  position: relative;
+  z-index: 2;
   display: inline-flex;
-  border: var(--border-width-thin) solid var(--lang-border);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
+  flex-shrink: 0;
+  padding: var(--lang-pill-pad);
+  background: var(--lang-rim);
+  border-radius: var(--lang-pill-radius);
+  box-shadow: var(--lang-pill-shadow);
 }
 
-/* Trên nền deep: hổ phách làm nền với chữ ink (§5.3) */
 .onDark {
-  --lang-border: var(--color-paper);
-  --lang-text: var(--color-paper);
-  --lang-pressed-bg: var(--color-m01-amber);
-  --lang-pressed-text: var(--color-m01-ink);
+  --lang-rim: var(--lang-pill-rim-dark);
+}
+
+.track {
+  display: inline-flex;
+  overflow: hidden;
+  background: var(--lang-pill-track);
+  border-radius: var(--lang-pill-radius);
 }
 
 .button {
-  min-width: var(--touch-target);
-  min-height: var(--touch-target);
+  min-width: var(--lang-pill-btn-width);
+  min-height: var(--lang-pill-btn-height);
   padding: 0 var(--space-3);
-  font: var(--font-weight-semibold) var(--font-size-meta) var(--font-sans);
-  color: var(--lang-text);
+  font-family: var(--font-sans);
+  font-size: var(--lang-pill-font-size);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.02em;
+  color: var(--lang-pill-text);
   background: transparent;
   border: 0;
   cursor: pointer;
+  transition:
+    background-color var(--duration-press) var(--ease-standard),
+    color var(--duration-press) var(--ease-standard);
 }
 
 .button:hover {
-  background: var(--overlay-surface-hover);
+  background: var(--overlay-scanner-hover);
 }
 
 .button[aria-pressed='true'] {
-  color: var(--lang-pressed-text);
-  background: var(--lang-pressed-bg);
+  color: var(--lang-pill-active-ink);
+  background: var(--lang-pill-active-bg);
 }
 
 .button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: calc(var(--focus-ring-offset) * -2);
+}
+
+@media (max-width: 22.4375em) {
+  .button {
+    min-width: var(--lang-pill-btn-width-narrow);
+    padding: 0 var(--space-2);
+    font-size: var(--lang-pill-font-size-narrow);
+  }
 }

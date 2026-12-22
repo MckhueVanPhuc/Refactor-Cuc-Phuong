@@ -27,6 +27,10 @@ const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 /** Gộp thao tác liên tục (cuộn) thành tối đa một sự kiện mỗi khoảng này (research R-19). */
 const ACTIVITY_COALESCE_MS = 250;
 const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'scroll'] as const;
+/** Tránh cú chạm mở Mila hoặc sự kiện vừa kích hoạt tự đóng bong bóng ngay lập tức. */
+const POPOVER_DISMISS_GRACE_MS = 300;
+/** Ngưỡng cuộn dọc (px) để tự thu gọn bong bóng nổi, giữ nội dung thoáng khi người dùng đọc tiếp. */
+const POPOVER_SCROLL_DISMISS_PX = 24;
 
 function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState(() => typeof window !== 'undefined' && window.matchMedia(REDUCED_MOTION).matches);
@@ -136,6 +140,35 @@ function Host({ pathname, navigate, rules = RULES }: Props) {
     const id = window.setTimeout(() => send({ type: 'mascot.tick' }), Math.max(0, due - Date.now()));
     return () => window.clearTimeout(id);
   }, [state, send]);
+
+  // Popover tự đóng khi chạm ngoài Mila hoặc cuộn trang (trừ lớp phủ INTRO và lời xác nhận lượt ghé P4)
+  const hasPopoverBubble = Boolean(
+    state.bubble && state.view && state.view.mode !== 'INTRO' && !VISIT_CONFIRMS.has(state.bubble.messageId),
+  );
+  const bubbleKey = state.bubble ? `${state.view?.seq ?? 0}:${state.bubble.messageId}` : '';
+  useEffect(() => {
+    if (!hasPopoverBubble) return undefined;
+    const openedAt = Date.now();
+    const openedScrollY = window.scrollY;
+    const onPointerDown = (event: PointerEvent) => {
+      if (Date.now() - openedAt < POPOVER_DISMISS_GRACE_MS) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest('[data-mascot-mode], [data-mascot-bubble]')) return;
+      send({ type: 'mascot.user.closedBubble' });
+    };
+    const onScroll = () => {
+      if (Date.now() - openedAt < POPOVER_DISMISS_GRACE_MS) return;
+      if (Math.abs(window.scrollY - openedScrollY) > POPOVER_SCROLL_DISMISS_PX) {
+        send({ type: 'mascot.user.closedBubble' });
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown, { capture: true, passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown, { capture: true });
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [hasPopoverBubble, bubbleKey, send]);
 
   const view = state.view;
   // Slot ý định chỉ định (nếu màn có) rồi slot đăng ký sau cùng nhận mode đó

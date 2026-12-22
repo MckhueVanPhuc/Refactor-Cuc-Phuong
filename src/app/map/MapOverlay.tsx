@@ -25,6 +25,16 @@ const APP_ROOT = 'root';
 const FOCUSABLE = 'button:not(:disabled), [href], [tabindex]:not([tabindex="-1"])';
 /** Lệch dưới nửa độ coi như đang hướng Bắc. */
 const NORTH_TOLERANCE = 0.5;
+/** Khớp --duration-dialog (250 ms) để thẻ trượt xuống hết rồi mới gỡ khỏi DOM. */
+const SHEET_CLOSE_MS = 260;
+
+function prefersStillMotion(): boolean {
+  if (typeof document !== 'undefined' && document.documentElement.dataset['motion'] === 'reduced') return true;
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+  return false;
+}
 
 /** Dòng trạng thái GPS (MSG-MAP-005…010, OD-MAP-25). */
 function gpsStatusText(state: GpsState, messages: MapMessages, mapMode: MapMode): string {
@@ -64,6 +74,8 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds, latestId }
   const [showPillLabels, setShowPillLabels] = useState(false);
   const [failed, setFailed] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [closingPoint, setClosingPoint] = useState<MappedParkCheckpoint | null>(null);
+  const closeTimer = useRef<number | null>(null);
   const [promptOpen, setPromptOpen] = useState(() => !hasSeenGpsPrompt());
   const [noticeDismissed, setNoticeDismissed] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
@@ -93,22 +105,57 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds, latestId }
     }
   }, [gps.state.status, gps.state.status === 'error' ? gps.state.reason : '', gps.state.status === 'on' ? gps.state.inside : false, mapMode]);
 
+  function cancelCloseSheet() {
+    if (closeTimer.current !== null) {
+      window.clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
+    setClosingPoint(null);
+  }
+
+  function dismissSheet() {
+    if (!selected) return;
+    if (prefersStillMotion()) {
+      cancelCloseSheet();
+      setSelectedId(null);
+      return;
+    }
+    const target = selected;
+    if (closeTimer.current !== null) window.clearTimeout(closeTimer.current);
+    setClosingPoint(target);
+    setSelectedId(null);
+    closeTimer.current = window.setTimeout(() => {
+      closeTimer.current = null;
+      setClosingPoint(null);
+    }, SHEET_CLOSE_MS);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (closeTimer.current !== null) window.clearTimeout(closeTimer.current);
+    };
+  }, []);
+
   function selectPoint(point: MappedParkCheckpoint) {
     // Dựng sheet ngay để đo phần bản đồ còn trống phía trên nó
+    cancelCloseSheet();
     flushSync(() => setSelectedId(point.checkpointId));
     const top = (topStack.current?.offsetTop ?? 0) + (topStack.current?.offsetHeight ?? 0);
-    const sheetHeight = stage.current?.querySelector<HTMLElement>('[data-point-card]')?.offsetHeight ?? 0;
+    const sheetHeight = stage.current?.querySelector<HTMLElement>('[data-point-card]:not([data-closing])')?.offsetHeight ?? 0;
     handle?.flyToPoint(point.position, { top, bottom: (stage.current?.clientHeight ?? 0) - sheetHeight });
   }
 
   function selectPointById(checkpointId: string) {
     const point = MAPPED_CHECKPOINTS.find((item) => item.checkpointId === checkpointId);
     if (point) selectPoint(point);
-    else setSelectedId(checkpointId);
+    else {
+      cancelCloseSheet();
+      setSelectedId(checkpointId);
+    }
   }
 
   function selectAll() {
-    setSelectedId(null);
+    dismissSheet();
     handle?.fitPark();
   }
 
@@ -173,7 +220,7 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds, latestId }
       // Esc đóng hộp thoại/hướng dẫn/thẻ điểm dừng trước, lần sau mới đóng bản đồ
       if (showGpsPrompt) declineGpsPrompt();
       else if (guideOpen) setGuideOpen(false);
-      else if (selectedId) setSelectedId(null);
+      else if (selectedId) dismissSheet();
       else onClose();
       return;
     }
@@ -196,9 +243,12 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds, latestId }
   return createPortal(
     <div ref={dialog} className={styles.overlay} role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={onKeyDown}>
       <header className={styles.bar}>
-        <h2 id={titleId} className={styles.title}>
-          {messages.title}
-        </h2>
+        <div className={styles.titleRow}>
+          <TintIcon name="header-twin-leaf" className={styles.titleLeaf} />
+          <h2 id={titleId} className={styles.title}>
+            {messages.title}
+          </h2>
+        </div>
         <button ref={closeButton} type="button" className={styles.close} aria-label={messages.closeMap} onClick={onClose}>
           <TintIcon name="close" className={styles.closeIcon} />
         </button>
@@ -232,7 +282,7 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds, latestId }
             onModeChange={setMapMode}
             onBearingChange={setBearing}
             onPillLabelsChange={setShowPillLabels}
-            onBackgroundClick={() => setSelectedId(null)}
+            onBackgroundClick={dismissSheet}
             onError={() => setFailed(true)}
           />
         )}
@@ -328,15 +378,16 @@ export function MapOverlay({ language, onClose, visitedIds, pulseIds, latestId }
             </button>
           </div>
         )}
-        {!failed && selected && (
+        {!failed && (selected ?? closingPoint) && (
           <MapPointCard
-            key={selected.checkpointId}
-            point={selected}
+            key={(selected ?? closingPoint)!.checkpointId}
+            point={(selected ?? closingPoint)!}
             language={language}
-            visited={visited.has(selected.checkpointId)}
-            latest={isLatest(selected.checkpointId)}
-            qrImages={carouselImages(photos, selected.checkpointId)}
-            onClose={() => setSelectedId(null)}
+            visited={visited.has((selected ?? closingPoint)!.checkpointId)}
+            latest={isLatest((selected ?? closingPoint)!.checkpointId)}
+            qrImages={carouselImages(photos, (selected ?? closingPoint)!.checkpointId)}
+            closing={!selected && Boolean(closingPoint)}
+            onClose={dismissSheet}
           />
         )}
         <p className={styles.attribution}>{mapMode === 'online' ? '© OpenFreeMap · © OpenStreetMap' : '© OpenStreetMap'}</p>

@@ -7,6 +7,7 @@ import { Link, Outlet, useLocation, useMatch } from 'react-router';
 // Logo WebP đúng cỡ thanh app (CHG-PERF-2026-12-08-01)
 import logoUrl from '../../../../assets/icons/logo-emblem-header.webp';
 import { PATHS } from '../../../app/paths';
+import { TintIcon } from '../../../shared/ui/Icon';
 import { useAutoHideHeader } from '../../../shared/ui/useAutoHideHeader';
 import { useM01Messages } from '../i18n/useM01Messages';
 import { LanguageControl } from '../language/LanguageControl';
@@ -52,13 +53,19 @@ export function VisitorLayout() {
         data-scrolled={header.scrolled ? 'true' : undefined}
       >
         <Link className={styles.brand} to={PATHS.catalog}>
-          <img className={styles.logo} src={logoUrl} alt={messages.nav.catalog} width={140} height={120} />
+          <span className={styles.logoBadge}>
+            <img className={styles.logo} src={logoUrl} alt={messages.nav.catalog} width={140} height={120} />
+          </span>
+          <span className={styles.divider} aria-hidden="true" />
           {/* Tên sản phẩm là tên riêng, giống nhau ở VI và EN (như thanh app M03). Dấu cách để tên truy cập của
               liên kết là "Danh mục tuyến Cúc Phương Quest" */}{' '}
-          <span className={styles.brandName}>Cúc Phương Quest</span>
+          <span className={styles.brandName}>
+            Cúc Phương Quest
+            <TintIcon name="header-twin-leaf" className={styles.brandLeaf} />
+          </span>
         </Link>
         {/* Công tắc "Chuyển động" của Mila (spec-Mascot BR-MAS-21; chỉ có khi Mila bật) */}
-        <LanguageControl tone="onDark" />
+        <LanguageControl tone={immersive ? 'onDark' : 'onLight'} />
       </header>
       <div className={styles.notices} role="status" ref={setNoticeSlot} />
       <main className={styles.main} id="m01-main" tabIndex={-1}>

@@ -157,4 +157,49 @@ describe('MascotHost', () => {
       vi.useRealTimers();
     }
   });
+
+  it('bong bóng popover tự đóng khi chạm ra ngoài hoặc cuộn trang quá ngưỡng; chạm vào Mila không đóng nhầm', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    try {
+      Object.defineProperty(window, 'scrollY', { value: 0, configurable: true, writable: true });
+      setup();
+      await act(async () => opened());
+      expect(screen.queryByText(/No luck yet/)).not.toBeNull();
+
+      // Trong thời gian trễ bảo vệ (300 ms) chạm ngoài không đóng nhầm
+      await act(async () => {
+        document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      });
+      expect(screen.queryByText(/No luck yet/)).not.toBeNull();
+
+      // Sau 350 ms: chạm bên trong bong bóng không đóng; chạm ngoài → đóng bong bóng, giữ Mila DOCK
+      await act(async () => {
+        vi.advanceTimersByTime(350);
+        screen.getByText(/No luck yet/).dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      });
+      expect(screen.queryByText(/No luck yet/)).not.toBeNull();
+
+      await act(async () => {
+        screen.getByText('Nội dung màn').dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      });
+      expect(screen.queryByText(/No luck yet/)).toBeNull();
+      expect(document.querySelector('[data-mascot-mode="DOCK"]')).not.toBeNull();
+
+      // Qua cửa sổ dedup/cooldown + không tương tác rồi mở lại, sau đó cuộn quá 24 px → tự đóng bong bóng
+      await act(async () => {
+        vi.advanceTimersByTime(5_000);
+      });
+      await act(async () => opened());
+      expect(screen.queryByText(/No luck yet/)).not.toBeNull();
+      await act(async () => {
+        vi.advanceTimersByTime(350);
+        Object.defineProperty(window, 'scrollY', { value: 40, configurable: true, writable: true });
+        window.dispatchEvent(new Event('scroll'));
+      });
+      expect(screen.queryByText(/No luck yet/)).toBeNull();
+    } finally {
+      Object.defineProperty(window, 'scrollY', { value: 0, configurable: true, writable: true });
+      vi.useRealTimers();
+    }
+  });
 });

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 96" preserveAspectRatio="xMaxYMax slice">
+  <path d="M0 78Q64 66 132 84T275 93v3H0Z" fill="#2d6b34" opacity=".82" />
+  <path d="M0 87Q94 74 185 91q70 7 160 2v3H0Z" fill="#5b9c48" opacity=".56" />
+  <path d="M520 96q92-20 172-10l28-8v18Z" fill="#5e9e44" opacity=".76" />
+  <path d="M-2 22C10 10 24 3 36 1c-8 12-20 21-34 27Z" fill="#5c9b3f" opacity=".74" />
+  <path d="M0 36c15-9 28-11 39-5-13 6-26 9-39 11Z" fill="#77b34c" opacity=".56" />
+  <path d="M684 96c8-20 22-30 36-32-2 15-11 26-24 32Z" fill="#7eb94d" opacity=".76" />
+</svg>

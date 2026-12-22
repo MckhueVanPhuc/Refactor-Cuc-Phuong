@@ -134,7 +134,7 @@ export function Mascot({ view, bubble, language, reducedMotion, typing, onTap, o
       )}
 
       {bubble && (
-        <div className={styles.bubble}>
+        <div className={styles.bubble} data-mascot-bubble="">
           {/* Tên chỉ để nhìn: nút Mila đã có tên "Hỏi Mila" */}
           <span className={styles.name} data-mascot-name="" aria-hidden="true">
             {labels.name}
