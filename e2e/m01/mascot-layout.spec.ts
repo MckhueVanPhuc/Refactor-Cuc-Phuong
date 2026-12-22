@@ -97,17 +97,21 @@ for (const { width, size } of [
     await page.getByRole('button', { name: 'VI', exact: true }).click();
     await expect(page.getByRole('link', { name: 'Gợi ý tuyến' })).toBeVisible();
 
+    const cardBefore = (await page.getByRole('link', { name: /Tuyến thử Ao Hồ/ }).boundingBox())!;
     await figure.click();
     const bubble = page.locator('[data-mascot-message="MSG-MAS-009"]');
     await expect(bubble).toBeVisible();
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(350);
     const after = await layoutBox();
     expect(Math.abs(after.x - before.x)).toBeLessThanOrEqual(1);
     expect(Math.abs(after.y - before.y)).toBeLessThanOrEqual(1);
-    // Bong bóng nằm dưới Mila (dưới hero), không đè thẻ tuyến
+    // Bong bóng nổi dạng Popover ngay dưới Mila (CLS = 0: thẻ tuyến bên dưới đứng yên 0 px)
     const bubbleBox = (await bubble.boundingBox())!;
     expect(bubbleBox.y).toBeGreaterThan(after.y + after.height - 1);
-    const card = (await page.getByRole('link', { name: /Tuyến thử Ao Hồ/ }).boundingBox())!;
-    expect(card.y).toBeGreaterThan(bubbleBox.y + bubbleBox.height);
+    const cardAfter = (await page.getByRole('link', { name: /Tuyến thử Ao Hồ/ }).boundingBox())!;
+    expect(Math.abs(cardAfter.y - cardBefore.y)).toBeLessThanOrEqual(1);
+    // Chạm ra ngoài bong bóng → tự thu gọn êm
+    await title.click();
+    await expect(page.locator('[data-mascot-message="MSG-MAS-009"]')).toHaveCount(0);
   });
 }

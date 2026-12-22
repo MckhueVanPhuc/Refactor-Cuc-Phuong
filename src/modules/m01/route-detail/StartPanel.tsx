@@ -2,7 +2,7 @@
 // bảng copy; chỉ điều hướng sang M02 sau khi context đã commit (startRoute).
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useNavigate } from 'react-router';
-import { emitMascotEvent, MascotFigure, MascotSlot } from '../../../shared/mascot/index';
+import { emitMascotEvent, MascotFigure } from '../../../shared/mascot/index';
 import { buttonFx } from '../../../shared/motion/index';
 import { playSound } from '../../../shared/music/index';
 import { TintIcon } from '../../../shared/ui/Icon';
@@ -65,8 +65,6 @@ export function StartPanel({
 
   return (
     <div className={styles.panel} ref={panelRef}>
-      {/* Mila phía trên nút Bắt đầu, không bao giờ trong khối Cảnh báo an toàn (spec-Mascot §5.1) */}
-      <MascotSlot id="start-panel" modes={['AVATAR']} />
       {safetyWarning && <SafetyWarningCard title={messages.sections.safetyWarning} warning={safetyWarning} />}
       {/* Lơ lửng + vệt sáng (T3, design-system §4.3.1a) và tiếng "tách" khi bấm (BR-M01-019; CHG-AUDIO-2026-12-07-02) */}
       <button

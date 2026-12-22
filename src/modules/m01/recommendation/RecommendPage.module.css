@@ -13,10 +13,9 @@
   /* Phần đầu Mila nhô lên trên mép tấm */
   --head-rise: calc(var(--space-6) + var(--space-1));
 
+  position: relative;
   display: grid;
-  grid-template-areas:
-    'title scene'
-    'bubble bubble';
+  grid-template-areas: 'title scene';
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   column-gap: var(--space-2);
@@ -62,9 +61,11 @@
 }
 
 .head > :global([data-mascot-slot='recommend-head']) > :global([data-mascot-mode]) > :nth-child(2) {
-  grid-area: bubble;
-  justify-self: end;
-  margin-top: var(--space-3);
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: var(--z-mascot-bubble);
+  width: min(100%, calc(var(--mascot-bubble-max-width) + var(--space-8)));
 }
 
 .title {

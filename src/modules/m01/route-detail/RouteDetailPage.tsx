@@ -13,6 +13,7 @@ import { usePackageImageUrl } from '../media/usePackageImageUrl';
 import { useSignedUrls } from '../media/useSignedUrls';
 import { onlineDetailView, savedDetailView, type DetailView } from './detailView';
 import type { JourneySnapshot } from '../../../shared/contracts/journeySnapshot';
+import { MascotSlot } from '../../../shared/mascot/index';
 import { TintIcon } from '../../../shared/ui/Icon';
 import { useFitSingleLine } from '../../../shared/ui/useFitSingleLine';
 import { DifficultyBars } from '../layout/DifficultyBars';
@@ -254,9 +255,13 @@ export function RouteDetailPage() {
           <TintIcon name="chevron-left" />
           {messages.nav.catalog}
         </Link>
-        <h1 className={styles.title} ref={titleRef}>
-          {title}
-        </h1>
+        <div className={styles.titleRow}>
+          <h1 className={styles.title} ref={titleRef}>
+            {title}
+          </h1>
+          {/* Mila nằm gọn cạnh tiêu đề, bong bóng trồi dạng popover không đẩy Cảnh báo an toàn & nút Bắt đầu */}
+          <MascotSlot id="start-panel" modes={['AVATAR']} />
+        </div>
         {/* Bỏ chip "Cần tải trước" (chủ dự án 2026-11-29): ô Gói tải trước tự giải thích vùng không có sóng */}
       </div>
 

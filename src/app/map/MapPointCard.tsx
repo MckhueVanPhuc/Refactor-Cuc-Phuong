@@ -21,13 +21,15 @@ type Props = {
   latest?: boolean | undefined;
   /** Ảnh thực tế từ các QR của điểm dừng (đọc từ nguồn công khai khi online). */
   qrImages?: readonly string[] | undefined;
+  /** Đang chạy hiệu ứng trượt xuống đóng thẻ (bấm ra ngoài / Esc / Tất cả / vuốt). */
+  closing?: boolean | undefined;
   /** Đóng sheet khi vuốt xuống. */
   onClose?: (() => void) | undefined;
 };
 
 type DragState = { pointerId: number; startY: number; sheetHeight: number; active: boolean };
 
-export function MapPointCard({ point, language, visited, latest, qrImages, onClose }: Props) {
+export function MapPointCard({ point, language, visited, latest, qrImages, closing, onClose }: Props) {
   const messages = mapMessages(language);
   const detail = getCheckpointDetail(point.checkpointId);
   const images = detail?.images && detail.images.length > 0 ? detail.images : qrImages;
@@ -110,10 +112,12 @@ export function MapPointCard({ point, language, visited, latest, qrImages, onClo
       ref={sheetRef}
       className={detail ? `${styles.card} ${styles.sheet}` : styles.card}
       style={sheetStyle}
-      aria-live="polite"
+      aria-live={closing ? undefined : 'polite'}
+      aria-hidden={closing ? 'true' : undefined}
       data-point-card=""
       data-detailed={detail ? 'true' : undefined}
       data-dragging={dragging ? 'true' : undefined}
+      data-closing={closing ? 'true' : undefined}
     >
       <div
         className={styles.sheetHeader}

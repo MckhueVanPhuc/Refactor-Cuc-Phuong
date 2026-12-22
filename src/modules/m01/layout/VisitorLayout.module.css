@@ -18,8 +18,7 @@
 .appBar {
   /* Đứng yên khi chuyển màn (global.css, view transition) */
   view-transition-name: visitor-appbar;
-  /* Trên nền deep, focus dùng amber (§5.3: 7.60:1) */
-  --focus-ring-color: var(--color-m01-amber);
+  --focus-ring-color: var(--color-m01-forest);
 
   position: sticky;
   top: 0;
@@ -27,12 +26,41 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-2) var(--space-5);
-  color: var(--color-paper);
-  background: var(--color-m01-deep);
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--header-mist-ink);
+  background-color: var(--header-mist-bg);
+  border-bottom: var(--border-width-thin) solid var(--header-mist-border);
+  box-shadow: var(--header-mist-shadow);
   transition:
     transform var(--duration-expand) var(--ease-standard),
     background-color var(--duration-expand) var(--ease-standard);
+}
+
+/* H1: Ảnh nền "Lối mòn rêu" (người dùng chốt 2026-12-22) */
+.appBar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: url('../../../../assets/back_ground_2.webp') center 12% / cover no-repeat;
+  filter: saturate(1.1) brightness(1.06);
+  transform: scale(1.04);
+  pointer-events: none;
+}
+
+/* Lớp sương nắng kem bên trái (đảm bảo chữ tương phản AAA) + sóng đồi lá mảnh */
+.appBar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: url('../../../../assets/icons/header-hills-wave.svg'), var(--header-mist-veil);
+  background-position: right bottom, center;
+  background-size: cover, cover;
+  background-repeat: no-repeat;
+  pointer-events: none;
 }
 
 .appBar[data-hidden='true']:not(:focus-within) {
@@ -41,9 +69,11 @@
 }
 
 .brand {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
   min-width: 0;
   min-height: var(--touch-target);
   /* Logo và tên sản phẩm bên trái, nút VI/EN bên phải; điều hướng nằm ở thanh tab dưới */
@@ -53,32 +83,76 @@
   border-radius: var(--radius-sm);
 }
 
-/*
- * Tên sản phẩm cạnh logo: một dòng, serif cỡ body đậm, một màu paper. Không xuống dòng; màn hẹp nhất thì nhỏ về cỡ
- * meta để vẫn vừa cạnh nút VI/EN.
- */
-.brandName {
-  min-width: 0;
-  font-family: var(--font-serif);
-  font-size: var(--font-size-body);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-heading);
-  white-space: nowrap;
-  color: var(--color-paper);
-}
-
-@media (max-width: 22.4375em) {
-  .brandName {
-    font-size: var(--font-size-meta);
-  }
+.logoBadge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--header-logo-size);
+  height: var(--header-logo-size);
+  padding: var(--header-logo-pad);
+  background: var(--color-white);
+  border-radius: var(--header-logo-radius);
+  box-shadow: var(--header-logo-shadow);
 }
 
 .logo {
   display: block;
-  /* Cao như logo của mockup SCR-M01-003: không có token riêng, ghép từ spacing */
-  height: calc(var(--space-8) + var(--space-2));
-  width: auto;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   border-radius: var(--radius-sm);
+}
+
+.divider {
+  flex: none;
+  width: var(--header-divider-width);
+  height: var(--header-divider-height);
+  background: var(--header-divider-bg);
+  border-radius: var(--radius-sm);
+}
+
+/*
+ * Tên sản phẩm cạnh logo: một dòng, serif đậm màu xanh rừng sâu trên nền sáng; thu gọn ở màn < 360 px.
+ */
+.brandName {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+  font-family: var(--font-serif);
+  font-size: var(--header-brand-size);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-heading);
+  white-space: nowrap;
+  color: var(--header-mist-ink);
+  text-shadow: var(--header-mist-text-glow);
+}
+
+.brandLeaf {
+  flex: none;
+  width: var(--header-leaf-width);
+  height: var(--header-leaf-height);
+  color: var(--header-mist-leaf);
+}
+
+@media (max-width: 22.4375em) {
+  .appBar {
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .logoBadge {
+    width: var(--header-logo-size-narrow);
+    height: var(--header-logo-size-narrow);
+  }
+
+  .divider {
+    display: none;
+  }
+
+  .brandName {
+    font-size: var(--header-brand-size-narrow);
+  }
 }
 
 .notices:empty {
@@ -139,12 +213,44 @@
     var(--color-m01-deep);
 }
 
+/* H2: Màn ảnh rừng toàn màn hình — giữ trong suốt ở đỉnh, hài hòa lockup + pill VI/EN; cuộn lên hiện kính mờ tối */
 .immersive .appBar {
+  --focus-ring-color: var(--color-m01-amber);
+
   padding-top: max(var(--space-3), env(safe-area-inset-top));
-  background: transparent;
+  color: var(--color-paper);
+  background: var(--header-immersive-top-scrim);
+  border-bottom: 0;
+  box-shadow: none;
+}
+
+.immersive .appBar::before,
+.immersive .appBar::after {
+  display: none;
+}
+
+.immersive .logoBadge {
+  width: var(--header-logo-size-compact);
+  height: var(--header-logo-size-compact);
+  box-shadow: var(--header-logo-shadow-dark);
+}
+
+.immersive .divider {
+  background: var(--header-divider-bg-dark);
+}
+
+.immersive .brandName {
+  color: var(--color-paper);
+  text-shadow: 0 var(--space-1) var(--space-2) var(--color-m02-scanner-bg);
+}
+
+.immersive .brandLeaf {
+  color: var(--header-mist-leaf-light);
 }
 
 .immersive .appBar[data-scrolled='true'] {
   background: color-mix(in srgb, var(--color-m01-deep) 92%, transparent);
   backdrop-filter: blur(var(--space-2));
+  border-bottom: var(--border-width-thin) solid var(--header-immersive-scrolled-border);
+  box-shadow: var(--header-immersive-scrolled-shadow);
 }

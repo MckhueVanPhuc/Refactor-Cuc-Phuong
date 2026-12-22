@@ -29,13 +29,41 @@
   text-decoration: underline;
 }
 
+/* Hàng tiêu đề + Mila AVATAR gọn bên phải; bong bóng Mila nổi dạng popover không đẩy Cảnh báo an toàn */
+.titleRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+}
+
+.titleRow > :global([data-mascot-slot='start-panel']),
+.titleRow > :global([data-mascot-slot='start-panel']) > :global([data-mascot-mode]) {
+  display: contents;
+}
+
+.titleRow > :global([data-mascot-slot='start-panel']) > :global([data-mascot-mode]) > :first-child {
+  flex: none;
+  z-index: 1;
+}
+
+.titleRow > :global([data-mascot-slot='start-panel']) > :global([data-mascot-mode]) > :nth-child(2) {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: var(--z-mascot-bubble);
+  width: min(100%, calc(var(--mascot-bubble-max-width) + var(--space-8)));
+}
+
 /* Tên tuyến: tiêu đề trang tối đa 28 px trên điện thoại (36 px màn rộng), tự co để nằm gọn trên 1 dòng cho cả VI/EN */
 .title {
   --fit-max-size: var(--font-size-page-heading);
   --fit-min-size: var(--font-size-meta);
 
-  justify-self: stretch;
-  width: 100%;
+  flex: 1;
   min-width: 0;
   overflow: hidden;
   font-family: var(--font-serif);

@@ -19,20 +19,22 @@ export function LanguageControl({ tone = 'onLight' }: { tone?: 'onLight' | 'onDa
 
   return (
     <div className={className} role="group" aria-label={messagesFor(language).language.groupLabel}>
-      {OPTIONS.map((option) => (
-        <button
-          key={option.code}
-          type="button"
-          className={styles.button}
-          lang={option.code}
-          aria-pressed={language === option.code}
-          onClick={() =>
-            void writeLanguagePreference(option.code).then(() => emitMascotEvent({ type: 'm01.language.changed', language: option.code }))
-          }
-        >
-          {option.label}
-        </button>
-      ))}
+      <div className={styles.track}>
+        {OPTIONS.map((option) => (
+          <button
+            key={option.code}
+            type="button"
+            className={styles.button}
+            lang={option.code}
+            aria-pressed={language === option.code}
+            onClick={() =>
+              void writeLanguagePreference(option.code).then(() => emitMascotEvent({ type: 'm01.language.changed', language: option.code }))
+            }
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

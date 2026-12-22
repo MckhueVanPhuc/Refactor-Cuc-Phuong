@@ -178,8 +178,16 @@ test('US-MAP-01 — kéo thả hút mép trái và nhớ sau khi tải lại; m�
   await expect(bubbleOf(page)).toHaveAttribute('data-idle', 'true', { timeout: 6_000 });
   await openMap(page);
   await page.getByRole('button', { name: 'Khu hồ Mạc', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Khu hồ Mạc' })).toBeVisible();
+  const heading = page.getByRole('heading', { name: 'Khu hồ Mạc' });
+  await expect(heading).toBeVisible();
   await expect(page.getByText(/Hồ nước tự nhiên yên bình/)).toBeVisible();
+  expect(await heading.evaluate((el) => getComputedStyle(el.parentElement!).scrollbarWidth)).toBe('none');
+
+  // Đóng bottom sheet bằng Esc (cùng đường dẫn trượt xuống với chạm nền bản đồ) → chạy hiệu ứng đóng rồi mới gỡ khỏi DOM
+  const card = page.locator('[data-point-card]');
+  await page.keyboard.press('Escape');
+  await expect(card).toHaveAttribute('data-closing', 'true');
+  await expect(card).toHaveCount(0);
 });
 
 for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {

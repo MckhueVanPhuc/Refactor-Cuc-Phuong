@@ -113,33 +113,178 @@
   background: var(--m02-surface);
 }
 
-/* Nội dung một mã QR và màn kết quả: thanh app deep có logo vườn, như thanh app M01; focus amber trên nền deep */
-.article .appBar,
+/* H3: Trang đọc nội dung QR — banner sương rừng "Lối mòn rêu" bản gọn ăn nhập nền xanh xô thơm */
+.article .appBar {
+  --focus-ring-color: var(--color-m01-forest);
+
+  min-height: calc(var(--touch-target) + var(--space-3));
+  padding: var(--space-2) var(--space-4);
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--header-mist-ink);
+  background-color: var(--header-mist-bg);
+  border-bottom: var(--border-width-thin) solid var(--header-mist-border);
+  box-shadow: var(--header-mist-shadow);
+}
+
+.article .appBar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: url('../../../../assets/back_ground_2.webp') center 12% / cover no-repeat;
+  filter: saturate(1.1) brightness(1.06);
+  transform: scale(1.04);
+  pointer-events: none;
+}
+
+.article .appBar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: url('../../../../assets/icons/header-hills-wave.svg'), var(--header-mist-veil);
+  background-position: right bottom, center;
+  background-size: cover, cover;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* H4: Màn kết thúc chuyến — nền rừng xanh đậm đồng tông ảnh bìa EndPage ngay dưới, hài hòa lockup + pill VI/EN */
 .finish .appBar {
   --focus-ring-color: var(--color-m01-amber);
 
+  padding: max(var(--space-2), env(safe-area-inset-top)) var(--space-4);
   color: var(--color-paper);
   background: var(--color-m01-deep);
   border-bottom: 0;
+  box-shadow: none;
+}
+
+.finish .appBar[data-scrolled='true'] {
+  background: color-mix(in srgb, var(--color-m01-deep) 94%, transparent);
+  backdrop-filter: blur(var(--space-2));
+  border-bottom: var(--border-width-thin) solid var(--header-immersive-scrolled-border);
+  box-shadow: var(--header-immersive-scrolled-shadow);
 }
 
 .brand {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
   min-width: 0;
+}
+
+.logoBadge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--header-logo-size-compact);
+  height: var(--header-logo-size-compact);
+  padding: var(--header-logo-pad);
+  background: var(--color-white);
+  border-radius: var(--header-logo-radius);
+  box-shadow: var(--header-logo-shadow);
+}
+
+.finish .logoBadge {
+  box-shadow: var(--header-logo-shadow-dark);
 }
 
 .logo {
   display: block;
-  flex: none;
-  /* Cao như logo trên thanh app M01: ghép từ spacing */
-  height: calc(var(--space-8) + var(--space-2));
-  width: auto;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   border-radius: var(--radius-sm);
 }
 
-/* Scanner: ở đầu trang header trong suốt trên ảnh; lướt xuống tự ẩn, lướt lên hiện lại với lớp kính mờ */
+.divider {
+  flex: none;
+  width: var(--header-divider-width);
+  height: var(--header-divider-height);
+  background: var(--header-divider-bg);
+  border-radius: var(--radius-sm);
+}
+
+.finish .divider {
+  background: var(--header-divider-bg-dark);
+}
+
+.brandStack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.brandName {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  font-family: var(--font-serif);
+  font-size: var(--header-brand-size);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-heading);
+  white-space: nowrap;
+  color: var(--header-mist-ink);
+  text-shadow: var(--header-mist-text-glow);
+}
+
+.finish .brandName {
+  color: var(--color-paper);
+  text-shadow: 0 var(--space-1) var(--space-2) var(--color-m02-scanner-bg);
+}
+
+.brandLeaf {
+  flex: none;
+  width: var(--header-leaf-width);
+  height: var(--header-leaf-height);
+  color: var(--header-mist-leaf);
+}
+
+.finish .brandLeaf {
+  color: var(--header-mist-leaf-light);
+}
+
+.subTitle {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--header-sub-size);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+  white-space: nowrap;
+  color: var(--header-mist-sub);
+}
+
+.finish .subTitle {
+  color: var(--color-m02-scanner-secondary);
+}
+
+@media (max-width: 22.4375em) {
+  .article .appBar,
+  .finish .appBar {
+    gap: var(--space-2);
+    padding-right: var(--space-3);
+    padding-left: var(--space-3);
+  }
+
+  .logoBadge {
+    width: var(--header-logo-size-narrow);
+    height: var(--header-logo-size-narrow);
+  }
+
+  .divider {
+    display: none;
+  }
+
+  .brandName {
+    font-size: var(--header-brand-size-narrow);
+  }
+}
+
+/* H5 (Scanner): ở đầu trang header trong suốt trên ảnh lối mòn; lướt xuống tự ẩn, lướt lên hiện lại với lớp kính mờ */
 .scanner .appBar {
   padding-top: max(var(--space-5), env(safe-area-inset-top));
   background: transparent;
@@ -152,10 +297,20 @@
 }
 
 .title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   margin: 0;
   font-size: var(--font-size-page-heading-mobile);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-heading);
+}
+
+.scannerLeaf {
+  flex: none;
+  width: var(--space-5);
+  height: var(--space-4);
+  color: var(--header-mist-leaf-light);
 }
 
 /* Tiêu đề scanner: serif, tiêu đề trang 28 px (design-system §3), là điểm nhấn duy nhất của màn */

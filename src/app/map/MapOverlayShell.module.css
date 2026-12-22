@@ -10,13 +10,58 @@
 }
 
 .bar {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: max(var(--space-2), env(safe-area-inset-top, 0px)) var(--space-3) var(--space-2) var(--space-5);
+  padding: max(var(--space-2), env(safe-area-inset-top, 0px)) var(--space-3) var(--space-2) var(--space-4);
+  overflow: hidden;
+  isolation: isolate;
   color: var(--map-bar-text);
-  background: var(--map-bar-surface);
+  background-color: var(--map-bar-surface);
+  border-bottom: var(--border-width-thin) solid var(--header-mist-border);
+  box-shadow: var(--header-mist-shadow);
+}
+
+.bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: url('../../../assets/back_ground_2.webp') center 12% / cover no-repeat;
+  filter: saturate(1.06) brightness(1.08);
+  transform: scale(1.04);
+  pointer-events: none;
+}
+
+.bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: url('../../../assets/icons/header-hills-wave.svg'), var(--header-mist-veil-map);
+  background-position: right bottom, center;
+  background-size: cover, cover;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.titleRow {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.titleLeaf {
+  flex: none;
+  width: var(--space-5);
+  height: var(--space-4);
+  color: var(--header-mist-leaf);
 }
 
 .title {
@@ -25,24 +70,28 @@
   font-size: var(--font-size-section-title);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-heading);
+  text-shadow: var(--header-mist-text-glow);
 }
 
 .close {
+  position: relative;
+  z-index: 2;
   display: grid;
   flex: none;
   place-items: center;
   width: var(--touch-target);
   height: var(--touch-target);
   padding: 0;
-  color: inherit;
-  background: transparent;
-  border: none;
+  color: var(--map-bar-text);
+  background: var(--header-map-close-bg);
+  border: var(--border-width-thin) solid var(--header-map-close-border);
   border-radius: 50%;
+  box-shadow: var(--header-map-close-shadow);
   cursor: pointer;
 }
 
 .close:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-m01-amber);
+  outline: var(--focus-ring-width) solid var(--color-m01-forest);
   outline-offset: var(--focus-ring-offset);
 }
 

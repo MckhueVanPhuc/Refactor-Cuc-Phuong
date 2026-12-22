@@ -165,12 +165,24 @@ describe('MapOverlay — điểm dừng (US-MAP-03)', () => {
     expect(screen.getByLabelText('Đã khám phá 2/15 điểm dừng')).toBeTruthy();
   });
 
-  it('chạm điểm mở thẻ; chạm nền bản đồ đóng thẻ', () => {
-    renderWith([CAVE]);
-    fireEvent.click(screen.getByRole('button', { name: 'Động Người Xưa, Đã quét QR' }));
-    expect(screen.getByRole('heading', { name: 'Động Người Xưa' })).toBeTruthy();
-    act(() => canvas.props!.onBackgroundClick());
-    expect(screen.queryByRole('heading', { name: 'Động Người Xưa' })).toBeNull();
+  it('chạm điểm mở thẻ; chạm nền bản đồ trượt đóng mượt rồi gỡ khỏi DOM', () => {
+    vi.useFakeTimers();
+    try {
+      renderWith([CAVE]);
+      fireEvent.click(screen.getByRole('button', { name: 'Động Người Xưa, Đã quét QR' }));
+      expect(screen.getByRole('heading', { name: 'Động Người Xưa' })).toBeTruthy();
+      act(() => canvas.props!.onBackgroundClick());
+      // Ngay sau khi bấm ra ngoài: đã ẩn khỏi screen reader và gắn data-closing để trượt xuống
+      expect(screen.queryByRole('heading', { name: 'Động Người Xưa' })).toBeNull();
+      const closingCard = document.querySelector('[data-point-card]');
+      expect(closingCard?.getAttribute('data-closing')).toBe('true');
+      act(() => {
+        vi.advanceTimersByTime(300);
+      });
+      expect(document.querySelector('[data-point-card]')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('Esc đóng thẻ trước, lần sau mới đóng bản đồ', () => {

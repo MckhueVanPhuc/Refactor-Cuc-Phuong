@@ -280,14 +280,68 @@
   --map-prompt-mila-size: 88px;
   --map-notice-dismiss-size: 32px;
   --map-guide-surface: var(--color-white);
-  /* Màn bản đồ: thanh tiêu đề cùng tông thanh app M01; dòng ghi nguồn nhỏ ở góc (US-MAP-02.7) */
-  --map-bar-surface: var(--color-m01-deep);
-  --map-bar-text: var(--color-paper);
+  /* Màn bản đồ: thanh tiêu đề sương rừng nắng sớm ăn nhập nền bản đồ sáng; dòng ghi nguồn nhỏ ở góc (US-MAP-02.7) */
+  --map-bar-surface: var(--header-mist-bg);
+  --map-bar-text: var(--header-mist-ink);
   --map-canvas-surface: var(--color-paper);
   --map-attribution-font-size: 11px;
   --map-attribution-surface: color-mix(in srgb, var(--color-white) 80%, transparent);
+
+  /* Header du khách phong cách sương rừng "Lối mòn rêu" (người dùng duyệt 2026-12-22) */
+  --header-mist-bg: #f6f3e4;
+  --header-mist-ink: #183d22;
+  --header-mist-sub: #366341;
+  --header-mist-leaf: #4e933b;
+  --header-mist-leaf-light: #9ad870;
+  --header-mist-border: rgba(36, 87, 53, 0.18);
+  --header-mist-shadow: 0 2px 12px rgba(27, 59, 43, 0.1);
+  --header-mist-text-glow: 0 1px 0 rgba(255, 255, 255, 0.85);
+  --header-mist-veil:
+    radial-gradient(ellipse 64% 135% at 16% 45%, rgba(253, 250, 238, 0.96) 0%, rgba(251, 248, 233, 0.9) 52%, rgba(240, 245, 229, 0.28) 100%),
+    linear-gradient(98deg, rgba(252, 249, 236, 0.95) 0%, rgba(250, 247, 231, 0.88) 36%, rgba(241, 245, 231, 0.56) 56%, rgba(222, 236, 217, 0.24) 78%, rgba(24, 62, 34, 0.14) 100%);
+  --header-mist-veil-map:
+    radial-gradient(ellipse 70% 140% at 18% 45%, rgba(252, 250, 240, 0.96) 0%, rgba(248, 246, 234, 0.9) 58%, rgba(232, 241, 226, 0.42) 100%),
+    linear-gradient(98deg, rgba(251, 249, 239, 0.95) 0%, rgba(248, 247, 236, 0.86) 44%, rgba(232, 242, 226, 0.55) 70%, rgba(199, 222, 196, 0.34) 100%);
+  --header-logo-size: 42px;
+  --header-logo-size-compact: 38px;
+  --header-logo-size-narrow: 34px;
+  --header-logo-pad: 3px;
+  --header-logo-radius: 11px;
+  --header-logo-shadow: 0 2px 8px rgba(20, 52, 29, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.9);
+  --header-logo-shadow-dark: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --header-divider-width: 1.5px;
+  --header-divider-height: 24px;
+  --header-divider-bg: linear-gradient(180deg, rgba(28, 69, 39, 0.15), rgba(28, 69, 39, 0.72), rgba(28, 69, 39, 0.15));
+  --header-divider-bg-dark: linear-gradient(180deg, rgba(250, 244, 224, 0.12), rgba(250, 244, 224, 0.65), rgba(250, 244, 224, 0.12));
+  --header-immersive-top-scrim: linear-gradient(180deg, rgba(16, 38, 25, 0.54) 0%, rgba(16, 38, 25, 0) 100%);
+  --header-immersive-scrolled-border: rgba(250, 240, 206, 0.16);
+  --header-immersive-scrolled-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+  --header-brand-size: 17px;
+  --header-brand-size-narrow: 14.5px;
+  --header-sub-size: 11px;
+  --header-leaf-width: 15px;
+  --header-leaf-height: 11px;
+  --header-map-close-bg: rgba(255, 255, 255, 0.84);
+  --header-map-close-border: rgba(28, 72, 39, 0.18);
+  --header-map-close-shadow: 0 2px 6px rgba(24, 61, 34, 0.12);
+  /* Bộ chọn ngôn ngữ VI | EN dạng viên thuốc */
+  --lang-pill-radius: 999px;
+  --lang-pill-pad: 2.5px;
+  --lang-pill-rim: linear-gradient(180deg, #fbf4dc 0%, #e6d7ad 100%);
+  --lang-pill-rim-dark: linear-gradient(180deg, rgba(250, 240, 208, 0.88) 0%, rgba(217, 198, 148, 0.74) 100%);
+  --lang-pill-track: linear-gradient(180deg, #24562c 0%, #193e20 100%);
+  --lang-pill-active-bg: linear-gradient(180deg, #fde6a8 0%, #f3c669 100%);
+  --lang-pill-active-ink: #18321e;
+  --lang-pill-text: #f8f7f0;
+  --lang-pill-shadow: 0 3px 10px rgba(21, 52, 28, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --lang-pill-btn-width: 38px;
+  --lang-pill-btn-width-narrow: 32px;
+  --lang-pill-btn-height: 34px;
+  --lang-pill-font-size: 12.5px;
+  --lang-pill-font-size-narrow: 11.5px;
   /* Lớp xếp: trên tab bar (6) và lớp app (5); dưới hộp thoại và INTRO của Mila (100) */
   --z-map-bubble: 12;
+  --z-mascot-bubble: 15;
   --z-map-overlay: 90;
   /* Chuyển động */
   --duration-map-peek: 250ms;

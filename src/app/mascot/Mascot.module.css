@@ -104,13 +104,20 @@ button.figure:focus-visible {
   gap: var(--space-1);
   min-width: 0;
   max-width: var(--mascot-bubble-max-width);
-  padding: var(--space-3);
-  padding-right: calc(var(--touch-target) - var(--space-1));
+  padding: var(--space-2) calc(var(--touch-target) - var(--space-1)) var(--space-2) var(--space-3);
   color: var(--color-m01-ink);
   background: var(--mascot-bubble-surface);
   border: var(--mascot-bubble-border) solid var(--color-m01-forest);
   border-radius: var(--mascot-bubble-radius) var(--mascot-bubble-radius) var(--mascot-bubble-radius) var(--mascot-bubble-radius-tail);
-  box-shadow: var(--mascot-bubble-shadow);
+  box-shadow: var(--shadow-modal);
+  animation: mascot-bubble-in var(--duration-mascot-enter) var(--ease-standard) both;
+}
+
+@keyframes mascot-bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--space-1) * -1)) scale(0.96);
+  }
 }
 
 /* Đuôi trái (DOCK, AVATAR: Mila đứng bên trái bong bóng): hình vuông xoay, hai cạnh có viền hướng về Mila */
@@ -190,17 +197,19 @@ button.figure:focus-visible {
   }
 }
 
-/* Hero danh mục (v1.3, design-system §9.3a): bong bóng nằm dưới hero, đuôi ở cạnh trên chỉ lên Mila bên phải */
+/* Hero danh mục, đầu màn Gợi ý tuyến & Chi tiết tuyến (Popover nổi, CLS = 0): đuôi ở cạnh trên chỉ lên Mila bên phải */
 :global([data-mascot-dock='catalog']) .mascot[data-mascot-mode='DOCK'] .bubble,
-:global([data-mascot-dock='recommend']) .mascot[data-mascot-mode='DOCK'] .bubble {
+:global([data-mascot-dock='recommend']) .mascot[data-mascot-mode='DOCK'] .bubble,
+:global([data-mascot-slot='start-panel']) .mascot .bubble {
   max-width: min(100%, calc(var(--mascot-bubble-max-width) + var(--space-8) * 2));
   border-radius: var(--mascot-bubble-radius) var(--mascot-bubble-radius-tail) var(--mascot-bubble-radius) var(--mascot-bubble-radius);
 }
 
 :global([data-mascot-dock='catalog']) .mascot[data-mascot-mode='DOCK'] .bubble::before,
-:global([data-mascot-dock='recommend']) .mascot[data-mascot-mode='DOCK'] .bubble::before {
+:global([data-mascot-dock='recommend']) .mascot[data-mascot-mode='DOCK'] .bubble::before,
+:global([data-mascot-slot='start-panel']) .mascot .bubble::before {
   top: calc(var(--space-2) * -1);
-  right: calc(var(--mascot-dock-size) / 2 - var(--space-2));
+  right: calc(var(--mascot-dock-size, var(--mascot-size-sm)) / 2 - var(--space-2));
   bottom: auto;
   left: auto;
   border: 0;
@@ -224,7 +233,7 @@ button.figure:focus-visible {
 .text {
   position: relative;
   margin: 0;
-  font-size: var(--font-size-body);
+  font-size: var(--font-size-meta);
   line-height: var(--line-height-body);
   text-wrap: pretty;
 }
@@ -237,7 +246,7 @@ button.figure:focus-visible {
 .typed {
   position: absolute;
   inset: 0;
-  font-size: var(--font-size-body);
+  font-size: var(--font-size-meta);
   line-height: var(--line-height-body);
   text-wrap: wrap;
   pointer-events: none;

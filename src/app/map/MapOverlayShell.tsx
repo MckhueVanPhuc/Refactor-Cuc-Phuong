@@ -14,9 +14,12 @@ export function MapOverlayShell({ messages, onClose }: { messages: MapMessages; 
   return createPortal(
     <div className={styles.shell} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-busy="true">
       <header className={styles.bar}>
-        <h2 id={titleId} className={styles.title}>
-          {messages.title}
-        </h2>
+        <div className={styles.titleRow}>
+          <TintIcon name="header-twin-leaf" className={styles.titleLeaf} />
+          <h2 id={titleId} className={styles.title}>
+            {messages.title}
+          </h2>
+        </div>
         <button ref={closeButton} type="button" className={styles.close} aria-label={messages.closeMap} onClick={onClose}>
           <TintIcon name="close" className={styles.closeIcon} />
         </button>
