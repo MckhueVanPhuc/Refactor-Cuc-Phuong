@@ -58,6 +58,8 @@ Toàn bộ kịch bản kiểm thử ánh xạ tới Acceptance Criteria (`FR-*`
 
 👉 **[docs/test-cases-and-bug-log.xlsx](test-cases-and-bug-log.xlsx)** *(gồm 3 sheet: `1_Tong_Quan_Kiem_Thu`, `2_Kich_Ban_Test_AC`, `3_Nhat_Ky_Bug_Fix`)*
 
+👉 **Độ phủ từng tiêu chí chấp nhận `SC-*`:** [traceability-matrix.md §4](traceability-matrix.md#4-ma-trận-phủ-tiêu-chí-chấp-nhận-success-criteria--task--test--kết-quả) — **100/100** tiêu chí đang dùng của 6 đặc tả có kiểm thử tự động, truy vết tới task Spec-Kit và kết quả CI.
+
 ### 3.1 Tổng hợp kết quả 2 vòng kiểm thử theo Module
 
 | Module / Hạng mục | Tổng số TC | Lần 1: PASS | Lần 1: FAIL (Có Bug) | Tỷ lệ Pass Lần 1 | Lần 2 (Retest): PASS | Lần 2: FAIL | Tỷ lệ Pass Lần 2 |
