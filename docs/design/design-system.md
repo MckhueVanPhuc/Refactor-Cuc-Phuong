@@ -48,6 +48,8 @@ Màu chưa có tên token. Để component không hard-code hex và mỗi giá t
 | `--color-paper` / `--color-white` | `#F8F5F0` / `#FFFFFF` | M01, M02 reader, M03 |
 | `--color-ink` / `--color-ink-secondary` | `#1C1C1A` / `#5C5A54` | M02 reader, M03 |
 | `--color-m01-forest` / `-deep` / `-ink` / `-secondary` / `-line` / `-amber` | `#2D5016` / `#163C2D` / `#1C2922` / `#596457` / `#DBDFD4` / `#E8C97A` | M01 |
+| `--color-m01-hill-top` / `-hill-base` / `-meadow` / `-hero-action` | `#22533D` / `#163C2D` / `#DCE7D0` / `#FFFDF6` | M01 Danh mục, Cài đặt: đồi đầu màn, nền dưới, nút "Gợi ý tuyến" (2026-12-25) |
+| `--color-m01-scenery-hills` / `-ferns` / `-leaf` / `-ground`, `--color-m01-firefly` | `#3B6B4C` / `#4E8059` / `#B9D49A` / `#8FAE80`, `#A9801F` | M01 cảnh trang trí §9.3a, §9.3c, §9.3d |
 | `--color-m02-scanner-bg` / `-surface` / `-text` / `-secondary` | `#0F1A0A` / `#1A2B0F` / `#F0EDE6` / `#B8BDB2` | M02 scanner |
 | `--color-m02-scanner-success` / `-warning` / `-error` | `#5DD879` / `#F0B84B` / `#F06060` | M02 scanner |
 | `--color-m03-muted` / `-border` / `-control-border` / `-accent` / `-active` | `#F0EDE6` / `#E0DAD0` / `#8B857B` / `#5C4A8A` / `#EEEAF4` | M03 |
@@ -336,6 +338,12 @@ Tính theo công thức độ sáng tương đối WCAG 2.1 (sRGB), làm tròn 2
 | Ink `#1C2922` | Amber `#E8C97A` | 9.40 | AA |
 | Amber `#E8C97A` | Paper `#F8F5F0` | 1.48 | — (không dùng cho chữ/icon/viền trên paper) |
 | Line `#DBDFD4` | Paper `#F8F5F0` | 1.24 | — (chỉ trang trí) |
+| Paper `#F8F5F0` | Hill top `#22533D` | 8.14 | AA |
+| Amber `#E8C97A` | Hill top `#22533D` | 5.51 | AA |
+| Deep `#163C2D` | Hero action `#FFFDF6` | 12.01 | AA |
+| Ink `#1C2922` | Meadow `#DCE7D0` | 11.79 | AA |
+| Deep `#163C2D` | Meadow `#DCE7D0` | 9.53 | AA |
+| Secondary `#596457` | Meadow `#DCE7D0` | 4.84 | AA |
 
 **M02 scanner (nền tối)**
 
@@ -422,6 +430,7 @@ Hệ quả cho thiết kế: các cặp trên 4.5:1 dùng được cho chữ th�
 - Chủ dự án duyệt 2026-11-29 (đổi tên màn Tài nguyên thành Cài đặt): agent vẽ `settings.svg` (bánh răng tám răng, vòng tròn giữa) cho tab Cài đặt ở thanh tab dưới, thay `offline.svg` ở vị trí này. Nét đơn lưới 24×24, chỉ dùng làm mask, màu lấy từ token; luôn đi kèm chú thích chữ.
 - CHG-MAP-2026-12-11-01 (duyệt 2026-12-11, Bản đồ VQG Cúc Phương `015-park-map`): tái sử dụng `leaf.svg` (điểm dừng), `check.svg` (đã quét QR), `close.svg` (đóng bản đồ/thẻ) và `compass.svg` (la bàn hướng Bắc); agent vẽ thêm 3 icon nét đơn lưới 24×24 trong assets/icons/: `map-bubble.svg` (bản đồ gấp ba nếp cho bong bóng mở bản đồ), `map-locate.svg` (tâm định vị GPS cho nút "Vị trí của tôi") và `map-overview.svg` (khung bốn góc có tâm cho nút "Toàn cảnh"). Chỉ dùng làm mask qua `TintIcon`, màu lấy từ token; nút đều có tên truy cập bằng chữ (`MSG-MAP-001`, `MSG-MAP-004`). Cập nhật 2026-12-15 (`OD-MAP-12`): bong bóng mở bản đồ chuyển sang ảnh đa sắc `assets/icons/map-bubble-icon.png` (cắt tròn và nén từ mẫu `icon map.png` do chủ dự án cung cấp, hiển thị qua `<img>` thay cho `TintIcon`).
 - Người dùng duyệt 2026-12-22 (PR #131, header "Lối mòn rêu" trên nền `back_ground_2.webp`): thêm `header-twin-leaf.svg` (cặp lá đôi cạnh tên thương hiệu) và `header-hills-wave.svg` (dải đồi lượn ở mép dưới header) trong assets/icons/. Màu, cỡ và bóng của header, nút đóng bản đồ và bộ chọn `VI | EN` dạng viên thuốc lấy từ nhóm token `--header-*` và `--lang-pill-*` trong `tokens.css`; scanner và M03 giữ bề mặt cũ.
+- Người dùng duyệt 2026-12-25: nền header (Danh mục, Cài đặt, trang nội dung QR, bản đồ) đổi sang ảnh `background_header.jpg` (JPG nén từ PNG người dùng cung cấp), dùng bản `background_header.webp` (1600 px rộng), cắt `center 30%` để giữ dải đỉnh núi ở mọi bề ngang; lớp phủ kem `--header-mist-veil*` chỉ nằm sau logo và tiêu đề. Bỏ `header-hills-wave.svg` khỏi header. Agent vẽ `hill-edge.svg` (mép đồi đầu màn, §9.3a), chỉ dùng làm mask, màu lấy từ token.
 - Logo dùng chung là `logo-emblem.png`, bản sạch của `icon.png` (nền trắng, bỏ vạch đen ở mép), dùng cho favicon, thanh app và panel chọn ngôn ngữ. Icon cài đặt `pwa-192.png`, `pwa-512.png`, `pwa-maskable-512.png` và `apple-touch-icon.png` là logo này đặt giữa nền trắng vuông; bản maskable giữ logo trong vòng tròn an toàn 80%. Tất cả do agent dựng theo yêu cầu người dùng 2026-11-08.
 
 ---
@@ -506,6 +515,8 @@ Kiểu **"Giấy dã ngoại"** (chọn 2026-11-22 từ mockup): bong bóng là 
 - Khoảng cách: đệm trên hero `--space-2`; hàng 2 kéo lên `--space-2` nên khoảng từ chân tiêu đề đến nút xấp xỉ chiều cao nút.
 - Bong bóng của danh mục mở **dưới** đầu màn dạng popover nổi (2026-12-22, PR #131; trước: danh sách tuyến trượt xuống), căn phải, rộng tối đa `--mascot-bubble-max-width` (màn hẹp: toàn chiều rộng), đuôi ở cạnh trên chỉ lên Mila. Mila không đổi chỗ; ô tìm kiếm và danh sách tuyến đứng yên (0 px); bong bóng đóng khi chạm ra ngoài, cuộn trang hoặc bấm ×.
 
+- **Màu "Đồi rừng hai tầng" (người dùng chốt phương án D trong bốn phương án, 2026-12-25; thay các màu nêu ở trên):** đầu màn nằm trên khối xanh đậm (`m01-hill-top` → `m01-hill-base`) tràn hết bề ngang, mép dưới là đường đồi `hill-edge` đi dưới chân Mila; phần dưới nền `m01-meadow`. Tiêu đề `paper`, lá `amber`; nút "Gợi ý tuyến" nền đặc `m01-hero-action`, không còn kính mờ; vòng focus trên đồi `amber`; dải đồi, dương xỉ, lá trôi dùng `m01-scenery-*`. Bố cục và hiệu ứng giữ nguyên.
+
 ### 9.3c Con vật bay ở danh mục và Cài đặt (SCR-M01-001, SCR-M01-004; 2026-11-29)
 
 - Chủ dự án chọn phương án B có chỉnh (2026-11-29): bay trên thẻ. **Đổi 2026-11-30** (chủ dự án: "hơi rối mắt"): con vật bay **sau** thẻ và sau các khối nội dung, chỉ lộ ra ở lề, khe giữa các thẻ và nền trống; bướm bay xuyên ngang màn như chim.
@@ -522,6 +533,8 @@ Kiểu **"Giấy dã ngoại"** (chọn 2026-11-22 từ mockup): bong bóng là 
 - Cuối trang: dải cây `forest-band` như danh mục, luôn sát trên thanh tab kể cả khi trang ngắn (cột trang cao ít nhất bằng vùng giữa thanh app và thanh tab).
 - Con vật bay như §9.3c, sau công tắc chuyển động và các thẻ gói (2026-11-30).
 - `hills.svg` bỏ hình tròn mặt trời (2026-11-29): ở danh mục nó nằm sau Mila, ở Cài đặt không có Mila nên lộ ra.
+
+- Màu đầu màn và nền theo "Đồi rừng hai tầng" ở §9.3a (2026-12-25).
 
 ### 9.3b Lớp phủ giới thiệu (INTRO, v1.3)
 

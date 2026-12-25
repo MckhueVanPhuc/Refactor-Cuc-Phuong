@@ -60,13 +60,13 @@
   font-size: var(--font-size-page-heading);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-heading);
-  color: var(--color-m01-deep);
+  color: var(--color-paper);
 }
 
 .leaf {
   --icon-size: var(--space-6);
 
-  color: var(--color-m01-forest);
+  color: var(--color-m01-amber);
 }
 
 @media (max-width: 22.4375em) {

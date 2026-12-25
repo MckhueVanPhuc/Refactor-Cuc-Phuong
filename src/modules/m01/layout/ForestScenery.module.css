@@ -8,6 +8,34 @@
  * (`data-decor="on"`); lặp liên tục, mỗi vòng --duration-ambient-drift; dừng bằng công tắc "Hiệu ứng chuyển động"
  * (WCAG 2.2.2), giảm chuyển động, tiết kiệm dữ liệu; tạm dừng khi lớp phủ giới thiệu đang mở.
  */
+/*
+ * Đồi đầu màn (người dùng chốt 2026-12-25, phương án D): khối xanh đậm tràn hết bề ngang phía sau hero, mép dưới là đường
+ * đồi (hill-edge.svg) đi dưới chân Mila. Kéo lên quá thanh app để vùng thông báo ở trên cũng nằm trên nền này. Đặt làm
+ * phần tử con đầu tiên của hero (`position: relative`).
+ */
+.hill {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--space-5) * -1);
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(var(--color-m01-hill-top), var(--color-m01-hill-base)) bottom / 100% calc(var(--space-8) * 7) no-repeat
+    var(--color-m01-hill-top);
+  pointer-events: none;
+}
+
+.hill::after {
+  content: '';
+  position: absolute;
+  /* Chồng một điểm ảnh để không hở khe khi làm tròn điểm ảnh */
+  top: calc(100% - var(--border-width-thin));
+  right: 0;
+  left: 0;
+  height: calc(var(--space-8) + var(--space-6));
+  background: var(--color-m01-hill-base);
+  mask: url('../../../../assets/icons/hill-edge.svg') center / 100% 100% no-repeat;
+}
+
 .decor {
   position: relative;
   z-index: 1;
@@ -28,7 +56,7 @@
 
   position: absolute;
   top: 0;
-  color: color-mix(in srgb, var(--color-m01-forest) 45%, transparent);
+  color: var(--color-m01-scenery-leaf);
   opacity: 0;
   animation: leaf-drift var(--duration-ambient-drift) var(--ease-in-out) infinite both;
 }
@@ -77,7 +105,8 @@
   justify-self: end;
   width: calc(var(--scenery-size) + var(--space-8) * 2.5);
   height: var(--scenery-size);
-  margin-right: calc(var(--space-2) * -1);
+  /* Tràn tới mép màn trên điện thoại */
+  margin-right: calc(var(--space-5) * -1);
   pointer-events: none;
 }
 
@@ -93,17 +122,24 @@
 
 .scenery .hills {
   height: 100%;
-  color: color-mix(in srgb, var(--color-m01-forest) 22%, transparent);
+  color: var(--color-m01-scenery-hills);
 }
 
 /* viewBox 120×80: cao hơn đồi một phần ba */
 .scenery .ferns {
   height: calc(var(--scenery-size) * 1.6);
-  color: color-mix(in srgb, var(--color-m01-forest) 16%, transparent);
+  color: var(--color-m01-scenery-ferns);
+}
+
+/* Màn rộng: cột nội dung không chạm mép phải, cho cảnh tan dần thay vì đứt thẳng */
+@media (min-width: 44em) {
+  .scenery {
+    mask-image: linear-gradient(to left, transparent, var(--color-m01-deep) var(--space-8));
+  }
 }
 
 /*
- * Dải rừng cuối trang (forest-band.svg lặp theo chiều ngang): bóng cây forest nhạt làm "mặt đất" để trang khép lại
+ * Dải rừng cuối trang (forest-band.svg lặp theo chiều ngang): bóng cây xanh nhạt làm "mặt đất" để trang khép lại
  * thay vì để nội dung cuối lơ lửng trên thanh tab.
  */
 .ground {
@@ -115,7 +151,7 @@
   display: block;
   width: 100%;
   height: calc(var(--space-8) * 2);
-  color: color-mix(in srgb, var(--color-m01-forest) 26%, transparent);
+  color: var(--color-m01-scenery-ground);
   mask-size: auto 100%;
   mask-repeat: repeat-x;
   mask-position: center bottom;

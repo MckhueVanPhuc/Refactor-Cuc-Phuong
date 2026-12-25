@@ -1,7 +1,7 @@
 /*
  * Layout du khách M01 — catalog kiểu field-guide rừng (design-system §5.1; mockup SCR-M01-003).
- * Điểm nhận diện duy nhất là thanh app màu deep; phần nội dung giữ yên trên nền kem vàng (paper pha amber, như
- * mockup Route list) để thẻ trắng nổi lên.
+ * Điểm nhận diện duy nhất là thanh app màu deep; phần nội dung trên nền xanh nhạt (meadow), đầu
+ * màn là đồi xanh đậm (HillBackdrop) để tách khỏi header; thẻ trắng nổi lên (người dùng chốt 2026-12-25).
  */
 .shell {
   --control-accent: var(--color-m01-forest);
@@ -12,7 +12,9 @@
   flex-direction: column;
   min-height: 100vh;
   color: var(--color-m01-ink);
-  background: color-mix(in srgb, var(--color-paper) 78%, var(--color-m01-amber));
+  background: var(--color-m01-meadow);
+  /* Đồi đầu màn (HillBackdrop) rộng 100vw: cắt phần tràn ngang, không tạo khung cuộn nên thanh app vẫn dính */
+  overflow-x: clip;
 }
 
 .appBar {
@@ -31,35 +33,29 @@
   isolation: isolate;
   color: var(--header-mist-ink);
   background-color: var(--header-mist-bg);
-  border-bottom: var(--border-width-thin) solid var(--header-mist-border);
   box-shadow: var(--header-mist-shadow);
   transition:
     transform var(--duration-expand) var(--ease-standard),
     background-color var(--duration-expand) var(--ease-standard);
 }
 
-/* H1: Ảnh nền "Lối mòn rêu" (người dùng chốt 2026-12-22) */
+/* H1: Ảnh núi rừng buổi sớm (assets/background_header.jpg; người dùng chốt 2026-12-25), giữ dải đỉnh núi khi cắt */
 .appBar::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: url('../../../../assets/back_ground_2.webp') center 12% / cover no-repeat;
-  filter: saturate(1.1) brightness(1.06);
-  transform: scale(1.04);
+  background: url('../../../../assets/background_header.webp') center 30% / cover no-repeat;
   pointer-events: none;
 }
 
-/* Lớp sương nắng kem bên trái (đảm bảo chữ tương phản AAA) + sóng đồi lá mảnh */
+/* Lớp sương kem sau logo và tiêu đề (chữ đạt AA), tan dần sang phải để lộ ảnh */
 .appBar::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image: url('../../../../assets/icons/header-hills-wave.svg'), var(--header-mist-veil);
-  background-position: right bottom, center;
-  background-size: cover, cover;
-  background-repeat: no-repeat;
+  background: var(--header-mist-veil);
   pointer-events: none;
 }
 
@@ -159,7 +155,10 @@
   display: none;
 }
 
+/* Vẽ trên đồi đầu màn */
 .notices {
+  position: relative;
+  z-index: 1;
   padding: var(--space-3) var(--space-5) 0;
 }
 

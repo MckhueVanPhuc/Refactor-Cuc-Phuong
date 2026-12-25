@@ -189,7 +189,7 @@
   --icon-size: var(--space-5);
 
   display: block;
-  color: color-mix(in srgb, var(--color-m01-amber) 70%, var(--color-m01-deep));
+  color: var(--color-m01-firefly);
   filter: drop-shadow(0 0 var(--space-1) var(--color-m01-amber));
   animation: firefly-blink var(--duration-pulse) var(--ease-in-out) infinite alternate;
 }

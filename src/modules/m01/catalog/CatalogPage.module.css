@@ -41,6 +41,9 @@
 }
 
 .hero > :global([data-mascot-slot='catalog-hero']) > :global([data-mascot-mode]) > :first-child {
+  /* Vòng focus trên đồi xanh đậm */
+  --focus-ring-color: var(--color-m01-amber);
+
   z-index: 1;
   grid-area: scene;
   justify-self: end;
@@ -74,7 +77,7 @@
   font-size: var(--font-size-page-heading);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-heading);
-  color: var(--color-m01-deep);
+  color: var(--color-paper);
 }
 
 /* Tiêu đề nhận focus bằng code khi lớp phủ giới thiệu đóng (để trình đọc màn hình biết vị trí); không phải phần tử
@@ -99,11 +102,11 @@
 .leaf {
   --icon-size: var(--space-6);
 
-  color: var(--color-m01-forest);
+  color: var(--color-m01-amber);
 }
 
 /*
- * Viên thuốc kính mờ (bản thiết kế 2026-11-29): nền trắng trong, làm mờ đồi phía sau, viền trắng mảnh, bóng mềm; chữ
+ * Viên thuốc nền kem đặc trên đồi xanh đậm (người dùng chốt 2026-12-25; trước là kính mờ), viền trắng mảnh, bóng mềm; chữ
  * thường màu rừng đậm. Bo bằng nửa chiều cao nên luôn tròn hai đầu.
  */
 .recommendLink {
@@ -125,8 +128,7 @@
   font-weight: var(--font-weight-regular);
   color: var(--color-m01-deep);
   text-decoration: none;
-  background: color-mix(in srgb, var(--color-white) 72%, transparent);
-  backdrop-filter: blur(var(--space-1));
+  background: var(--color-m01-hero-action);
   border: var(--border-width-thin) solid var(--color-white);
   border-radius: var(--touch-target);
   box-shadow: var(--shadow-card);
@@ -137,7 +139,7 @@
 }
 
 .recommendLink:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-m01-forest);
+  outline: var(--focus-ring-width) solid var(--color-m01-amber);
   outline-offset: var(--focus-ring-offset);
 }
 
@@ -214,6 +216,9 @@
 
 /* Câu cố định có Mila minh họa bên trái (design-system §9.2 INLINE); cờ tắt thì chỉ còn câu */
 .withMila {
+  position: relative;
+  /* Dưới đường đồi của hero */
+  margin-top: calc(var(--space-8) + var(--space-3));
   display: flex;
   align-items: center;
   gap: var(--space-3);

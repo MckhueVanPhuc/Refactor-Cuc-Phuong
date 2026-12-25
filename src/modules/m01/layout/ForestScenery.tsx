@@ -3,6 +3,11 @@
 import { TintIcon } from '../../../shared/ui/Icon';
 import styles from './ForestScenery.module.css';
 
+/** Đồi xanh đậm phía sau đầu màn, phần tử con đầu tiên của hero (design-system §9.3a, §9.3d; người dùng chốt 2026-12-25) */
+export function HillBackdrop() {
+  return <div className={styles.hill} aria-hidden="true" data-hill-backdrop="" />;
+}
+
 /**
  * Lá trôi và cảnh nền tĩnh, đặt vào vùng lưới `scene` của màn cha. Trả về hai `span` anh em (không bọc) để màn cha xếp
  * chung lưới với Mila; màn cha đặt `--scenery-size`.

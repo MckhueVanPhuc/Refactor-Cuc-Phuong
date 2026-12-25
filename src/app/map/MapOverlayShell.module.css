@@ -21,7 +21,6 @@
   isolation: isolate;
   color: var(--map-bar-text);
   background-color: var(--map-bar-surface);
-  border-bottom: var(--border-width-thin) solid var(--header-mist-border);
   box-shadow: var(--header-mist-shadow);
 }
 
@@ -30,9 +29,7 @@
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: url('../../../assets/back_ground_2.webp') center 12% / cover no-repeat;
-  filter: saturate(1.06) brightness(1.08);
-  transform: scale(1.04);
+  background: url('../../../assets/background_header.webp') center 30% / cover no-repeat;
   pointer-events: none;
 }
 
@@ -41,10 +38,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image: url('../../../assets/icons/header-hills-wave.svg'), var(--header-mist-veil-map);
-  background-position: right bottom, center;
-  background-size: cover, cover;
-  background-repeat: no-repeat;
+  background: var(--header-mist-veil-map);
   pointer-events: none;
 }
 
