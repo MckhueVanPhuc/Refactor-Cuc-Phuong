@@ -13,7 +13,7 @@ import { useM01Messages } from '../i18n/useM01Messages';
 import { useDisplayLanguage } from '../language/useLanguagePreference';
 import { SourceNotice } from '../layout/VisitorLayout';
 import { useSignedUrls } from '../media/useSignedUrls';
-import { CornerScenery, ForestGround } from '../layout/ForestScenery';
+import { CornerScenery, ForestGround, HillBackdrop } from '../layout/ForestScenery';
 import { ForestCritters } from '../layout/ForestCritters';
 import styles from './CatalogPage.module.css';
 import { useCatalog } from './catalogStore';
@@ -51,6 +51,7 @@ export function CatalogPage() {
           bong bóng của Mila mở ở hàng dưới cùng, Mila không đổi chỗ. Bản thiết kế của chủ dự án 2026-11-29: nút viên thuốc
           kính mờ, nền đồi có dương xỉ và cành lá, bỏ tia nắng, khoảng cách đều hơn */}
       <div className={styles.hero}>
+        <HillBackdrop />
         <h1 className={styles.title}>
           <TintIcon name="leaf" className={styles.leaf} />
           {messages.screenTitle.catalog}

@@ -113,7 +113,7 @@
   background: var(--m02-surface);
 }
 
-/* H3: Trang đọc nội dung QR — banner sương rừng "Lối mòn rêu" bản gọn ăn nhập nền xanh xô thơm */
+/* H3: Trang đọc nội dung QR — header ảnh núi rừng buổi sớm, bản gọn */
 .article .appBar {
   --focus-ring-color: var(--color-m01-forest);
 
@@ -123,7 +123,7 @@
   isolation: isolate;
   color: var(--header-mist-ink);
   background-color: var(--header-mist-bg);
-  border-bottom: var(--border-width-thin) solid var(--header-mist-border);
+  border-bottom: 0;
   box-shadow: var(--header-mist-shadow);
 }
 
@@ -132,9 +132,7 @@
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: url('../../../../assets/back_ground_2.webp') center 12% / cover no-repeat;
-  filter: saturate(1.1) brightness(1.06);
-  transform: scale(1.04);
+  background: url('../../../../assets/background_header.webp') center 30% / cover no-repeat;
   pointer-events: none;
 }
 
@@ -143,10 +141,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image: url('../../../../assets/icons/header-hills-wave.svg'), var(--header-mist-veil);
-  background-position: right bottom, center;
-  background-size: cover, cover;
-  background-repeat: no-repeat;
+  background: var(--header-mist-veil);
   pointer-events: none;
 }
 

@@ -9,7 +9,7 @@ import { MusicSwitch } from '../../../shared/music/index';
 import { Dialog } from '../../../shared/ui/Dialog';
 import { TintIcon } from '../../../shared/ui/Icon';
 import { ForestCritters } from '../layout/ForestCritters';
-import { CornerScenery, ForestGround } from '../layout/ForestScenery';
+import { CornerScenery, ForestGround, HillBackdrop } from '../layout/ForestScenery';
 import { useM01Services } from '../api/services';
 import { catalogStoreFor } from '../catalog/catalogStore';
 import { formatCapturedAt } from '../format';
@@ -152,6 +152,7 @@ export function OfflinePage() {
       {/* Cảnh rừng như màn Danh mục tuyến, không có Mila (chủ dự án 2026-11-29; design-system §9.3d) */}
       <ForestCritters />
       <div className={styles.head}>
+        <HillBackdrop />
         <h1 className={styles.title}>
           <TintIcon name="leaf" className={styles.leaf} />
           {messages.screenTitle.offline}
