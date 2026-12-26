@@ -154,6 +154,7 @@
   /* T1 khi giảm chuyển động: chỉ đổi màu/opacity, không về 0 */
   --duration-feedback-reduced: 150ms;
   --duration-trail-draw: 600ms;
+  --duration-stamp: 500ms;
   --duration-reveal: 300ms;
   /* Nhịp giữa các mục hiện lần lượt (màn kết quả SCR-M02-003, 2026-11-28) */
   --duration-stagger: 80ms;
@@ -378,6 +379,7 @@
     --duration-press: 0ms;
     --duration-feedback: 0ms;
     --duration-trail-draw: 0ms;
+    --duration-stamp: 0ms;
     --duration-reveal: 0ms;
     --duration-stagger: 0ms;
     --duration-shimmer: 0ms;
@@ -410,6 +412,7 @@
   --duration-press: 0ms;
   --duration-feedback: 0ms;
   --duration-trail-draw: 0ms;
+  --duration-stamp: 0ms;
   --duration-reveal: 0ms;
   --duration-stagger: 0ms;
   --duration-shimmer: 0ms;

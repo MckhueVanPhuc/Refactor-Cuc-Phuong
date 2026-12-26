@@ -24,11 +24,13 @@ export function FinalPrompt({
   busy?: boolean;
 }) {
   const messages = useM02Messages();
-  const endButton = useRef<HTMLButtonElement>(null);
   const remaining = Math.max(n - k, 0);
   const question = remaining === 0 ? messages.endPrompt.allScanned({ n }) : messages.endPrompt.someLeft({ r: remaining });
-  // Đưa focus vào hộp thoại để bàn phím và trình đọc màn hình đi vào câu hỏi ngay
-  useEffect(() => endButton.current?.focus(), []);
+  // Còn điểm chưa quét: "Đi tiếp" là nút chính; quét đủ: "Kết thúc" (BR-M02-021 v3.9). Vị trí hai nút không đổi
+  const endFirst = remaining === 0;
+  const mainButton = useRef<HTMLButtonElement>(null);
+  // Đưa focus vào nút chính để bàn phím và trình đọc màn hình đi vào câu hỏi ngay
+  useEffect(() => mainButton.current?.focus(), []);
   // Mila: hình trong hộp thoại (MAS-B-060); màn chuyến đi ẩn Mila đứng trong lúc hộp thoại mở — một Mila trên màn
   useEffect(() => {
     emitMascotEvent({ type: 'app.dialog.changed', open: true, kind: 'FINAL_PROMPT' });
@@ -55,24 +57,25 @@ export function FinalPrompt({
         <div className={styles.actions}>
           <button
             type="button"
-            className={styles.end}
+            className={endFirst ? styles.main : styles.other}
             onClick={() => {
               emitMascotEvent({ type: 'm02.finalPrompt.ended' });
               onEnd();
             }}
             disabled={busy}
-            ref={endButton}
+            ref={endFirst ? mainButton : undefined}
           >
             {messages.endPrompt.end}
           </button>
           <button
             type="button"
-            className={styles.continue}
+            className={endFirst ? styles.other : styles.main}
             onClick={() => {
               emitMascotEvent({ type: 'm02.finalPrompt.continued' });
               onContinue();
             }}
             disabled={busy}
+            ref={endFirst ? undefined : mainButton}
           >
             {messages.endPrompt.continue}
           </button>

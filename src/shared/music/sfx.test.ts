@@ -2,7 +2,14 @@
 import { act, fireEvent } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MUSIC_DUCK_RATIO, MUSIC_FADE_MS, MUSIC_VOLUME, resetMusicPlayerForTest, setMusicActive, startBackgroundMusic } from './player';
-import { CELEBRATE_DUCK_MS, playSound, resetSoundEffectsForTest, startSoundEffects } from './sfx';
+import {
+  CELEBRATE_DUCK_MS,
+  playSound,
+  playVisitChime,
+  resetSoundEffectsForTest,
+  startSoundEffects,
+  visitChimeFrequency,
+} from './sfx';
 import { holdMusicPause, resetMusicForTest, setMusicEnabled, setMusicPageHidden, unlockMusic } from './store';
 
 function fakeContext(state: AudioContextState = 'running') {
@@ -99,6 +106,35 @@ describe('playSound', () => {
     cleanups.push(startSoundEffects());
     fireEvent.click(document.body);
     expect(ctx.resume).toHaveBeenCalled();
+  });
+});
+
+describe('tiếng "ting" theo tiến độ (BR-M02-028 v3.9)', () => {
+  it.each([2, 5, 9, 12, 30])('hành trình %i điểm: không lượt nào thấp hơn lượt trước, lượt áp chót cao hơn lượt đầu', (n) => {
+    const pitches = Array.from({ length: n - 1 }, (_, i) => visitChimeFrequency(i + 1, n));
+    expect(pitches.every((hz, i) => i === 0 || hz >= pitches[i - 1]!)).toBe(true);
+    if (n <= 12) expect(new Set(pitches).size).toBe(n - 1);
+    else expect(pitches.at(-1)!).toBeGreaterThan(pitches[0]!);
+  });
+
+  it('đủ mọi điểm → hợp âm (nhiều nốt hơn); công tắc tắt → im', () => {
+    unlockMusic();
+    playVisitChime(1, 5);
+    const single = ctx.oscillators;
+    playVisitChime(5, 5);
+    expect(ctx.oscillators - single).toBeGreaterThan(single);
+    const before = ctx.oscillators;
+    setMusicEnabled(false);
+    playVisitChime(2, 5);
+    expect(ctx.oscillators).toBe(before);
+  });
+
+  it('đang trong chuyến: nhạc im nhưng tiếng quét vẫn phát', () => {
+    unlockMusic();
+    const trip = holdMusicPause('trip');
+    playVisitChime(1, 3);
+    expect(ctx.oscillators).toBeGreaterThan(0);
+    trip();
   });
 });
 

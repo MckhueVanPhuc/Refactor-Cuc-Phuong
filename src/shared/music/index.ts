@@ -2,5 +2,5 @@
 // M01/M02 chỉ dùng qua file này.
 export { getMusicEnabled, holdMusicPause, setMusicEnabled, type MusicPauseReason } from './store';
 export { setMusicActive, startBackgroundMusic } from './player';
-export { playSound, startSoundEffects, type SoundEffect } from './sfx';
+export { playSound, playVisitChime, startSoundEffects, type SoundEffect } from './sfx';
 export { MusicSwitch, useMusicEnabled } from './MusicSwitch';

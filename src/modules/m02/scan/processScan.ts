@@ -4,7 +4,7 @@
 import { checkpointOfMapQr, recordMapFreeScan, recordMapLastScan, recordMapTripScan, requestMapReplay } from '../../../shared/map/index';
 import { lookupClient, type LookupClient } from '../api/lookupClient';
 import { autoEndForgottenSession } from '../session/autoEnd';
-import { getRunningSession } from '../storage/readers';
+import { getRunningSession, getSessionVisits } from '../storage/readers';
 import { recordVisit } from '../storage/recordVisit';
 import type { CheckpointVisitRow } from '../storage/rows';
 import { parseQrLink } from './parseQrLink';
@@ -23,6 +23,8 @@ export type ScanResult = {
   visitCreated: boolean;
   /** Lượt ghé điểm cuối (sequence lớn nhất) vừa được tạo lần đầu → hỏi kết thúc chuyến một lần (BR-M02-021, US5) */
   finalPromptNeeded: boolean;
+  /** Tiến độ ngay sau lượt ghé vừa tạo, cho tiếng "ting" (BR-M02-028 v3.9); không có khi lần quét không tạo lượt ghé */
+  progress?: { k: number; n: number };
 };
 
 export type ScanDeps = { lookup?: LookupClient; now?: () => Date };
@@ -68,6 +70,10 @@ export async function processScan(qrIdentifier: string, origin: ScanOrigin, deps
     visit = recorded.visit;
     visitCreated = recorded.created;
   }
+  const progress =
+    session && visitCreated
+      ? { k: (await getSessionVisits(session.sessionId)).length, n: session.journeyCheckpoints.length }
+      : undefined;
   markOnParkMap(qrIdentifier, resolution, session?.sessionId ?? null, visitCreated);
   const lastSequence = Math.max(...(session?.journeyCheckpoints.map((c) => c.sequence) ?? []));
   const finalCheckpoint = session?.journeyCheckpoints.find((c) => c.sequence === lastSequence);
@@ -80,6 +86,7 @@ export async function processScan(qrIdentifier: string, origin: ScanOrigin, deps
     visit,
     visitCreated,
     finalPromptNeeded: visitCreated && visit?.checkpointId === finalCheckpoint?.checkpointId,
+    ...(progress && { progress }),
   };
 }
 

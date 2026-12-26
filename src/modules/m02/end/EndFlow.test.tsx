@@ -95,6 +95,8 @@ describe('kết thúc chuyến (spec-M02 v3.4)', () => {
       await backToTrip(router);
     }
     expect((await screen.findByRole('alertdialog')).textContent).toContain(viMessages.endPrompt.allScanned({ n: 3 }));
+    // Quét đủ: [Kết thúc] là nút chính, nhận focus (BR-M02-021 v3.9)
+    expect(document.activeElement?.textContent).toBe(viMessages.endPrompt.end);
     // M02-15 (CHG-MASCOT-2026-11-27-08 D1): đóng câu hỏi → thẻ quét đủ, "Kết thúc chuyến" là nút chính trước "Quét QR"
     fireEvent.click(screen.getByRole('button', { name: viMessages.endPrompt.continue }));
     await waitFor(() => expect(prompt()).toBeNull());
@@ -112,12 +114,12 @@ describe('kết thúc chuyến (spec-M02 v3.4)', () => {
     expect(names.indexOf(viMessages.trip.scan)).toBeLessThan(names.indexOf(viMessages.trip.finish));
   });
 
-  it('bàn phím: câu hỏi mở với focus ở [Kết thúc]; Esc = [Đi tiếp], phiên vẫn chạy (WCAG 2.1.1)', async () => {
+  it('bàn phím: còn điểm chưa quét thì focus ở [Đi tiếp] (BR-M02-021 v3.9); Esc = [Đi tiếp], phiên vẫn chạy (WCAG 2.1.1)', async () => {
     const router = await startTrip();
     await scan('Q3');
     await backToTrip(router);
     await screen.findByRole('alertdialog');
-    expect(document.activeElement?.textContent).toBe(viMessages.endPrompt.end);
+    expect(document.activeElement?.textContent).toBe(viMessages.endPrompt.continue);
     fireEvent.keyDown(document, { key: 'Escape' });
     await waitFor(() => expect(prompt()).toBeNull());
     expect((await playSessionsTable.toArray()).map((s) => s.status)).toEqual(['DANG_DIEN_RA']);

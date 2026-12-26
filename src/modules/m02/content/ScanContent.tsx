@@ -43,7 +43,7 @@ function PackageImage({ routeId, contentVersion, sourceRef, alt }: { routeId: st
   return <ImageOrPlaceholder src={usePackageImage(routeId, contentVersion, sourceRef)} alt={alt} />;
 }
 
-function LiveArticle({ view }: { view: Extract<ContentView, { kind: 'LIVE' }> }) {
+function LiveArticle({ view, stamped }: { view: Extract<ContentView, { kind: 'LIVE' }>; stamped: boolean }) {
   const messages = useM02Messages();
   const language = useM02DisplayLanguage();
   const urls = useSignedUrls([...view.images, ...view.media.map((m) => m.sourceRef)]);
@@ -51,7 +51,7 @@ function LiveArticle({ view }: { view: Extract<ContentView, { kind: 'LIVE' }> })
   const media = filterMedia(view.media, language, messages);
   return (
     <>
-      <ArticleHeader checkpointName={view.checkpointName[language]} objectName={objectName} />
+      <ArticleHeader checkpointName={view.checkpointName[language]} objectName={objectName} stamped={stamped} />
       {/* Mila ăn mừng lượt ghé mới ngay dưới ảnh đầu trang, không đè toast cố định (spec-Mascot §5.1; specs/005 T040) */}
       <MascotSlot id="content-toast" modes={['AVATAR']} />
       {urls && <MediaList items={media} urls={urls} />}
@@ -66,12 +66,12 @@ function LiveArticle({ view }: { view: Extract<ContentView, { kind: 'LIVE' }> })
   );
 }
 
-function PackageArticle({ view }: { view: Extract<ContentView, { kind: 'PACKAGE' }> }) {
+function PackageArticle({ view, stamped }: { view: Extract<ContentView, { kind: 'PACKAGE' }>; stamped: boolean }) {
   const language = useM02DisplayLanguage();
   const objectName = view.objectName[language];
   return (
     <>
-      <ArticleHeader checkpointName={view.checkpointName[language]} objectName={objectName} />
+      <ArticleHeader checkpointName={view.checkpointName[language]} objectName={objectName} stamped={stamped} />
       {/* Mila ăn mừng lượt ghé mới ngay dưới ảnh đầu trang, không đè toast cố định (spec-Mascot §5.1; specs/005 T040) */}
       <MascotSlot id="content-toast" modes={['AVATAR']} />
       <Gallery
@@ -85,13 +85,21 @@ function PackageArticle({ view }: { view: Extract<ContentView, { kind: 'PACKAGE'
   );
 }
 
-/** Đầu trang trên ảnh rừng: tên điểm dừng dạng viên có ghim, tên đối tượng cỡ lớn (E-SCR-M02-002-02, -03). */
-function ArticleHeader({ checkpointName, objectName }: { checkpointName: string; objectName: string }) {
+/**
+ * Đầu trang trên ảnh rừng: tên điểm dừng dạng viên có ghim, tên đối tượng cỡ lớn (E-SCR-M02-002-02, -03). `stamped`: lượt
+ * ghé vừa ghi → dấu lá đóng lên viên tên điểm (CHG-UX-2026-12-26-01); trang trí, câu xác nhận vẫn là thông tin chính.
+ */
+function ArticleHeader({ checkpointName, objectName, stamped }: { checkpointName: string; objectName: string; stamped: boolean }) {
   return (
     <div className={styles.hero}>
-      <p className={styles.checkpoint}>
+      <p className={styles.checkpoint} data-stamped={stamped ? '' : undefined}>
         <TintIcon name="map-pin" />
         {checkpointName}
+        {stamped && (
+          <span className={styles.stamp} data-visit-stamp="" aria-hidden="true">
+            <TintIcon name="leaf" />
+          </span>
+        )}
       </p>
       <h1 className={styles.object}>{objectName}</h1>
     </div>
@@ -266,8 +274,8 @@ export function ScanContent({
             {messages.trip.lookingUp}
           </p>
         )}
-        {view?.kind === 'LIVE' && <LiveArticle view={view} />}
-        {view?.kind === 'PACKAGE' && <PackageArticle view={view} />}
+        {view?.kind === 'LIVE' && <LiveArticle view={view} stamped={scan?.visitCreated ?? false} />}
+        {view?.kind === 'PACKAGE' && <PackageArticle view={view} stamped={scan?.visitCreated ?? false} />}
         {scan?.visit && <p className={styles.visitTime}>{messages.content.scannedAt({ time: visitTime(scan.visit.checkedInAt) })}</p>}
       </article>
       {/* Khách tự do: Mila và nút "Chọn tuyến" ở cuối bài, luôn còn đường về danh mục khi toast đã đóng */}

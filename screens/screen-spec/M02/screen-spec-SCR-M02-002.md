@@ -29,7 +29,7 @@ Chưa có mockup cho màn này. Không dùng ảnh mockup về sau để suy ng�
 | # | Element ID | Element | Type | Content / data source | Required | Validation |
 |---|---|---|---|---|---|---|
 | 1 | E-SCR-M02-002-01 | Language control VI/EN | Toggle (control của M01) | `LanguagePreference`; M02 chỉ đọc | Yes | Đổi có hiệu lực ngay cho chữ và danh sách audio/video (BR-M02-026) |
-| 2 | E-SCR-M02-002-02 | Checkpoint name | Header text | `checkpointName.vi`/`.en` (live) hoặc tên đóng băng trong journey | Yes | Theo ngôn ngữ hiện tại |
+| 2 | E-SCR-M02-002-02 | Checkpoint name | Header text | `checkpointName.vi`/`.en` (live) hoặc tên đóng băng trong journey; lượt ghé vừa ghi thì có dấu lá đóng lên viên tên (trang trí, CHG-UX-2026-12-26-01, design-system §5.3) | Yes | Theo ngôn ngữ hiện tại |
 | 3 | E-SCR-M02-002-03 | Object name | Header text | `objectName.vi`/`.en` của đúng mã đã quét | Yes | Nội dung theo từng mã QR, không phải nội dung chung của điểm dừng (BR-M02-014) |
 | 4 | E-SCR-M02-002-04 | Introduction | Text | `localizedContent.<lang>.introductionText` của mã đã quét | Yes | Non-empty khi có nội dung |
 | 5 | E-SCR-M02-002-05 | Images | Image list | `staticImages` (live: tham chiếu công khai; offline: byte đã lưu trong package) | Conditional | Có thể rỗng; ảnh giống nhau ở cả hai ngôn ngữ |

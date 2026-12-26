@@ -6,6 +6,7 @@ import { setMusicActive, startBackgroundMusic, startSoundEffects } from '../shar
 import { whenIdle } from './analytics/whenIdle';
 import { LazyParkMapHost } from './map/loadHost';
 import { loadMascotHost } from './mascot/loadHost';
+import { isMusicPath } from './musicScope';
 import { UpdatePrompt } from './pwa/UpdatePrompt';
 import { createAppRouter } from './router';
 
@@ -51,6 +52,8 @@ export function App() {
     void import('./pwa/registerServiceWorker').then((sw) => sw.registerServiceWorker());
     // M01: candidate gói mồ côi của tab đã đóng giữa lúc tải → thao tác lỗi (research M01 R-08)
     void import('../modules/m01/offline-package/recoverOrphans').then((m01) => m01.recoverM01Orphans());
+    // M02: nhạc nền im trong lúc có chuyến đang chạy (BR-M02-027 v3.9)
+    void import('../modules/m02/session/quietTrip').then((m02) => m02.startQuietTrip());
     // M02: tự đóng phiên quá 24 giờ khi mở app và khi trang hiện lại (BR-M02-022; research M02 R-09)
     void import('../modules/m02/session/autoEndTriggers').then((m02) => m02.startAutoEndTriggers());
     // M02: gửi phiên terminal khi mở app, trang hiện lại, có mạng lại (research M02 R-11)
@@ -59,8 +62,8 @@ export function App() {
 
   // Lời nhắc cập nhật chỉ trên route du khách: theo dõi đường dẫn của router (tasks M01 T093)
   const pathname = useSyncExternalStore(router.subscribe, () => router.state.location.pathname);
-  // Nhạc nền chỉ trên màn du khách M01/M02, không trên màn quản trị M03 (BR-M01-018)
-  useEffect(() => setMusicActive(!isAdminPath(pathname)), [pathname]);
+  // Nhạc nền chỉ trên màn M01 và màn kết quả chuyến đi (BR-M01-018 v3.9)
+  useEffect(() => setMusicActive(isMusicPath(pathname)), [pathname]);
 
   return (
     <>
@@ -77,8 +80,4 @@ export function App() {
       )}
     </>
   );
-}
-
-function isAdminPath(pathname: string): boolean {
-  return pathname === '/admin' || pathname.startsWith('/admin/');
 }

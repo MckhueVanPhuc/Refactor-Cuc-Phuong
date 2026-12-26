@@ -116,7 +116,7 @@ Năm function đi cùng một increment. Thiếu chúng thì app chạy như hi�
 ### 3.7 Motion, micro-interactions & âm thanh trên màn du khách
 
 - **Chuyển động:** phản hồi, chuyển cảnh và trang trí trên SCR-M01-001…004 và SCR-M02-001…005 theo [design-system](docs/design/design-system.md) §4.3.1 (ba tầng T1/T2/T3) và công tắc "Hiệu ứng chuyển động" của [Spec Mascot](docs/spec/spec-Mascot.md) BR-MAS-21; change brief CHG-MOTION-2026-11-24-01, gói `specs/006-visitor-motion/`.
-- **Âm thanh:** nhạc nền nhẹ và 5 hiệu ứng âm thanh ngắn bằng Web Audio API ở các thao tác/kết quả chính, điều khiển chung bằng công tắc "Âm thanh" ở màn Cài đặt/Tài nguyên (`FR-M01-016`, `FR-M01-017`, `BR-M02-027`, `BR-M02-028`; CHG-MUSIC-2026-12-07-01, CHG-AUDIO-2026-12-07-02; gói `specs/011`, `specs/012`).
+- **Âm thanh:** nhạc nền nhẹ khi chưa vào chuyến đi (im lặng trong chuyến, CHG-UX-2026-12-26-01) và 5 hiệu ứng âm thanh ngắn bằng Web Audio API ở các thao tác/kết quả chính, điều khiển chung bằng công tắc "Âm thanh" ở màn Cài đặt/Tài nguyên (`FR-M01-016`, `FR-M01-017`, `BR-M02-027`, `BR-M02-028`; CHG-MUSIC-2026-12-07-01, CHG-AUDIO-2026-12-07-02; gói `specs/011`, `specs/012`).
 
 Cả hai nhóm có Priority **Could**, chỉ ở frontend: không đổi luồng, dữ liệu hay contract; §4 Won't giữ nguyên.
 

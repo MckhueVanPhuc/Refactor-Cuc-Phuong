@@ -2,12 +2,13 @@
 // - Bật/tắt: mặc định bật; ghi nhớ trên máy bằng localStorage (không phải entity, không gửi đi đâu). Đọc/ghi lỗi → bật,
 //   chỉ giữ trong bộ nhớ.
 // - Mở khóa: trình duyệt chỉ cho phát sau tương tác đầu tiên của người dùng trên trang.
-// - Tạm dừng: đếm theo lý do (nhiều tệp audio/video cùng phát, camera quét) và trang ẩn.
+// - Tạm dừng: đếm theo lý do (nhiều tệp audio/video cùng phát, camera quét, đang trong chuyến) và trang ẩn.
 // Mọi thay đổi báo cho listener ngay, đồng bộ, để bộ phát gọi `play()` trong chính lần chạm (iOS đòi điều này).
 
 export const MUSIC_STORAGE_KEY = 'cpq.music';
 
-export type MusicPauseReason = 'media' | 'scanner';
+/** `trip`: đang có chuyến chạy (spec-M02 BR-M02-027 v3.9). */
+export type MusicPauseReason = 'media' | 'scanner' | 'trip';
 
 let enabled: boolean | null = null;
 let unlocked = false;

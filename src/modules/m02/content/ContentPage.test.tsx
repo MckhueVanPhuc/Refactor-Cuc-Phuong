@@ -194,6 +194,8 @@ describe('ContentPage', () => {
     a.unmount();
     renderContent('Q1a', { scan: { ...live('Q1a'), visitCreated: true } });
     expect(await screen.findByText(viMessages.trip.visitRecorded)).toBeTruthy();
+    // Dấu lá chỉ có ở lượt ghé mới (CHG-UX-2026-12-26-01)
+    expect(document.querySelector('[data-visit-stamp]')).not.toBeNull();
     expect(screen.getByRole('link', { name: viMessages.content.back }).getAttribute('href')).toBe('/trip');
   });
 });

@@ -39,7 +39,7 @@ describe('processScan', () => {
     await seedSession();
     const result = await processScan('Q1a', 'scanner', deps);
     expect(lookup.calls).toEqual([{ qrIdentifier: 'Q1a', routeId: ROUTE_A }]);
-    expect(result).toMatchObject({ display: { kind: 'LIVE' }, visitCreated: true, freeVisitor: false, finalPromptNeeded: false });
+    expect(result).toMatchObject({ display: { kind: 'LIVE' }, visitCreated: true, freeVisitor: false, finalPromptNeeded: false, progress: { k: 1, n: 3 } });
     expect(await visits()).toEqual([result.visit]);
   });
 

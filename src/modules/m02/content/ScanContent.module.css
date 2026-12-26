@@ -51,6 +51,104 @@
   border-radius: var(--radius-lg);
 }
 
+/* —— Dấu lá lượt ghé (design-system §5.3; CHG-UX-2026-12-26-01) —— */
+/* Con dấu đè lên mép phải của viên; chừa chỗ để không che chữ và không tràn màn hẹp */
+.checkpoint[data-stamped] {
+  --stamp-size: calc(var(--space-8) + var(--space-2));
+
+  position: relative;
+  max-width: calc(100% - var(--stamp-size) / 2);
+  padding-right: calc(var(--stamp-size) / 2 + var(--space-2));
+}
+
+.stamp {
+  --icon-size: var(--space-5);
+
+  position: absolute;
+  top: calc(50% - var(--stamp-size) / 2);
+  right: calc(var(--stamp-size) / -2);
+  display: grid;
+  place-items: center;
+  width: var(--stamp-size);
+  height: var(--stamp-size);
+  color: var(--color-m01-amber);
+  background: var(--color-m01-forest);
+  border: var(--border-width-thick) solid currentColor;
+  border-radius: 50%;
+  transform: rotate(-12deg);
+}
+
+/* Vòng đứt nét bên trong như con dấu */
+.stamp::before {
+  position: absolute;
+  inset: var(--border-width-thick);
+  content: '';
+  border: var(--border-width-thin) dashed currentColor;
+  border-radius: 50%;
+  opacity: 0.7;
+}
+
+/* Vòng lan khi dấu chạm xuống */
+.stamp::after {
+  position: absolute;
+  inset: calc(var(--border-width-thick) * -1);
+  content: '';
+  border: var(--border-width-thick) solid currentColor;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+:root[data-motion='full'] .stamp {
+  animation: stamp-press var(--duration-stamp) var(--ease-standard) both;
+}
+
+:root[data-motion='full'] .stamp::after {
+  animation: stamp-ring var(--duration-stamp) var(--ease-standard) both;
+}
+
+:root[data-motion='reduced'] .stamp {
+  animation: stamp-fade var(--duration-feedback-reduced) var(--ease-standard) both;
+}
+
+@keyframes stamp-press {
+  0% {
+    opacity: 0;
+    transform: scale(2.2) rotate(10deg);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(0.9) rotate(-14deg);
+  }
+
+  100% {
+    transform: scale(1) rotate(-12deg);
+  }
+}
+
+@keyframes stamp-ring {
+  0%,
+  45% {
+    opacity: 0;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.8;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+@keyframes stamp-fade {
+  from {
+    opacity: 0;
+  }
+}
+
 .object {
   margin: 0;
   /* Tên đối tượng: tiêu đề trang 28 px (design-system §3) */

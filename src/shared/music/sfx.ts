@@ -125,18 +125,63 @@ function render(ctx: AudioContext, effect: SoundEffect): void {
   }
 }
 
-/** Phát một hiệu ứng nếu được phép (BR-M01-019, BR-M02-028). Không throw. */
-export function playSound(effect: SoundEffect): void {
+/** Thang ngũ cung Đô trưởng, tính bằng nửa cung từ C5: nốt nào đứng cạnh nhau cũng êm (CHG-UX-2026-12-26-01). */
+const PENTATONIC = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+
+/**
+ * Cao độ (Hz) của tiếng "ting" cho lượt ghé thứ `k` trên `n` điểm, `1 ≤ k < n`. Mỗi lượt lên một bậc; hành trình dài
+ * hơn thang thì chia đều nên không bao giờ thấp hơn lượt trước.
+ */
+export function visitChimeFrequency(k: number, n: number): number {
+  const last = PENTATONIC.length - 1;
+  const step = n - 2 <= last ? k - 1 : Math.floor(((k - 1) * last) / (n - 2));
+  return C5 * 2 ** (PENTATONIC[Math.min(Math.max(step, 0), last)]! / 12);
+}
+
+function renderVisitChime(ctx: AudioContext, k: number, n: number): void {
+  const out = ctx.createGain();
+  out.gain.value = SFX_GAIN;
+  out.connect(ctx.destination);
+  const t = ctx.currentTime + 0.01;
+  if (k >= n) {
+    // Đủ mọi điểm: rải nhanh hợp âm Đô trưởng rồi để ngân, nhẹ hơn âm ăn mừng ở màn kết quả
+    [C5, E5, G5, C6].forEach((freq, i) => {
+      tone(ctx, out, { at: t + i * 0.07, freq, dur: 1.4, gain: 0.24 });
+      tone(ctx, out, { at: t + i * 0.07, freq: freq * 2, dur: 0.6, gain: 0.05 });
+    });
+    return;
+  }
+  // "ting": nốt của lượt này rồi quãng năm phía trên, chuông hai bội âm
+  const freq = visitChimeFrequency(k, n);
+  tone(ctx, out, { at: t, freq, dur: 0.35, gain: 0.45 });
+  tone(ctx, out, { at: t, freq: freq * 2, dur: 0.2, gain: 0.12 });
+  tone(ctx, out, { at: t + 0.09, freq: freq * 1.5, dur: 0.5, gain: 0.36 });
+  tone(ctx, out, { at: t + 0.09, freq: freq * 3, dur: 0.25, gain: 0.07 });
+}
+
+function play(draw: (ctx: AudioContext) => void): void {
   if (typeof window === 'undefined' || !isSfxAllowed()) return;
   try {
     const ctx = getContext();
     if (!ctx) return;
     if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined);
-    render(ctx, effect);
-    if (effect === 'celebrate') duckMusic(CELEBRATE_DUCK_MS);
+    draw(ctx);
   } catch {
     // Âm thanh không bao giờ được làm hỏng màn
   }
+}
+
+/** Phát một hiệu ứng nếu được phép (BR-M01-019, BR-M02-028). Không throw. */
+export function playSound(effect: SoundEffect): void {
+  play((ctx) => {
+    render(ctx, effect);
+    if (effect === 'celebrate') duckMusic(CELEBRATE_DUCK_MS);
+  });
+}
+
+/** Lượt ghé mới thứ `k` trên `n` điểm: "ting" cao dần, đủ mọi điểm thì hợp âm ngân (BR-M02-028 v3.9). Không throw. */
+export function playVisitChime(k: number, n: number): void {
+  play((ctx) => renderVisitChime(ctx, k, n));
 }
 
 /** Chỉ test dùng. */

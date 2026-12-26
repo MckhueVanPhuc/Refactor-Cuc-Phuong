@@ -1,7 +1,7 @@
 /*
  * Hộp thoại kết thúc chuyến (CHG-MASCOT-2026-11-25-06 D9; CHG-UI-2026-12-08-01): bảng nền đặc ở **giữa màn** (trước ở đáy
- * màn), trên lớp phủ tối che hành trình. Một bảng sáng như nhau ở mọi bề mặt (không kính mờ) để chữ luôn đọc rõ. [Kết thúc] là hành động
- * chính, [Đi tiếp] là hành động phụ. Xuất hiện theo "Dialog overlay" của design-system §4.3 (T2; giảm chuyển động: tức thì).
+ * màn), trên lớp phủ tối che hành trình. Một bảng sáng như nhau ở mọi bề mặt (không kính mờ) để chữ luôn đọc rõ. Nút chính
+ * (.main) là [Đi tiếp] khi còn điểm chưa quét, [Kết thúc] khi quét đủ (CHG-UX-2026-12-26-01). Xuất hiện theo "Dialog overlay" của design-system §4.3 (T2; giảm chuyển động: tức thì).
  */
 .backdrop {
   position: fixed;
@@ -48,8 +48,8 @@
   gap: var(--space-3);
 }
 
-.end,
-.continue {
+.main,
+.other {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -60,26 +60,26 @@
   cursor: pointer;
 }
 
-.end {
+.main {
   color: var(--color-white);
   background: var(--color-success);
   border: var(--border-width-thin) solid var(--color-success);
 }
 
-.continue {
+.other {
   color: var(--color-ink);
   background: transparent;
   border: var(--border-width-thin) solid var(--color-m03-control-border);
 }
 
-.end:focus-visible,
-.continue:focus-visible {
+.main:focus-visible,
+.other:focus-visible {
   outline: var(--focus-ring-width) solid var(--color-m01-forest);
   outline-offset: var(--focus-ring-offset);
 }
 
-.end:disabled,
-.continue:disabled {
+.main:disabled,
+.other:disabled {
   cursor: progress;
 }
 
